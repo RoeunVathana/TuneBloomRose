@@ -14,6 +14,7 @@ import {
   Music2,
   Pause,
   Play,
+  Plus,
   SkipForward,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -31,6 +32,7 @@ interface SongRowProps {
   queue?: Song[];
   onFavoriteChanged?: (songId: string, isFavorite: boolean) => void;
   playlists?: PlaylistSummary[];
+  onPlaylistCreated?: (playlist: PlaylistSummary) => void;
   rightAction?: React.ReactNode;
 }
 
@@ -39,6 +41,7 @@ export const SongRow = React.memo(function SongRow({
   queue,
   onFavoriteChanged,
   playlists,
+  onPlaylistCreated,
   rightAction,
 }: SongRowProps) {
   const menuInstanceId = useId();
@@ -50,6 +53,10 @@ export const SongRow = React.memo(function SongRow({
   const [isFav, setIsFav] = useState(Boolean(song.isFavorite));
   const [favLoading, setFavLoading] = useState(false);
   const [showActionMenu, setShowActionMenu] = useState(false);
+  const [showPlaylistCreator, setShowPlaylistCreator] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState('');
+  const [creatingPlaylist, setCreatingPlaylist] = useState(false);
+  const [playlistCreateError, setPlaylistCreateError] = useState<string | null>(null);
   const [desktopMenuPosition, setDesktopMenuPosition] = useState<{ top: number; left: number } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -153,6 +160,36 @@ export const SongRow = React.memo(function SongRow({
       flashStatus('Added');
     } catch {
       flashStatus('In list');
+    }
+  };
+
+  const handleCreatePlaylist = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = newPlaylistName.trim();
+    if (!user || !name || creatingPlaylist) return;
+
+    setCreatingPlaylist(true);
+    setPlaylistCreateError(null);
+    try {
+      const created = await api.createPlaylist({ name });
+      let songAdded = false;
+      try {
+        await api.addSongToPlaylist(created.id, song.id);
+        songAdded = true;
+      } catch {
+        // Keep the new playlist available even if adding this song fails.
+      }
+
+      const playlist = { ...created, songCount: songAdded ? 1 : created.songCount };
+      onPlaylistCreated?.(playlist);
+      window.dispatchEvent(new CustomEvent('tbr:playlist-created', { detail: playlist }));
+      setNewPlaylistName('');
+      setShowPlaylistCreator(false);
+      flashStatus(songAdded ? 'Playlist created and song added' : 'Playlist created; song not added');
+    } catch (err) {
+      setPlaylistCreateError(err instanceof Error ? err.message : 'Could not create playlist.');
+    } finally {
+      setCreatingPlaylist(false);
     }
   };
 
@@ -369,21 +406,36 @@ export const SongRow = React.memo(function SongRow({
                   </Link>
                 ) : null}
 
-                {user && playlists && playlists.length > 0 ? (
+                {user ? (
                   <div className="mt-1 border-t border-white/[0.08] pt-1">
                     <p className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-rose-200/50">
                       <ListPlus className="h-3 w-3" /> Add to playlist
                     </p>
-                    {playlists.map((pl) => (
-                      <button
-                        key={pl.id}
-                        type="button"
-                        onClick={() => void handleAddToPlaylist(pl.id)}
-                        className="block w-full truncate rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-100/85 transition hover:bg-rose-400/15"
-                      >
-                        {pl.name}
-                      </button>
-                    ))}
+                    {playlists?.length ? (
+                      playlists.map((pl) => (
+                        <button
+                          key={pl.id}
+                          type="button"
+                          onClick={() => void handleAddToPlaylist(pl.id)}
+                          className="block w-full truncate rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-100/85 transition hover:bg-rose-400/15"
+                        >
+                          {pl.name}
+                        </button>
+                      ))
+                    ) : (
+                      <p className="px-2.5 py-1 text-xs text-rose-100/45">No playlists yet</p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowActionMenu(false);
+                        setPlaylistCreateError(null);
+                        setShowPlaylistCreator(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-rose-200 transition hover:bg-rose-400/15"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Create playlist
+                    </button>
                   </div>
                 ) : null}
               </motion.div>
@@ -488,22 +540,38 @@ export const SongRow = React.memo(function SongRow({
                               <span>Go to Album</span>
                             </Link>
                           ) : null}
-                          {user && playlists && playlists.length > 0 ? (
+                          {user ? (
                             <div className="mt-2 border-t border-white/[0.08] pt-2">
                               <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-200/50">
                                 Add to Playlist
                               </p>
-                              {playlists.map((pl) => (
-                                <button
-                                  key={pl.id}
-                                  type="button"
-                                  onClick={() => void handleAddToPlaylist(pl.id)}
-                                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-rose-100 active:bg-rose-400/15"
-                                >
-                                  <ListPlus className="h-4 w-4 text-rose-300" />
-                                  <span className="truncate">{pl.name}</span>
-                                </button>
-                              ))}
+                              {playlists?.length ? (
+                                playlists.map((pl) => (
+                                  <button
+                                    key={pl.id}
+                                    type="button"
+                                    onClick={() => void handleAddToPlaylist(pl.id)}
+                                    className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-rose-100 active:bg-rose-400/15"
+                                  >
+                                    <ListPlus className="h-4 w-4 text-rose-300" />
+                                    <span className="truncate">{pl.name}</span>
+                                  </button>
+                                ))
+                              ) : (
+                                <p className="px-3 py-1 text-xs text-rose-100/45">No playlists yet</p>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowActionMenu(false);
+                                  setPlaylistCreateError(null);
+                                  setShowPlaylistCreator(true);
+                                }}
+                                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-medium text-rose-200 active:bg-rose-400/15"
+                              >
+                                <Plus className="h-4 w-4" />
+                                <span>Create playlist</span>
+                              </button>
                             </div>
                           ) : null}
                         </div>
@@ -518,6 +586,67 @@ export const SongRow = React.memo(function SongRow({
 
         {rightAction}
       </div>
+      {showPlaylistCreator && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget && !creatingPlaylist) {
+                  setShowPlaylistCreator(false);
+                }
+              }}
+            >
+              <form
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={`playlist-creator-${menuInstanceId}`}
+                onSubmit={(event) => void handleCreatePlaylist(event)}
+                className="w-full max-w-md rounded-3xl border border-white/10 bg-[#17121c] p-6 shadow-2xl"
+              >
+                <h2 id={`playlist-creator-${menuInstanceId}`} className="text-lg font-semibold text-white">
+                  Create playlist
+                </h2>
+                <p className="mt-1 text-sm text-rose-100/60">
+                  We’ll add “{song.title}” to this playlist.
+                </p>
+                <label htmlFor={`playlist-name-${menuInstanceId}`} className="mt-5 block text-xs font-medium text-rose-100/75">
+                  Playlist name
+                </label>
+                <input
+                  id={`playlist-name-${menuInstanceId}`}
+                  autoFocus
+                  required
+                  maxLength={80}
+                  value={newPlaylistName}
+                  onChange={(event) => setNewPlaylistName(event.target.value)}
+                  placeholder="My playlist"
+                  className="mt-2 w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-3 text-sm text-white placeholder:text-rose-100/35 focus:border-rose-300/50 focus:outline-none"
+                />
+                {playlistCreateError ? (
+                  <p role="alert" className="mt-3 text-xs text-rose-300">{playlistCreateError}</p>
+                ) : null}
+                <div className="mt-5 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={creatingPlaylist}
+                    onClick={() => setShowPlaylistCreator(false)}
+                    className="rounded-full border border-white/10 px-4 py-2 text-sm text-rose-100/75 transition hover:bg-white/[0.06] disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creatingPlaylist || !newPlaylistName.trim()}
+                    className="rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-4 py-2 text-sm font-semibold text-[#170c14] disabled:opacity-50"
+                  >
+                    {creatingPlaylist ? 'Creating…' : 'Create and add song'}
+                  </button>
+                </div>
+              </form>
+            </div>,
+            document.body,
+          )
+        : null}
     </motion.div>
   );
 });

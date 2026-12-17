@@ -88,6 +88,10 @@ export default function SongsPage({
     }
   };
 
+  const handlePlaylistCreated = (playlist: PlaylistSummary) => {
+    setPlaylists((current) => [playlist, ...current.filter((item) => item.id !== playlist.id)]);
+  };
+
   const sortedSongs = useMemo(() => {
     const copy = [...songs];
     switch (sortBy) {
@@ -193,7 +197,13 @@ export default function SongsPage({
       ) : (
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
           {sortedSongs.map((song) => (
-            <SongRow key={song.id} song={song} queue={sortedSongs} playlists={playlists} />
+            <SongRow
+              key={song.id}
+              song={song}
+              queue={sortedSongs}
+              playlists={playlists}
+              onPlaylistCreated={handlePlaylistCreated}
+            />
           ))}
           {hasMore ? (
             <div className="col-span-full flex justify-center pt-3">

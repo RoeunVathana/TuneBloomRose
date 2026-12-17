@@ -92,11 +92,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
 
   useEffect(() => {
-    if (user) {
-      api.getPlaylists().then(setPlaylists).catch(() => setPlaylists([]));
-    } else {
+    if (!user) {
       setPlaylists([]);
+      return;
     }
+
+    const handlePlaylistCreated = (event: Event) => {
+      const playlist = (event as CustomEvent<PlaylistSummary>).detail;
+      if (!playlist?.id) return;
+      setPlaylists((current) => [playlist, ...current.filter((item) => item.id !== playlist.id)]);
+    };
+
+    window.addEventListener('tbr:playlist-created', handlePlaylistCreated);
+    api.getPlaylists().then(setPlaylists).catch(() => setPlaylists([]));
+    return () => window.removeEventListener('tbr:playlist-created', handlePlaylistCreated);
   }, [user, pathname]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
