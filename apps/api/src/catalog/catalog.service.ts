@@ -17,6 +17,7 @@ export interface SerializedSong {
   playCount: number;
   licenseInfo: string;
   coverUrl: string | null;
+  coverMediaType: 'image' | 'video';
   createdAt: Date;
   artist: {
     id: string;
@@ -58,6 +59,8 @@ export class CatalogService {
     const coverUrl = coverKey
       ? (await this.storage.getSignedUrl(coverKey, 900)).url
       : song.externalCoverUrl || null;
+    const coverMediaType: 'image' | 'video' =
+      coverKey && /\.(mp4|webm|mov)$/i.test(coverKey) ? 'video' : 'image';
     const albumCoverUrl = song.album?.coverKey
       ? (await this.storage.getSignedUrl(song.album.coverKey, 900)).url
       : null;
@@ -75,6 +78,7 @@ export class CatalogService {
       playCount: song.playCount,
       licenseInfo: song.licenseInfo,
       coverUrl,
+      coverMediaType,
       createdAt: song.createdAt,
       artist: song.artist,
       album: song.album

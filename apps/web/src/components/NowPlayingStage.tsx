@@ -16,6 +16,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { usePlayer } from '@/context/PlayerContext';
+import { CoverMedia, isVideoCover } from '@/components/CoverMedia';
 import { cn, formatDuration } from '@/lib/utils';
 
 const EQ_HEIGHTS = [35, 70, 50, 95, 60, 85, 40, 75, 55, 90, 45, 65];
@@ -75,17 +76,32 @@ export function NowPlayingStage() {
           {/* Crossfading dynamic blurred cover background */}
           <AnimatePresence mode="wait">
             {currentSong.coverUrl ? (
-              <motion.img
+              <motion.div
                 key={currentSong.coverUrl}
-                src={currentSong.coverUrl}
-                alt=""
-                aria-hidden="true"
                 initial={{ opacity: 0, scale: 1.18 }}
                 animate={{ opacity: 0.28, scale: 1.25 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.8 }}
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover blur-[95px]"
-              />
+                className="pointer-events-none absolute inset-0 h-full w-full blur-[95px]"
+              >
+                {isVideoCover(currentSong.coverUrl, currentSong.coverMediaType) ? (
+                  <CoverMedia
+                    src={currentSong.coverUrl}
+                    mediaType="video"
+                    alt=""
+                    ariaHidden
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <CoverMedia
+                    src={currentSong.coverUrl}
+                    mediaType="image"
+                    alt=""
+                    ariaHidden
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </motion.div>
             ) : null}
           </AnimatePresence>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0a070f]/80 via-[#09060c]/55 to-[#060508]/95" />
@@ -154,9 +170,9 @@ export function NowPlayingStage() {
                   >
                     <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#1b1420] ring-1 ring-white/10">
                       {song.coverUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <CoverMedia
                           src={song.coverUrl}
+                          mediaType={song.coverMediaType}
                           alt={song.title}
                           className="h-full w-full object-cover"
                         />
@@ -190,9 +206,9 @@ export function NowPlayingStage() {
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-[#1c1522] ring-1 ring-white/12">
                     {currentSong.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <CoverMedia
                         src={currentSong.coverUrl}
+                        mediaType={currentSong.coverMediaType}
                         alt={currentSong.title}
                         className="h-full w-full object-cover"
                       />

@@ -99,4 +99,58 @@ describe('AdminService', () => {
     );
     expect(result.title).toBe('YT Rose');
   });
+
+  it('accepts GIF and MP4 video covers under 100 MB', async () => {
+    prisma.artist.findUnique.mockResolvedValue({ id: 'artist-1', name: 'Clara Velvet' });
+    prisma.song.create.mockResolvedValue({ id: 'song-vid', title: 'Animated Cover', isPublished: true });
+    catalogService.serializeSong.mockResolvedValue({
+      id: 'song-vid',
+      title: 'Animated Cover',
+      coverMediaType: 'video',
+    });
+
+    const videoCover = {
+      mimetype: 'video/mp4',
+      size: 25 * 1024 * 1024,
+      originalname: 'loop.mp4',
+      buffer: Buffer.from('ftypmp42'),
+    } as Express.Multer.File;
+
+    const gifCover = {
+      mimetype: 'image/gif',
+      size: 4 * 1024 * 1024,
+      originalname: 'petals.gif',
+      buffer: Buffer.from('GIF89a'),
+    } as Express.Multer.File;
+
+    await service.uploadSong(
+      { title: 'Animated Cover', artistId: 'artist-1', externalUrl: 'https://youtu.be/dQw4w9WgXcQ' },
+      undefined,
+      videoCover,
+    );
+    await service.uploadSong(
+      { title: 'GIF Cover', artistId: 'artist-1', externalUrl: 'https://youtu.be/dQw4w9WgXcQ' },
+      undefined,
+      gifCover,
+    );
+
+    expect(storage.uploadBuffer).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects cover media over 100 MB', async () => {
+    const hugeCover = {
+      mimetype: 'video/mp4',
+      size: 101 * 1024 * 1024,
+      originalname: 'too-big.mp4',
+      buffer: Buffer.from('00'),
+    } as Express.Multer.File;
+
+    await expect(
+      service.uploadSong(
+        { title: 'Huge', artistId: 'artist-1', externalUrl: 'https://youtu.be/dQw4w9WgXcQ' },
+        undefined,
+        hugeCover,
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
 });

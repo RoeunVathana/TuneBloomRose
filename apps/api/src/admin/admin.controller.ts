@@ -43,7 +43,7 @@ export class AdminController {
         { name: 'cover', maxCount: 1 },
       ],
       {
-        limits: { fileSize: 55 * 1024 * 1024 },
+        limits: { fileSize: 100 * 1024 * 1024 },
       },
     ),
   )

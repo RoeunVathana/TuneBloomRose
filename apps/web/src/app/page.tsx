@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Heart, Music2, Pause, Play, Sparkles } from 'lucide-react';
+import { CoverMedia } from '@/components/CoverMedia';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
@@ -119,11 +120,11 @@ export default function HomePage() {
             >
               {/* Atmospheric blurred backdrop tint */}
               {heroSong.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <CoverMedia
                   src={heroSong.coverUrl}
+                  mediaType={heroSong.coverMediaType}
                   alt=""
-                  aria-hidden="true"
+                  ariaHidden
                   className="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-[0.26] blur-3xl transition-opacity duration-700"
                 />
               ) : null}
@@ -153,10 +154,11 @@ export default function HomePage() {
                 >
                   <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-rose-300/35 bg-[#1a121e] shadow-inner">
                     {heroSong.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <CoverMedia
                         src={heroSong.coverUrl}
+                        mediaType={heroSong.coverMediaType}
                         alt=""
+                        ariaHidden
                         className="h-full w-full object-cover opacity-90"
                       />
                     ) : null}
@@ -186,9 +188,9 @@ export default function HomePage() {
                     className="group relative aspect-square w-[112px] overflow-hidden rounded-2xl bg-[#1a131e] shadow-[0_16px_45px_rgba(0,0,0,0.72)] ring-1 ring-white/15 sm:w-44 md:w-56 lg:w-64"
                   >
                     {heroSong.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <CoverMedia
                         src={heroSong.coverUrl}
+                        mediaType={heroSong.coverMediaType}
                         alt={heroSong.title}
                         className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
                       />
@@ -367,9 +369,9 @@ export default function HomePage() {
                     className="group relative h-48 w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-white/[0.09] bg-[#161019] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-rose-300/35 hover:shadow-[0_20px_48px_rgba(244,114,182,0.18)] sm:h-52 sm:w-[245px] sm:p-5 lg:w-auto"
                   >
                     {song.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <CoverMedia
                         src={song.coverUrl}
+                        mediaType={song.coverMediaType}
                         alt={song.title}
                         className="absolute inset-0 h-full w-full object-cover opacity-82 transition duration-700 ease-out group-hover:scale-110 group-hover:opacity-95"
                       />
@@ -485,9 +487,9 @@ export default function HomePage() {
                     >
                       <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#17111a] shadow-md transition-colors group-hover:border-rose-300/35">
                         {song.coverUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <CoverMedia
                             src={song.coverUrl}
+                            mediaType={song.coverMediaType}
                             alt={song.title}
                             className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-108"
                           />
@@ -580,9 +582,9 @@ export default function HomePage() {
                         className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#1a131e] ring-1 ring-white/10"
                       >
                         {song.coverUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <CoverMedia
                             src={song.coverUrl}
+                            mediaType={song.coverMediaType}
                             alt={song.title}
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                           />

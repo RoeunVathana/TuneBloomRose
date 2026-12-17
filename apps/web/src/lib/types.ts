@@ -55,6 +55,7 @@ export interface Song {
   playCount: number;
   licenseInfo: string;
   coverUrl: string | null;
+  coverMediaType?: 'image' | 'video';
   createdAt: string;
   artist: {
     id: string;

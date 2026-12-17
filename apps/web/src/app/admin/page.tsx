@@ -31,7 +31,29 @@ export default function AdminDashboardPage() {
   const [licenseInfo, setLicenseInfo] = useState('Public Domain / Creative Commons');
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+
+  const MAX_COVER_BYTES = 100 * 1024 * 1024;
+
+  const handleCoverChange = (file: File | null) => {
+    if (coverPreviewUrl) {
+      URL.revokeObjectURL(coverPreviewUrl);
+      setCoverPreviewUrl(null);
+    }
+    if (!file) {
+      setCoverFile(null);
+      return;
+    }
+    if (file.size > MAX_COVER_BYTES) {
+      setError('Cover file must be under 100 MB.');
+      setCoverFile(null);
+      return;
+    }
+    setError(null);
+    setCoverFile(file);
+    setCoverPreviewUrl(URL.createObjectURL(file));
+  };
 
   const detectedPlatform = /youtu\.be|youtube\.com/i.test(externalUrl)
     ? 'YouTube'
@@ -112,7 +134,7 @@ export default function AdminDashboardPage() {
       setExternalUrl('');
       setDurationSeconds('');
       setAudioFile(null);
-      setCoverFile(null);
+      handleCoverChange(null);
       setSuccessMsg(
         sourceMode === 'LINK'
           ? 'YouTube / TikTok track added to catalog.'
@@ -406,14 +428,48 @@ export default function AdminDashboardPage() {
 
               <div>
                 <label className="mb-1 block text-xs text-rose-100/75">
-                  Cover Image (optional, JPG/PNG/WEBP)
+                  Cover Media (optional — Image, GIF, or Video under 100 MB)
                 </label>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
+                  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                  onChange={(e) => handleCoverChange(e.target.files?.[0] || null)}
                   className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-xs text-rose-100 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-500/20 file:px-3 file:py-1 file:text-xs file:text-rose-200"
                 />
+                {coverPreviewUrl && coverFile ? (
+                  <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#100b14] p-2.5">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-black">
+                      {coverFile.type.startsWith('video/') ? (
+                        <video
+                          src={coverPreviewUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={coverPreviewUrl}
+                          alt="Cover preview"
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 text-xs">
+                      <p className="truncate font-medium text-white">{coverFile.name}</p>
+                      <p className="text-[11px] text-rose-200/60">
+                        {(coverFile.size / (1024 * 1024)).toFixed(2)} MB •{' '}
+                        {coverFile.type.startsWith('video/')
+                          ? 'Looping Video Cover'
+                          : coverFile.type === 'image/gif'
+                            ? 'Animated GIF Cover'
+                            : 'Image Cover'}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
               </div>
 
               <div className="sm:col-span-2">

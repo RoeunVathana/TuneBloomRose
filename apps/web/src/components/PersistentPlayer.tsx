@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { CoverMedia } from '@/components/CoverMedia';
 import { usePlayer } from '@/context/PlayerContext';
 import { api } from '@/lib/api';
 import { cn, formatDuration } from '@/lib/utils';
@@ -221,9 +222,9 @@ export function PersistentPlayer() {
                   >
                     <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#1f1723]">
                       {song.coverUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <CoverMedia
                           src={song.coverUrl}
+                          mediaType={song.coverMediaType}
                           alt={song.title}
                           className="h-full w-full object-cover"
                         />
@@ -287,9 +288,9 @@ export function PersistentPlayer() {
               className="group relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#1c1520] shadow-md ring-1 ring-white/12 sm:h-12 sm:w-12"
             >
               {currentSong.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <CoverMedia
                   src={currentSong.coverUrl}
+                  mediaType={currentSong.coverMediaType}
                   alt={currentSong.title}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                 />

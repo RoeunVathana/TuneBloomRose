@@ -21,9 +21,17 @@ const ALLOWED_AUDIO_MIMES = new Set([
   'audio/aac',
 ]);
 
-const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_COVER_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
 const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_COVER_BYTES = 100 * 1024 * 1024;
 
 function slugify(input: string): string {
   return (
@@ -102,11 +110,13 @@ export class AdminService {
     }
 
     if (coverFile) {
-      if (!ALLOWED_IMAGE_MIMES.has(coverFile.mimetype)) {
-        throw new BadRequestException(`Unsupported cover image MIME type: ${coverFile.mimetype}`);
+      if (!ALLOWED_COVER_MIMES.has(coverFile.mimetype)) {
+        throw new BadRequestException(
+          `Unsupported cover media MIME type: ${coverFile.mimetype}. Allowed: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.`,
+        );
       }
-      if (coverFile.size > MAX_IMAGE_BYTES) {
-        throw new BadRequestException('Cover image exceeds 5 MB limit.');
+      if (coverFile.size > MAX_COVER_BYTES) {
+        throw new BadRequestException('Cover media exceeds 100 MB limit.');
       }
     }
 
@@ -150,7 +160,17 @@ export class AdminService {
 
     let coverKey: string | null = null;
     if (coverFile) {
-      const coverExt = path.extname(coverFile.originalname).toLowerCase() || '.jpg';
+      const coverExt =
+        path.extname(coverFile.originalname).toLowerCase() ||
+        (coverFile.mimetype === 'video/mp4'
+          ? '.mp4'
+          : coverFile.mimetype === 'video/webm'
+            ? '.webm'
+            : coverFile.mimetype === 'video/quicktime'
+              ? '.mov'
+              : coverFile.mimetype === 'image/gif'
+                ? '.gif'
+                : '.jpg');
       coverKey = `covers/${baseSlug}${coverExt}`;
       await this.storage.uploadBuffer(coverKey, coverFile.buffer, coverFile.mimetype);
     }

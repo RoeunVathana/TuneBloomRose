@@ -16,6 +16,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { CoverMedia } from '@/components/CoverMedia';
 import { usePlayer } from '@/context/PlayerContext';
 import { api } from '@/lib/api';
 import type { PlaylistSummary, Song } from '@/lib/types';
@@ -95,8 +96,12 @@ export function SongRow({
         className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-rose-500/25 to-pink-600/15 text-rose-200 ring-1 ring-white/10"
       >
         {song.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={song.coverUrl} alt={song.title} className="h-full w-full object-cover" />
+          <CoverMedia
+            src={song.coverUrl}
+            mediaType={song.coverMediaType}
+            alt={song.title}
+            className="h-full w-full object-cover"
+          />
         ) : (
           <Music2 className="h-5 w-5 text-rose-300" />
         )}
