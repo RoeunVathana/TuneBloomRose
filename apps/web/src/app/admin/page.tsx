@@ -217,7 +217,7 @@ export default function AdminDashboardPage() {
       handleCoverChange(null);
       setSuccessMsg(
         sourceMode === 'LINK'
-          ? 'YouTube / TikTok track added to catalog.'
+          ? 'Link saved as a catalog reference. Upload licensed audio to enable playback in BloomRose.'
           : 'Song uploaded and processed successfully.',
       );
       await loadAll();
@@ -618,8 +618,8 @@ export default function AdminDashboardPage() {
                       placeholder="https://www.youtube.com/watch?v=... or https://www.tiktok.com/@user/video/..."
                       className="w-full rounded-xl border border-rose-500/25 bg-[#110c14] px-3.5 py-2.5 text-sm text-white placeholder:text-rose-100/35 focus:border-rose-400 focus:outline-none"
                     />
-                    <p className="mt-1 text-[11px] text-rose-100/45">
-                      YouTube links automatically pull cover thumbnails unless you upload a custom cover below.
+                    <p className="mt-1 text-[11px] text-rose-100/65">
+                      This saves a link only; BloomRose cannot play YouTube/TikTok audio directly. Upload the licensed MP3/MP4 in the Upload tab, or edit this song and add its audio file, for in-app and lock-screen playback. YouTube links can still provide cover thumbnails.
                     </p>
                   </div>
 
@@ -1038,7 +1038,7 @@ export default function AdminDashboardPage() {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-medium text-red-300 hover:bg-red-500/25"
                           >
-                            <span>YouTube</span>
+                            <span>YouTube · link only</span>
                             <ExternalLink className="h-3 w-3" />
                           </a>
                         ) : song.sourceType === 'TIKTOK' ? (
@@ -1048,7 +1048,7 @@ export default function AdminDashboardPage() {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 rounded-full bg-fuchsia-500/15 px-2.5 py-0.5 text-[11px] font-medium text-fuchsia-300 hover:bg-fuchsia-500/25"
                           >
-                            <span>TikTok</span>
+                            <span>TikTok · link only</span>
                             <ExternalLink className="h-3 w-3" />
                           </a>
                         ) : song.mediaType === 'video' ? (
@@ -1127,7 +1127,7 @@ export default function AdminDashboardPage() {
                             <input type="number" min={1} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongDuration} onChange={(e) => setEditSongDuration(e.target.value)} placeholder="Duration in seconds" aria-label="Duration in seconds" />
                             <input maxLength={200} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongLicense} onChange={(e) => setEditSongLicense(e.target.value)} placeholder="License / attribution" aria-label="License" />
                             <input type="url" maxLength={500} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongExternalUrl} onChange={(e) => { setEditSongExternalUrl(e.target.value); if (e.target.value) setEditSongAudioFile(null); }} placeholder="YouTube / TikTok URL (optional)" aria-label="External media URL" />
-                            <label className="space-y-1 text-[11px] text-rose-100/60"><span>Replace audio/video (optional)</span><input type="file" accept="audio/*,video/mp4,video/webm,video/quicktime" onChange={(e) => { const file = e.target.files?.[0] || null; setEditSongAudioFile(file); if (file) setEditSongExternalUrl(''); }} className="block w-full text-xs text-rose-100/75 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:text-white" /></label>
+                            <label className="space-y-1 text-[11px] text-rose-100/60"><span>{song.sourceType === 'YOUTUBE' || song.sourceType === 'TIKTOK' ? 'Add playable audio/video (required to play in BloomRose)' : 'Replace audio/video (optional)'}</span><input type="file" accept="audio/*,video/mp4,video/webm,video/quicktime" onChange={(e) => { const file = e.target.files?.[0] || null; setEditSongAudioFile(file); if (file) setEditSongExternalUrl(''); }} className="block w-full text-xs text-rose-100/75 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:text-white" /></label>
                             <label className="space-y-1 text-[11px] text-rose-100/60"><span>Replace cover art (optional)</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={(e) => setEditSongCoverFile(e.target.files?.[0] || null)} className="block w-full text-xs text-rose-100/75 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:text-white" /></label>
                             <div className="flex items-end gap-2 xl:col-span-2">
                               <button type="submit" disabled={savingSong} className="inline-flex items-center gap-1.5 rounded-full bg-[#f5b4c4] px-4 py-2.5 text-xs font-semibold text-[#170c14] disabled:opacity-50"><Check className="h-4 w-4" /> {savingSong ? 'Saving…' : 'Save changes'}</button>

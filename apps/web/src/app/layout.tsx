@@ -52,6 +52,12 @@ export const metadata: Metadata = {
   description:
     'Discover curated songs, explore artists, albums and genres, and build personal playlists on BloomRose, a music listening platform in English and Khmer.',
   applicationName: 'BloomRose',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'BloomRose',
+  },
   creator: 'BloomRose',
   publisher: 'BloomRose',
   category: 'music',

@@ -14,6 +14,9 @@ import type { Song } from '@/lib/types';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
+const isPlayableInApp = (song: Song) =>
+  song.sourceType !== 'YOUTUBE' && song.sourceType !== 'TIKTOK' && !song.externalUrl;
+
 interface PlayerContextValue {
   currentSong: Song | null;
   activeVideoStream: string | null;
@@ -64,6 +67,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [queue, setQueue] = useState<Song[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasPlayableSource, setHasPlayableSource] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -112,21 +116,22 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setError(null);
       setCurrentTime(0);
       setDuration(song.durationSeconds || 0);
+      setIsPlaying(false);
+      setHasPlayableSource(false);
+      setActiveVideoStream(null);
+      setIsEmbedDockOpen(false);
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
 
       try {
         const stopExternalTrack = () => {
-          audio.pause();
-          audio.removeAttribute('src');
-          audio.load();
-          setActiveVideoStream(null);
-          setIsEmbedDockOpen(false);
-          setIsPlaying(false);
           setError(
-            'This track links to YouTube or TikTok. Upload an audio file to listen in BloomRose.',
+            'This is a YouTube/TikTok link only, not an audio file. Edit the song in Admin and upload its licensed audio to play it here or from your lock screen.',
           );
         };
 
-        if (song.sourceType === 'YOUTUBE' || song.sourceType === 'TIKTOK') {
+        if (!isPlayableInApp(song)) {
           stopExternalTrack();
           return;
         }
@@ -153,10 +158,22 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         audio.src = res.streamUrl;
         audio.volume = isMuted ? 0 : volume;
         await audio.play();
+        setHasPlayableSource(true);
         setIsPlaying(true);
       } catch (err) {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        setHasPlayableSource(false);
         setIsPlaying(false);
-        setError(err instanceof Error ? err.message : 'Unable to stream this track.');
+        const errorName = err instanceof DOMException ? err.name : '';
+        setError(
+          errorName === 'NotAllowedError'
+            ? 'Your browser blocked playback. Tap Play again after the song is ready.'
+            : err instanceof Error
+              ? err.message
+              : 'Unable to stream this track. Check your connection or try another song.',
+        );
       } finally {
         setIsLoadingAudio(false);
       }
@@ -170,10 +187,19 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       const foundIndex = nextQueue.findIndex((s) => s.id === song.id);
       const targetIndex = foundIndex >= 0 ? foundIndex : 0;
 
-      if (currentSong?.id === song.id && audioRef.current?.src) {
+      if (currentSong?.id === song.id && audioRef.current?.src && hasPlayableSource) {
         if (audioRef.current.paused) {
-          await audioRef.current.play();
-          setIsPlaying(true);
+          try {
+            await audioRef.current.play();
+            setIsPlaying(true);
+          } catch (err) {
+            setIsPlaying(false);
+            setError(
+              err instanceof DOMException && err.name === 'NotAllowedError'
+                ? 'Your browser blocked playback. Tap Play again after the song is ready.'
+                : 'Unable to resume this track. Please tap Play to try again.',
+            );
+          }
         } else {
           audioRef.current.pause();
           setIsPlaying(false);
@@ -183,7 +209,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
       await loadAndPlayIndex(nextQueue, targetIndex);
     },
-    [currentSong?.id, loadAndPlayIndex],
+    [currentSong?.id, hasPlayableSource, loadAndPlayIndex],
   );
 
   const jumpToIndex = useCallback(
@@ -219,8 +245,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const togglePlayPause = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio || !currentSong) return;
-    if (currentSong.sourceType === 'YOUTUBE' || currentSong.sourceType === 'TIKTOK') {
-      setError('Upload an audio file for this track to play it in BloomRose.');
+    if (!isPlayableInApp(currentSong)) {
+      setError(
+        'This is a YouTube/TikTok link only, not an audio file. Upload its licensed audio in Admin to play it here or from your lock screen.',
+      );
+      return;
+    }
+
+    if (!hasPlayableSource) {
+      if (!isLoadingAudio) {
+        setError('This song has no playable audio file yet. Upload a licensed audio file in Admin.');
+      }
       return;
     }
 
@@ -235,7 +270,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.pause();
       setIsPlaying(false);
     }
-  }, [currentSong]);
+  }, [currentSong, hasPlayableSource, isLoadingAudio]);
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -277,9 +312,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const nextTrack = useCallback(async () => {
     if (queue.length === 0) return;
-
-    const isPlayableInApp = (song: Song) =>
-      song.sourceType !== 'YOUTUBE' && song.sourceType !== 'TIKTOK';
 
     if (shuffle && queue.length > 1) {
       const candidates = queue
@@ -337,9 +369,102 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setCurrentTime(0);
       return;
     }
-    const prevIdx = (currentIndex - 1 + queue.length) % queue.length;
-    await loadAndPlayIndex(queue, prevIdx);
+
+    for (let offset = 1; offset <= queue.length; offset += 1) {
+      const prevIdx = (currentIndex - offset + queue.length) % queue.length;
+      if (!isPlayableInApp(queue[prevIdx])) continue;
+      await loadAndPlayIndex(queue, prevIdx);
+      return;
+    }
   }, [currentIndex, loadAndPlayIndex, queue]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const mediaSession = navigator.mediaSession;
+    if (!currentSong || !hasPlayableSource || typeof MediaMetadata === 'undefined') {
+      mediaSession.metadata = null;
+      mediaSession.playbackState = 'none';
+      return;
+    }
+
+    const artworkUrl = new URL(currentSong.coverUrl || '/logo.png', window.location.origin).href;
+    mediaSession.metadata = new MediaMetadata({
+      title: currentSong.title,
+      artist: currentSong.artist.name,
+      album: currentSong.album?.title || 'BloomRose',
+      artwork: [{ src: artworkUrl }],
+    });
+  }, [currentSong, hasPlayableSource]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const mediaSession = navigator.mediaSession;
+    mediaSession.playbackState = !hasPlayableSource ? 'none' : isPlaying ? 'playing' : 'paused';
+  }, [hasPlayableSource, isPlaying]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !hasPlayableSource) {
+      return;
+    }
+    const mediaSession = navigator.mediaSession;
+    const handlers: Array<[MediaSessionAction, MediaSessionActionHandler]> = [
+      ['play', () => void togglePlayPause()],
+      ['pause', () => void togglePlayPause()],
+      ['previoustrack', () => void previousTrack()],
+      ['nexttrack', () => void nextTrack()],
+      [
+        'seekbackward',
+        (details) =>
+          seekTo(Math.max(0, (audioRef.current?.currentTime ?? 0) - (details.seekOffset ?? 10))),
+      ],
+      [
+        'seekforward',
+        (details) =>
+          seekTo((audioRef.current?.currentTime ?? 0) + (details.seekOffset ?? 10)),
+      ],
+      [
+        'seekto',
+        (details) => {
+          if (details.seekTime !== undefined) seekTo(details.seekTime);
+        },
+      ],
+    ];
+
+    for (const [action, handler] of handlers) {
+      try {
+        mediaSession.setActionHandler(action, handler);
+      } catch {
+        // Some browsers expose Media Session but support only a subset of actions.
+      }
+    }
+
+    return () => {
+      for (const [action] of handlers) {
+        try {
+          mediaSession.setActionHandler(action, null);
+        } catch {
+          // Ignore unsupported actions while cleaning up.
+        }
+      }
+    };
+  }, [hasPlayableSource, nextTrack, previousTrack, seekTo, togglePlayPause]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const mediaSession = navigator.mediaSession;
+    if (!hasPlayableSource || duration <= 0 || typeof mediaSession.setPositionState !== 'function') {
+      return;
+    }
+    try {
+      mediaSession.setPositionState({
+        duration,
+        playbackRate: audioRef.current?.playbackRate || 1,
+        position: Math.min(currentTime, duration),
+      });
+    } catch {
+      // Position state is optional and may be unsupported by the current browser.
+    }
+  }, [currentTime, duration, hasPlayableSource]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -368,6 +493,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     };
     const onError = () => {
       setIsPlaying(false);
+      setHasPlayableSource(false);
       setError('Audio stream interrupted or unavailable.');
     };
 

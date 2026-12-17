@@ -255,12 +255,12 @@ export const SongRow = React.memo(function SongRow({
             <AutoText text={song.title} />
           </p>
           {song.sourceType === 'YOUTUBE' ? (
-            <span className="rounded-full border border-red-400/30 bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-200">
-              YouTube
+            <span title="Link only; upload audio to play in BloomRose" className="rounded-full border border-red-400/30 bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-200">
+              Link only
             </span>
           ) : song.sourceType === 'TIKTOK' ? (
-            <span className="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-medium text-fuchsia-200">
-              TikTok
+            <span title="Link only; upload audio to play in BloomRose" className="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-medium text-fuchsia-200">
+              Link only
             </span>
           ) : song.mediaType === 'video' ? (
             <span className="rounded-full border border-rose-300/30 bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-200">
