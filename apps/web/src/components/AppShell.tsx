@@ -530,10 +530,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={toggleStage}
                   title={t('stage3d')}
                   aria-label={t('stage3d')}
-                  className="hidden h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/14 px-3 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.18)] transition hover:bg-rose-400/22 sm:inline-flex"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/14 px-2.5 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.18)] transition hover:bg-rose-400/22 sm:px-3"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-rose-300" />
-                  <span>{t('stage3d')}</span>
+                  <span className="hidden sm:inline">{t('stage3d')}</span>
                 </motion.button>
               ) : null}
 

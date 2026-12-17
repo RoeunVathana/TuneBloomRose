@@ -115,6 +115,34 @@ export default function HomePage() {
         <>
           {/* ==================== PHONE VIEW (<768px): Mume-inspired Suggested Home ==================== */}
           <div className="space-y-6 md:hidden">
+            {/* Quick 3D Stage Banner Pill on Phone */}
+            {heroSong ? (
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-300/20 bg-gradient-to-r from-rose-500/15 via-pink-500/10 to-transparent px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-rose-300">
+                    {t('stage3d')}
+                  </p>
+                  <p className="truncate text-xs font-medium text-white">
+                    {currentSong ? currentSong.title : heroSong.title}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!currentSong) {
+                      void playSong(heroSong, heroSongs).then(() => openStage());
+                    } else {
+                      openStage();
+                    }
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-4 py-2 text-xs font-semibold text-[#170c14] shadow-md shadow-rose-500/25 active:scale-95"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{t('stage3d')}</span>
+                </button>
+              </div>
+            ) : null}
+
             {/* Section 1: Recently Played (3-up square cards) */}
             <section className="space-y-3">
               <div className="flex items-center justify-between">

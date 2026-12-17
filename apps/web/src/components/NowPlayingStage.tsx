@@ -129,54 +129,23 @@ export function NowPlayingStage() {
             <div className="w-10" />
           </div>
 
-          {/* Mobile Mume-style Full-Screen Player (<768px) */}
-          <div className="relative z-10 mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-6 md:hidden">
-            <div className="relative w-[78vw] max-w-[320px]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-rose-500/35 via-pink-400/20 to-transparent blur-2xl"
-              />
-              <div className="relative aspect-square w-full overflow-hidden rounded-[28px] bg-[#1a1320] shadow-[0_24px_70px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
-                {currentSong.coverUrl ? (
-                  <CoverMedia
-                    src={currentSong.coverUrl}
-                    mediaType={currentSong.coverMediaType}
-                    alt={currentSong.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-500/35 to-pink-600/20">
-                    <Music2 className="h-16 w-16 text-rose-300" />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="w-full text-center">
-              <h2 className="font-editorial truncate text-2xl font-medium text-white">
-                {currentSong.title}
-              </h2>
-              <p className="mt-1 truncate text-sm text-rose-200/75">{currentSong.artist.name}</p>
-            </div>
-          </div>
-
-          {/* Center: Spring-Physics 3D Perspective Coverflow Carousel (iPad & Desktop md+) */}
+          {/* Center: Spring-Physics 3D Perspective Coverflow Carousel (Phone, iPad & Desktop!) */}
           <div
-            className="relative z-10 mx-auto hidden w-full max-w-5xl flex-1 items-center justify-center py-6 md:flex"
-            style={{ perspective: '1300px' }}
+            className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center py-4 sm:py-6"
+            style={{ perspective: '1100px' }}
           >
-            <div className="relative flex h-[320px] w-full items-center justify-center sm:h-[420px]">
+            <div className="relative flex h-[340px] w-full items-center justify-center sm:h-[420px]">
               {visibleCards.map(({ offset, idx, song }) => {
                 const isCenter = offset === 0;
-                const translateX = offset * 170;
-                const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.8 : 0.64;
-                const rotateY = offset === 0 ? 0 : offset < 0 ? 24 : -24;
+                const translateX = offset * 145;
+                const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.78 : 0.62;
+                const rotateY = offset === 0 ? 0 : offset < 0 ? 26 : -26;
                 const zIndex = 30 - Math.abs(offset) * 10;
-                const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.72 : 0.4;
+                const opacity = isCenter ? 1 : Math.abs(offset) === 1 ? 0.72 : 0.38;
 
                 return (
                   <motion.button
-                    key={song.id}
+                    key={`${song.id}-${offset}`}
                     type="button"
                     animate={{
                       x: translateX,
@@ -195,10 +164,12 @@ export function NowPlayingStage() {
                       }
                     }}
                     className={cn(
-                      'absolute flex w-[268px] flex-col overflow-hidden rounded-[28px] border bg-[#110d15]/95 p-3.5 text-left sm:w-[298px] sm:p-4',
+                      'absolute flex w-[228px] flex-col overflow-hidden rounded-[26px] border bg-[#110d15]/95 p-3 text-left sm:w-[270px] sm:p-4 md:w-[298px]',
                       isCenter
-                        ? 'border-rose-300/40 shadow-[0_30px_100px_rgba(244,114,182,0.34)]'
-                        : 'hidden border-white/10 md:flex',
+                        ? 'border-rose-300/45 shadow-[0_30px_100px_rgba(244,114,182,0.36)]'
+                        : Math.abs(offset) === 1
+                          ? 'flex border-white/12'
+                          : 'hidden border-white/10 md:flex',
                     )}
                   >
                     <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#1b1420] ring-1 ring-white/10">
@@ -216,12 +187,12 @@ export function NowPlayingStage() {
                       )}
                     </div>
 
-                    <div className="mt-4 px-1">
-                      <p className="font-editorial truncate text-xl font-semibold text-white">
+                    <div className="mt-3.5 px-1">
+                      <p className="font-editorial truncate text-lg font-semibold text-white sm:text-xl">
                         {song.title}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-rose-200/75">{song.artist.name}</p>
-                      <div className="mt-3 flex items-center gap-1.5 text-[10px] text-rose-200/50">
+                      <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-rose-200/50">
                         <Flower2 className="h-3 w-3 text-rose-400" />
                         <span>TuneBloomRose</span>
                       </div>
