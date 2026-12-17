@@ -184,6 +184,11 @@ export class AdminController {
     return this.adminService.deleteUser(id, actor.id);
   }
 
+  @Post('users/:id/password-reset')
+  sendPasswordResetCode(@Param('id') id: string) {
+    return this.adminService.sendPasswordResetCode(id);
+  }
+
   @Get('playlists')
   listPlaylists() {
     return this.adminService.listPlaylists();

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Mail, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { AdminPlaylist, AdminUser, AlbumSummary, ArtistSummary, Song } from '@/lib/types';
 
@@ -34,6 +34,7 @@ export default function AdminEntityManager({
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [playlists, setPlaylists] = useState<AdminPlaylist[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [newArtistName, setNewArtistName] = useState('');
@@ -254,6 +255,17 @@ export default function AdminEntityManager({
     await runSave(() => api.deleteAdminUser(managedUser.id), 'Could not delete user.');
   };
 
+  const sendUserPasswordReset = async (managedUser: AdminUser) => {
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await api.sendAdminPasswordReset(managedUser.id);
+      setNotice(result.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send password reset code.');
+    }
+  };
+
   const handleCreatePlaylist = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!newPlaylistOwner) return;
@@ -394,6 +406,7 @@ export default function AdminEntityManager({
           <p className="mt-1 text-xs text-rose-100/55">Admins can create accounts, update profile details and roles, or remove accounts. You cannot remove your own admin access.</p>
         </div>
         {error ? <p role="alert" className="rounded-xl bg-rose-950/60 px-3 py-2 text-sm text-rose-200">{error}</p> : null}
+        {notice ? <p role="status" className="rounded-xl bg-emerald-950/35 px-3 py-2 text-sm text-emerald-200">{notice}</p> : null}
         <form onSubmit={handleCreateUser} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <input type="email" required maxLength={254} className={fieldClass} value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} placeholder="Email address" />
           <input required maxLength={40} className={fieldClass} value={newUserName} onChange={(e) => setNewUserName(e.target.value)} placeholder="Username" />
@@ -423,7 +436,7 @@ export default function AdminEntityManager({
                   <td className="px-4 py-3"><p className="font-medium text-white">{managedUser.displayName}{managedUser.id === currentUserId ? ' (you)' : ''}</p><p className="text-xs text-rose-100/50">{managedUser.email} · @{managedUser.username}</p></td>
                   <td className="px-4 py-3 text-xs text-rose-100/60">{managedUser._count.playlists} playlists · {managedUser._count.favorites} likes · {managedUser._count.uploadedSongs} uploads</td>
                   <td className="px-4 py-3"><span className="rounded-full bg-rose-400/10 px-2.5 py-1 text-[10px] font-medium text-rose-100/80">{managedUser.role}</span></td>
-                  <td className="px-4 py-3 text-right"><div className="inline-flex gap-1"><button aria-label={`Edit ${managedUser.email}`} onClick={() => startEditUser(managedUser)} className="rounded-lg p-2 text-rose-100/65 hover:bg-white/10"><Pencil className="h-4 w-4" /></button><button aria-label={`Delete ${managedUser.email}`} disabled={managedUser.id === currentUserId} onClick={() => void deleteUser(managedUser)} className="rounded-lg p-2 text-rose-100/65 hover:bg-rose-500/15 hover:text-rose-300 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button></div></td>
+                  <td className="px-4 py-3 text-right"><div className="inline-flex gap-1"><button aria-label={`Send password reset OTP to ${managedUser.email}`} title="Send password reset OTP" onClick={() => void sendUserPasswordReset(managedUser)} className="rounded-lg p-2 text-rose-100/65 hover:bg-white/10"><Mail className="h-4 w-4" /></button><button aria-label={`Edit ${managedUser.email}`} onClick={() => startEditUser(managedUser)} className="rounded-lg p-2 text-rose-100/65 hover:bg-white/10"><Pencil className="h-4 w-4" /></button><button aria-label={`Delete ${managedUser.email}`} disabled={managedUser.id === currentUserId} onClick={() => void deleteUser(managedUser)} className="rounded-lg p-2 text-rose-100/65 hover:bg-rose-500/15 hover:text-rose-300 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button></div></td>
                 </>}
               </tr>
             ))}</tbody>

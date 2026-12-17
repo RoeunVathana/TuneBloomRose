@@ -306,6 +306,8 @@ export const api = {
   updateAdminUser: (id: string, body: Partial<Pick<AdminUser, 'email' | 'username' | 'displayName' | 'bio' | 'avatarUrl' | 'role'>>) =>
     request<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   deleteAdminUser: (id: string) => request<{ deleted: boolean; id: string }>(`/admin/users/${id}`, { method: 'DELETE' }),
+  sendAdminPasswordReset: (id: string) =>
+    request<{ message: string }>(`/admin/users/${id}/password-reset`, { method: 'POST', body: JSON.stringify({}) }),
   getAdminPlaylists: () => request<AdminPlaylist[]>('/admin/playlists'),
   createAdminPlaylist: (body: {
     name: string;

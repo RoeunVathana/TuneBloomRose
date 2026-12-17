@@ -9,6 +9,7 @@ import {
 import { Role, SongSourceType } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as path from 'node:path';
+import { AuthService } from '../auth/auth.service';
 import { AudioProcessingService } from '../audio/audio-processing.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { parseExternalMediaUrl } from '../common/utils/media-links.util';
@@ -74,6 +75,7 @@ export class AdminService {
     private readonly storage: StorageService,
     private readonly audioProcessing: AudioProcessingService,
     private readonly catalogService: CatalogService,
+    private readonly authService: AuthService,
     @Optional() private readonly translationService?: TranslationService,
   ) {}
 
@@ -763,6 +765,12 @@ export class AdminService {
     }
     await this.prisma.user.delete({ where: { id } });
     return { deleted: true, id };
+  }
+
+  async sendPasswordResetCode(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { email: true } });
+    if (!user) throw new NotFoundException('User not found.');
+    return this.authService.requestPasswordReset(user.email);
   }
 
   async listPlaylists() {
