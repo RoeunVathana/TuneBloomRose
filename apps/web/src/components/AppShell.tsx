@@ -125,16 +125,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <BrandLogo className="h-full w-full" />
         </motion.div>
-        <span className="text-[11px] font-semibold tracking-[0.28em] text-rose-100/95 transition group-hover:text-white">
+        <span className="text-[13px] font-bold tracking-[0.24em] text-rose-100/95 transition group-hover:text-white">
           TUNEBLOOMROSE
         </span>
-        <span className="text-[10px] tracking-wider text-rose-200/40">
+        <span className="text-xs tracking-wide text-rose-200/55">
           {t('tagline')}
         </span>
       </Link>
 
       {/* Main Nav */}
-      <nav className="space-y-0.5">
+      <nav className="space-y-1">
         {primaryNav.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.href);
@@ -144,8 +144,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                'relative flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors duration-200',
-                active ? 'text-rose-50' : 'text-rose-100/55 hover:text-rose-50',
+                'relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors duration-200',
+                active ? 'text-rose-50' : 'text-rose-100/65 hover:text-rose-50',
               )}
             >
               {active ? (
@@ -157,8 +157,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ) : null}
               <Icon
                 className={cn(
-                  'relative z-10 h-4 w-4 transition-colors duration-200',
-                  active ? 'text-rose-300' : 'text-rose-100/45',
+                  'relative z-10 h-[19px] w-[19px] shrink-0 transition-colors duration-200',
+                  active ? 'text-rose-300' : 'text-rose-100/55',
                 )}
               />
               <span className="relative z-10">{t(item.labelKey)}</span>
@@ -171,10 +171,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/admin"
             onClick={() => setMobileOpen(false)}
             className={cn(
-              'relative mt-1.5 flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors',
+              'relative mt-1.5 flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
               pathname.startsWith('/admin')
                 ? 'text-rose-50'
-                : 'text-rose-200/65 hover:text-white',
+                : 'text-rose-200/75 hover:text-white',
             )}
           >
             {pathname.startsWith('/admin') ? (
@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-400/25 to-pink-500/10 ring-1 ring-rose-400/30"
               />
             ) : null}
-            <ShieldCheck className="relative z-10 h-4 w-4 text-rose-400" />
+            <ShieldCheck className="relative z-10 h-[19px] w-[19px] shrink-0 text-rose-400" />
             <span className="relative z-10">{t('navAdmin')}</span>
           </Link>
         ) : null}
@@ -193,16 +193,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* YOUR PLAYLISTS + */}
       <div className="mt-5 flex-1 overflow-y-auto border-t border-white/[0.06] pt-4">
         <div className="mb-3 flex items-center justify-between px-3">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-100/40">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-rose-100/50">
             {t('yourPlaylists')}
           </span>
           <Link
             href="/playlists"
             onClick={() => setMobileOpen(false)}
             aria-label="Create playlist"
-            className="rounded-md p-1 text-rose-200/50 transition hover:bg-white/5 hover:text-rose-200"
+            className="rounded-md p-1 text-rose-200/60 transition hover:bg-white/5 hover:text-rose-200"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" />
           </Link>
         </div>
 
@@ -213,16 +213,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={pl.id}
                 href={`/playlists/${pl.id}`}
                 onClick={() => setMobileOpen(false)}
-                className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition hover:bg-white/[0.05]"
+                className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-white/[0.05]"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-rose-400/30 via-pink-500/20 to-[#1a131d] text-rose-200 ring-1 ring-white/10 transition group-hover:scale-105">
-                  <ListMusic className="h-3.5 w-3.5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-rose-400/30 via-pink-500/20 to-[#1a131d] text-rose-200 ring-1 ring-white/10 transition group-hover:scale-105">
+                  <ListMusic className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-rose-50/85 transition group-hover:text-rose-200">
+                  <p className="truncate text-sm font-medium text-rose-50/90 transition group-hover:text-rose-200">
                     {pl.name}
                   </p>
-                  <p className="text-[10px] text-rose-100/40">
+                  <p className="text-xs text-rose-100/50">
                     {pl.songCount} {t('tracks')}
                   </p>
                 </div>
@@ -231,7 +231,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         ) : (
           <div className="px-3">
-            <p className="text-[11px] leading-relaxed text-rose-100/35">
+            <p className="text-[13px] leading-relaxed text-rose-100/45">
               {user ? t('createFirstPlaylist') : t('signInToPlaylists')}
             </p>
           </div>
@@ -241,9 +241,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Bottom User Profile Chip */}
       <div className="mt-4 border-t border-white/[0.06] pt-3">
         {user ? (
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-2.5 py-2 ring-1 ring-white/[0.07]">
+          <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/[0.07]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#140d13] shadow-sm">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-sm font-bold text-[#140d13] shadow-sm">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -257,8 +257,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-rose-50">{user.displayName}</p>
-                <p className="truncate text-[10px] text-rose-200/45">@{user.username}</p>
+                <p className="truncate text-sm font-semibold text-rose-50">{user.displayName}</p>
+                <p className="truncate text-xs text-rose-200/55">@{user.username}</p>
               </div>
             </div>
             <button
@@ -266,18 +266,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={logout}
               title={t('signOut')}
               aria-label={t('signOut')}
-              className="rounded-lg p-1.5 text-rose-200/50 transition hover:bg-rose-500/15 hover:text-rose-200"
+              className="rounded-lg p-1.5 text-rose-200/60 transition hover:bg-rose-500/15 hover:text-rose-200"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         ) : (
           <Link
             href="/login"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f6b8c7] to-[#f49ab2] px-3 py-2 text-xs font-semibold text-[#160d14] shadow-md shadow-rose-500/15 transition hover:brightness-105"
+            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f6b8c7] to-[#f49ab2] px-3.5 py-2.5 text-sm font-semibold text-[#160d14] shadow-md shadow-rose-500/15 transition hover:brightness-105"
           >
-            <UserIcon className="h-3.5 w-3.5" />
+            <UserIcon className="h-4 w-4" />
             <span>{t('signInJoin')}</span>
           </Link>
         )}
