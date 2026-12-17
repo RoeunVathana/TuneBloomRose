@@ -6,7 +6,7 @@ interface BrandLogoProps {
   alt?: string;
 }
 
-export function BrandLogo({ className, alt = 'TuneBloomRose' }: BrandLogoProps) {
+export function BrandLogo({ className, alt = 'BloomRose' }: BrandLogoProps) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

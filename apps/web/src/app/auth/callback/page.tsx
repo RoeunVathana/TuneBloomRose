@@ -60,7 +60,7 @@ export default function AuthCallbackPage() {
               Signing you in with Google…
             </h1>
             <p className="mt-1.5 text-xs text-rose-100/60">
-              Preparing your TuneBloomRose library
+              Preparing your BloomRose library
             </p>
           </>
         )}

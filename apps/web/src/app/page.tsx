@@ -46,7 +46,7 @@ export default function HomePage() {
       });
       setFavMap(initialFavs);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load TuneBloomRose catalog.');
+      setError(err instanceof Error ? err.message : 'Failed to load BloomRose catalog.');
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export default function HomePage() {
       ) : !feed || feed.trendingSongs.length === 0 ? (
         <EmptyState
           title="Your garden is waiting to bloom"
-          description="Upload your first track in the Admin Studio to see TuneBloomRose come alive."
+          description="Upload your first track in the Admin Studio to see BloomRose come alive."
         />
       ) : (
         <>

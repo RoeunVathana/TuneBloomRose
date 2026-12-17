@@ -138,7 +138,7 @@ export function NowPlayingStage() {
       if (navigator.share) {
         await navigator.share({
           title: `${currentSong.title} — ${currentSong.artist.name}`,
-          text: `Listen to ${currentSong.title} on TuneBloomRose`,
+          text: `Listen to ${currentSong.title} on BloomRose`,
           url: shareUrl,
         });
         return;
@@ -267,7 +267,7 @@ export function NowPlayingStage() {
 
             <div className="flex items-center gap-2 text-rose-100/95">
               <BrandLogo className="h-6 w-6" />
-              <span className="text-xs font-semibold tracking-[0.26em]">TUNEBLOOMROSE</span>
+              <span className="text-xs font-semibold tracking-[0.26em]">BLOOMROSE</span>
             </div>
 
             <motion.button
@@ -430,7 +430,7 @@ export function NowPlayingStage() {
                         <div className="mt-2.5 flex items-center justify-between text-[10px] text-rose-200/55">
                           <span className="flex items-center gap-1.5">
                             <BrandLogo className="h-4 w-4" />
-                            <span>TuneBloomRose</span>
+                            <span>BloomRose</span>
                           </span>
                           {isCenter ? (
                             <span className="tabular-nums text-rose-200/50">

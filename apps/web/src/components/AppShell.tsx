@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <BrandLogo className="h-full w-full" />
         </motion.div>
         <span className="text-[13px] font-bold tracking-[0.24em] text-rose-100/95 transition group-hover:text-white">
-          TUNEBLOOMROSE
+          BLOOMROSE
         </span>
         <span className="text-xs tracking-wide text-rose-200/55">
           {t('tagline')}
@@ -315,7 +315,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <Link
           href="/"
-          aria-label="TuneBloomRose Home"
+          aria-label="BloomRose Home"
           className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/20 via-rose-500/12 to-transparent p-1.5 shadow-[0_0_24px_rgba(244,114,182,0.28)] ring-1 ring-rose-300/35 transition hover:scale-105"
         >
           <BrandLogo className="h-full w-full" />
@@ -441,7 +441,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
                 <div className="leading-tight">
                   <span className="block text-[11px] font-bold tracking-[0.18em] text-white">
-                    TUNEBLOOMROSE
+                    BLOOMROSE
                   </span>
                   <span className="block text-[9px] text-rose-200/55">{t('taglineShort')}</span>
                 </div>

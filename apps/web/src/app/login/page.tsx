@@ -114,7 +114,7 @@ function LoginFormInner() {
         </form>
 
         <p className="mt-6 text-center text-xs text-rose-100/60">
-          New to TuneBloomRose?{' '}
+          New to BloomRose?{' '}
           <Link href="/register" className="font-semibold text-rose-300 hover:underline">
             Create an account
           </Link>

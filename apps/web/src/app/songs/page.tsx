@@ -84,7 +84,7 @@ export default function SongsPage() {
         <div>
           <h1 className="font-editorial text-3xl font-medium text-white">Songs</h1>
           <p className="mt-1 text-xs text-rose-100/55">
-            {sortedSongs.length} tracks in TuneBloomRose
+            {sortedSongs.length} tracks in BloomRose
           </p>
         </div>
 

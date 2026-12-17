@@ -39,7 +39,7 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  title: 'TuneBloomRose — Listen. Discover. Bloom.',
+  title: 'BloomRose — Listen. Discover. Bloom.',
   description:
     'An atmospheric music-listening platform to stream curated songs, explore artists and albums, and build personal playlists.',
 };

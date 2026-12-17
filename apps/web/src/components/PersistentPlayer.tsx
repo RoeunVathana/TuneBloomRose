@@ -93,7 +93,7 @@ export function PersistentPlayer() {
         <div className="flex w-full items-center justify-between text-xs text-rose-100/55">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]" />
-            <span className="tracking-wide">TuneBloomRose — {t('tagline')}</span>
+            <span className="tracking-wide">BloomRose — {t('tagline')}</span>
           </div>
           <span>{t('selectSongPrompt')}</span>
         </div>
