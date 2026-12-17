@@ -12,7 +12,24 @@ import type {
   User,
 } from './types';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
+const CONFIGURED_API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
+).replace(/\/+$/, '');
+
+function getApiBase(): string {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (
+      host &&
+      host !== 'localhost' &&
+      host !== '127.0.0.1' &&
+      CONFIGURED_API_BASE.includes('localhost')
+    ) {
+      return CONFIGURED_API_BASE.replace('localhost', host);
+    }
+  }
+  return CONFIGURED_API_BASE;
+}
 const TOKEN_KEY = 'tbr_access_token';
 
 export function getStoredToken(): string | null {
@@ -51,7 +68,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     ...init,
     headers,
     cache: 'no-store',
