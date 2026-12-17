@@ -236,96 +236,279 @@ input[type="range"].rose-slider::-moz-range-thumb {
   }
 }
 
-/* ==================== ROSE PEARL LIGHT MODE ==================== */
+/* ==================== LUXURY EDITORIAL LIGHT MODE ==================== */
 html[data-theme="light"],
 html[data-theme="light"] body {
-  --bg-obsidian: #faf2f5;
+  --bg-obsidian: #f3f1f6;
   --bg-surface: #ffffff;
-  --bg-card: #fff8fa;
-  background-color: #faf2f5;
-  color: #1f1119;
+  --bg-card: #ffffff;
+  background-color: #f3f1f6;
+  color: #18101c;
 }
 
 html[data-theme="light"] .tbr-shell {
-  background-color: #faf2f5 !important;
-  color: #1f1119 !important;
+  background-color: #f3f1f6 !important;
+  color: #18101c !important;
 }
 
-html[data-theme="light"] .tbr-sidebar,
+/* Soften dark-mode aurora blobs into ultra-subtle editorial daylight glow */
+html[data-theme="light"] .animate-aurora-a {
+  background-color: rgba(244, 63, 94, 0.08) !important;
+}
+html[data-theme="light"] .animate-aurora-b {
+  background-color: rgba(236, 72, 153, 0.06) !important;
+}
+
+/* Crisp pure-white fixed sidebar, header, mobile nav & persistent player */
+html[data-theme="light"] .tbr-sidebar {
+  background-color: #ffffff !important;
+  border-color: rgba(24, 16, 28, 0.09) !important;
+  box-shadow: 1px 0 0 rgba(24, 16, 28, 0.04);
+  color: #18101c !important;
+}
+
 html[data-theme="light"] .tbr-header,
 html[data-theme="light"] .tbr-mobile-nav,
 html[data-theme="light"] .tbr-player {
-  background-color: rgba(255, 250, 252, 0.88) !important;
-  border-color: rgba(225, 29, 72, 0.12) !important;
-  color: #1f1119 !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(24, 16, 28, 0.09) !important;
+  box-shadow: 0 2px 16px rgba(24, 16, 28, 0.05);
+  color: #18101c !important;
 }
 
+/* Crisp elevated pure-white cards over soft alabaster #f3f1f6 canvas */
 html[data-theme="light"] .glass-panel {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 245, 248, 0.86) 100%
-  ) !important;
-  border: 1px solid rgba(225, 29, 72, 0.14) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(24, 16, 28, 0.08) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 16px 42px -18px rgba(159, 18, 57, 0.14) !important;
+    0 1px 2px rgba(24, 16, 28, 0.04),
+    0 12px 32px -12px rgba(24, 16, 28, 0.09) !important;
 }
 
 html[data-theme="light"] .glass-pill {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border: 1px solid rgba(225, 29, 72, 0.16) !important;
-  color: #2b1521 !important;
+  background: #f5f2f8 !important;
+  border: 1px solid rgba(24, 16, 28, 0.11) !important;
+  box-shadow: 0 1px 2px rgba(24, 16, 28, 0.04) !important;
+  color: #1e1224 !important;
 }
 
-/* Keep photographic overlay cards crisp white over their dark photo scrims */
+html[data-theme="light"] .glass-pill:hover {
+  background: #ece6f2 !important;
+}
+
+/* Keep photographic overlay cards & 3D Stage crisp white over dark scrims */
+html[data-theme="light"] .media-overlay-card {
+  background: #140f19 !important;
+  border-color: rgba(24, 16, 28, 0.14) !important;
+  box-shadow: 0 18px 40px -14px rgba(24, 16, 28, 0.28) !important;
+}
+
 html[data-theme="light"] .media-overlay-card .glass-pill {
-  background: rgba(20, 12, 18, 0.52) !important;
-  border: 1px solid rgba(255, 240, 245, 0.25) !important;
+  background: rgba(16, 10, 18, 0.56) !important;
+  border: 1px solid rgba(255, 240, 245, 0.28) !important;
   color: #ffffff !important;
 }
 
-html[data-theme="light"] .tbr-shell :not(.media-overlay-card):not(.media-overlay-card *) {
-  --tw-border-opacity: 1;
-}
-
+/* High-contrast editorial typography in Light Mode */
 html[data-theme="light"] .text-white:not(.media-overlay-card *):not(.media-overlay-card) {
-  color: #1f1119 !important;
+  color: #18101c !important;
 }
 
 html[data-theme="light"] [class*="text-rose-100"]:not(.media-overlay-card *):not(.media-overlay-card) {
-  color: rgba(88, 44, 66, 0.78) !important;
+  color: #564660 !important;
 }
 
 html[data-theme="light"] [class*="text-rose-200"]:not(.media-overlay-card *):not(.media-overlay-card) {
-  color: #9f1239 !important;
+  color: #be123c !important;
+}
+
+html[data-theme="light"] [class*="text-rose-300"]:not(.media-overlay-card *):not(.media-overlay-card) {
+  color: #e11d48 !important;
 }
 
 html[data-theme="light"] [class*="text-rose-50"]:not(.media-overlay-card *):not(.media-overlay-card) {
-  color: #26121d !important;
+  color: #1c1022 !important;
 }
 
+/* Clean dividers & borders that were white-on-dark */
+html[data-theme="light"] [class*="border-white/"]:not(.media-overlay-card *):not(.media-overlay-card) {
+  border-color: rgba(24, 16, 28, 0.09) !important;
+}
+
+/* Crisp sidebar active indicator pill */
+html[data-theme="light"] .tbr-sidebar [class*="from-rose-300/20"],
+html[data-theme="light"] .tbr-sidebar [class*="from-rose-400/25"] {
+  background: linear-gradient(90deg, #ffe4ec 0%, #fff1f5 100%) !important;
+  box-shadow: inset 0 0 0 1px #fecdd3 !important;
+}
+
+/* Crisp circular icon buttons & subtle utility backgrounds */
+html[data-theme="light"] button[class*="bg-white/[0.04]"],
+html[data-theme="light"] button[class*="bg-white/[0.05]"],
+html[data-theme="light"] button[class*="bg-white/[0.06]"] {
+  background-color: #f4f0f8 !important;
+  border: 1px solid rgba(24, 16, 28, 0.11) !important;
+  color: #2b1d33 !important;
+}
+
+html[data-theme="light"] button[class*="bg-white/[0.04]"]:hover,
+html[data-theme="light"] button[class*="bg-white/[0.05]"]:hover,
+html[data-theme="light"] button[class*="bg-white/[0.06]"]:hover {
+  background-color: #eae3f2 !important;
+  color: #18101c !important;
+}
+
+html[data-theme="light"] [class*="bg-white/10"]:not(.media-overlay-card *):not(.media-overlay-card) {
+  background-color: #f2edf7 !important;
+  color: #463550 !important;
+}
+
+/* Segmented toggle track (Admin Upload vs YouTube/TikTok) */
+html[data-theme="light"] div[class*="bg-[#110c14]"]:not(.media-overlay-card *) {
+  background-color: #f1edf6 !important;
+  border-color: #e2dae8 !important;
+}
+
+/* Secondary rose action pills (+ Add Artist, 3D Stage pill, etc.) */
+html[data-theme="light"] [class*="bg-rose-400/14"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="bg-rose-400/20"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="bg-rose-500/20"]:not(.media-overlay-card *) {
+  background-color: #fff1f5 !important;
+  border: 1px solid #fecdd3 !important;
+  color: #be123c !important;
+  box-shadow: 0 1px 2px rgba(225, 29, 72, 0.08) !important;
+}
+
+html[data-theme="light"] [class*="bg-rose-400/14"]:not(.media-overlay-card *):hover,
+html[data-theme="light"] [class*="bg-rose-400/20"]:not(.media-overlay-card *):hover,
+html[data-theme="light"] [class*="bg-rose-500/20"]:not(.media-overlay-card *):hover {
+  background-color: #ffe4ec !important;
+  border-color: #fda4af !important;
+}
+
+/* Status, Source & Notification badges with sharp readability on white */
+html[data-theme="light"] [class*="bg-emerald-950"] {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+
+html[data-theme="light"] [class*="text-emerald-300"],
+html[data-theme="light"] [class*="text-emerald-200"] {
+  background-color: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #047857 !important;
+}
+
+html[data-theme="light"] [class*="text-amber-300"]:not(svg) {
+  background-color: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+  color: #b45309 !important;
+}
+
+html[data-theme="light"] [class*="text-red-300"],
+html[data-theme="light"] [class*="text-red-200"] {
+  background-color: #fff1f2 !important;
+  border: 1px solid #fecdd3 !important;
+  color: #be123c !important;
+}
+
+html[data-theme="light"] [class*="text-fuchsia-300"],
+html[data-theme="light"] [class*="text-fuchsia-200"] {
+  background-color: #fdf4ff !important;
+  border: 1px solid #f5d0fe !important;
+  color: #a21caf !important;
+}
+
+/* Crisp form controls & file pickers */
 html[data-theme="light"] input:not([type="range"]),
 html[data-theme="light"] select {
+  background-color: #faf8fc !important;
+  border: 1px solid #dfd7e6 !important;
+  color: #18101c !important;
+}
+
+html[data-theme="light"] input:not([type="range"]):focus,
+html[data-theme="light"] select:focus {
   background-color: #ffffff !important;
-  border-color: rgba(225, 29, 72, 0.18) !important;
-  color: #1f1119 !important;
+  border-color: #f43f5e !important;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12) !important;
 }
 
 html[data-theme="light"] input::placeholder {
-  color: rgba(107, 62, 84, 0.5) !important;
+  color: #84748e !important;
 }
 
+html[data-theme="light"] input[type="file"]::file-selector-button {
+  background-color: #fff1f5 !important;
+  border: 1px solid #fecdd3 !important;
+  color: #be123c !important;
+  font-weight: 600;
+}
+
+html[data-theme="light"] input[type="file"]::file-selector-button:hover {
+  background-color: #ffe4ec !important;
+}
+
+/* Crisp tables & row dividers */
+html[data-theme="light"] table thead {
+  background-color: #f8f5fb !important;
+  border-bottom: 1px solid #e7e0ee !important;
+}
+
+html[data-theme="light"] table tbody tr {
+  border-color: #eee9f4 !important;
+}
+
+html[data-theme="light"] table tbody tr:hover {
+  background-color: #fcf7fa !important;
+}
+
+/* Crisp Song Rows */
 html[data-theme="light"] .tbr-song-row {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  border-color: rgba(225, 29, 72, 0.12) !important;
+  background-color: #ffffff !important;
+  border-color: rgba(24, 16, 28, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(24, 16, 28, 0.04);
 }
 
 html[data-theme="light"] .tbr-song-row:hover {
-  background-color: #fff3f6 !important;
-  border-color: rgba(225, 29, 72, 0.28) !important;
+  background-color: #fff7fa !important;
+  border-color: rgba(225, 29, 72, 0.25) !important;
+}
+
+/* Vivid rose primary CTA buttons in Light Mode (placed last for crisp white text) */
+html[data-theme="light"] [class*="bg-[#f5b4c4]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="bg-[#f6a6bc]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="bg-[#f6b8c7]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="bg-[#f8c1cf]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="from-[#f8c1cf]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="from-[#f6b8c7]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="from-[#f49cb3]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="from-[#f49db4]"]:not(.media-overlay-card *),
+html[data-theme="light"] [class*="from-[#f48ca8]"]:not(.media-overlay-card *) {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px -6px rgba(225, 29, 72, 0.45) !important;
+}
+
+html[data-theme="light"] [class*="bg-[#f5b4c4]"]:not(.media-overlay-card *) *,
+html[data-theme="light"] [class*="bg-[#f6b8c7]"]:not(.media-overlay-card *) *,
+html[data-theme="light"] [class*="bg-[#f8c1cf]"]:not(.media-overlay-card *) *,
+html[data-theme="light"] [class*="from-[#f8c1cf]"]:not(.media-overlay-card *) *,
+html[data-theme="light"] [class*="from-[#f6b8c7]"]:not(.media-overlay-card *) * {
+  color: #ffffff !important;
+}
+
+/* Range slider track visible on Light Mode */
+html[data-theme="light"] input[type="range"].rose-slider::-webkit-slider-thumb {
+  background: #e11d48;
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.45);
 }
 
 html[data-theme="light"] ::-webkit-scrollbar-track {
-  background: #f8eef2;
+  background: #f0ecf5;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(225, 29, 72, 0.25);
 }
