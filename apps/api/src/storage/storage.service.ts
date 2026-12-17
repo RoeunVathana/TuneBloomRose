@@ -30,6 +30,10 @@ export class StorageService {
   private readonly bucket: string;
   private readonly r2PublicUrl?: string;
   private readonly s3Client?: S3Client;
+  private readonly signedUrlCache = new Map<
+    string,
+    { result: SignedUrlResult; cacheUntilMs: number }
+  >();
 
   constructor(private readonly config: ConfigService) {
     const rawDriver = (this.config.get<string>('STORAGE_DRIVER') || 'local').trim().toLowerCase();
@@ -104,8 +108,17 @@ export class StorageService {
     return normalized;
   }
 
+  private invalidateSignedCache(safeKey: string) {
+    for (const cacheKey of this.signedUrlCache.keys()) {
+      if (cacheKey.startsWith(`${safeKey}::`)) {
+        this.signedUrlCache.delete(cacheKey);
+      }
+    }
+  }
+
   async uploadBuffer(key: string, buffer: Buffer, contentType: string): Promise<string> {
     const safeKey = this.sanitizeKey(key);
+    this.invalidateSignedCache(safeKey);
 
     if ((this.driver === 'r2' || this.driver === 's3') && this.s3Client) {
       await this.s3Client.send(
@@ -128,6 +141,7 @@ export class StorageService {
 
   async deleteObject(key: string): Promise<void> {
     const safeKey = this.sanitizeKey(key);
+    this.invalidateSignedCache(safeKey);
     if ((this.driver === 'r2' || this.driver === 's3') && this.s3Client) {
       await this.s3Client.send(
         new DeleteObjectCommand({
@@ -148,9 +162,17 @@ export class StorageService {
 
   async getSignedUrl(key: string, ttlSeconds = this.defaultTtlSeconds): Promise<SignedUrlResult> {
     const safeKey = this.sanitizeKey(key);
-    const expiresEpoch = Math.floor(Date.now() / 1000) + ttlSeconds;
+    const cacheKey = `${safeKey}::${ttlSeconds}`;
+    const nowMs = Date.now();
+    const cached = this.signedUrlCache.get(cacheKey);
+    if (cached && cached.cacheUntilMs > nowMs) {
+      return cached.result;
+    }
+
+    const expiresEpoch = Math.floor(nowMs / 1000) + ttlSeconds;
     const expiresAt = new Date(expiresEpoch * 1000).toISOString();
 
+    let result: SignedUrlResult;
     if ((this.driver === 'r2' || this.driver === 's3') && this.s3Client) {
       // Always use short-lived presigned GET URLs for private audio/video security
       const command = new GetObjectCommand({
@@ -158,20 +180,34 @@ export class StorageService {
         Key: safeKey,
       });
       const url = await getSignedUrl(this.s3Client, command, { expiresIn: ttlSeconds });
-      return { url, expiresAt };
+      result = { url, expiresAt };
+    } else {
+      const sig = this.signLocalParams(safeKey, expiresEpoch);
+      const params = new URLSearchParams({
+        key: safeKey,
+        expires: String(expiresEpoch),
+        sig,
+      });
+
+      result = {
+        url: `${this.apiPublicUrl}/api/storage/signed?${params.toString()}`,
+        expiresAt,
+      };
     }
 
-    const sig = this.signLocalParams(safeKey, expiresEpoch);
-    const params = new URLSearchParams({
-      key: safeKey,
-      expires: String(expiresEpoch),
-      sig,
-    });
+    // Reuse identical signed URL for half the TTL so browsers cache covers/avatars in RAM (0ms)
+    if (ttlSeconds >= 60) {
+      if (this.signedUrlCache.size >= 2000) {
+        const oldest = this.signedUrlCache.keys().next().value;
+        if (oldest) this.signedUrlCache.delete(oldest);
+      }
+      this.signedUrlCache.set(cacheKey, {
+        result,
+        cacheUntilMs: nowMs + Math.floor(ttlSeconds * 500),
+      });
+    }
 
-    return {
-      url: `${this.apiPublicUrl}/api/storage/signed?${params.toString()}`,
-      expiresAt,
-    };
+    return result;
   }
 
   getPublicCoverUrlIfConfigured(key: string): string | null {

@@ -7,6 +7,7 @@ const mockUsePlayer = vi.fn();
 
 vi.mock('@/context/PlayerContext', () => ({
   usePlayer: () => mockUsePlayer(),
+  usePlayerTime: () => null,
 }));
 
 vi.mock('@/context/AuthContext', () => ({

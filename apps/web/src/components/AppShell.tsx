@@ -353,17 +353,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="tbr-shell relative flex min-h-screen bg-[#070508] text-white">
-      {/* Living Ambient Aurora Background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      {/* Living Ambient Aurora Background (GPU-isolated for locked 120fps scrolling) */}
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        style={{ contain: 'strict' }}
+        aria-hidden="true"
+      >
         <div
           className={cn(
-            'animate-aurora-a absolute -top-44 left-1/4 h-[520px] w-[520px] rounded-full blur-[145px] transition-opacity duration-1000',
+            'animate-aurora-a absolute -top-44 left-1/4 h-[440px] w-[440px] rounded-full blur-[96px] transition-opacity duration-1000',
             isPlaying ? 'bg-rose-500/[0.15] opacity-100' : 'bg-rose-600/[0.09] opacity-80',
           )}
         />
         <div
           className={cn(
-            'animate-aurora-b absolute bottom-0 right-1/5 h-[480px] w-[480px] rounded-full blur-[145px] transition-opacity duration-1000',
+            'animate-aurora-b absolute bottom-0 right-1/5 h-[400px] w-[400px] rounded-full blur-[96px] transition-opacity duration-1000',
             isPlaying ? 'bg-pink-400/[0.13] opacity-100' : 'bg-pink-500/[0.06] opacity-75',
           )}
         />

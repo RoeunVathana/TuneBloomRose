@@ -41,6 +41,13 @@ export function CoverMedia({
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={ariaHidden ? '' : alt} aria-hidden={ariaHidden} className={className} />
+    <img
+      src={src}
+      alt={ariaHidden ? '' : alt}
+      aria-hidden={ariaHidden}
+      loading="lazy"
+      decoding="async"
+      className={className}
+    />
   );
 }

@@ -25,7 +25,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { AutoText } from '@/components/AutoText';
 import { CoverMedia } from '@/components/CoverMedia';
-import { usePlayer } from '@/context/PlayerContext';
+import { usePlayer, usePlayerTime } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
 import { cn, formatDuration } from '@/lib/utils';
@@ -39,6 +39,7 @@ const popoverSpring = {
 export function PersistentPlayer() {
   const { user } = useAuth();
   const { t } = usePreferences();
+  const timeState = usePlayerTime();
   const {
     currentSong,
     activeEmbed,
@@ -47,8 +48,8 @@ export function PersistentPlayer() {
     queue,
     isPlaying,
     isLoadingAudio,
-    currentTime,
-    duration,
+    currentTime: fallbackTime,
+    duration: fallbackDuration,
     volume,
     isMuted,
     shuffle,
@@ -70,6 +71,9 @@ export function PersistentPlayer() {
     currentIndex,
     clearError,
   } = usePlayer();
+
+  const currentTime = timeState?.currentTime ?? fallbackTime;
+  const duration = timeState?.duration ?? fallbackDuration;
 
   const [favOverride, setFavOverride] = useState<Record<string, boolean>>({});
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);

@@ -44,8 +44,17 @@ export function getStoredToken(): string | null {
   return window.localStorage.getItem(TOKEN_KEY);
 }
 
+const GET_CACHE_TTL_MS = 25_000;
+const getResponseCache = new Map<string, { data: unknown; expiresAt: number }>();
+const inFlightGetRequests = new Map<string, Promise<unknown>>();
+
+export function invalidateApiCache() {
+  getResponseCache.clear();
+}
+
 export function setStoredToken(token: string | null): void {
   if (typeof window === 'undefined') return;
+  invalidateApiCache();
   if (token) {
     window.localStorage.setItem(TOKEN_KEY, token);
   } else {
@@ -63,8 +72,31 @@ export class ApiError extends Error {
   }
 }
 
+function isCacheableGet(path: string, method: string): boolean {
+  if (method !== 'GET') return false;
+  if (path.includes('/stream') || path.includes('/auth/')) return false;
+  return true;
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const method = (init.method || 'GET').toUpperCase();
   const token = getStoredToken();
+  const cacheKey = `${token ? 'u' : 'g'}:${path}`;
+
+  if (isCacheableGet(path, method)) {
+    const cached = getResponseCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    const inFlight = inFlightGetRequests.get(cacheKey);
+    if (inFlight) {
+      return inFlight as Promise<T>;
+    }
+  } else if (method !== 'GET' && path !== '/translate') {
+    // Any mutation invalidates cached GET responses so updates appear immediately
+    invalidateApiCache();
+  }
+
   const headers = new Headers(init.headers);
 
   if (token && !headers.has('Authorization')) {
@@ -75,32 +107,56 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`${getApiBase()}${path}`, {
-    ...init,
-    headers,
-    cache: 'no-store',
-  });
+  const exec = (async (): Promise<T> => {
+    const res = await fetch(`${getApiBase()}${path}`, {
+      ...init,
+      headers,
+      cache: 'no-store',
+    });
 
-  if (!res.ok) {
-    let message = `Request failed (${res.status})`;
-    try {
-      const data = await res.json();
-      if (Array.isArray(data?.message)) {
-        message = data.message.join(', ');
-      } else if (typeof data?.message === 'string') {
-        message = data.message;
+    if (!res.ok) {
+      let message = `Request failed (${res.status})`;
+      try {
+        const data = await res.json();
+        if (Array.isArray(data?.message)) {
+          message = data.message.join(', ');
+        } else if (typeof data?.message === 'string') {
+          message = data.message;
+        }
+      } catch {
+        // ignore non-JSON error
       }
-    } catch {
-      // ignore non-JSON error
+      throw new ApiError(message, res.status);
     }
-    throw new ApiError(message, res.status);
+
+    if (res.status === 204) {
+      return undefined as T;
+    }
+
+    const parsed = (await res.json()) as T;
+    if (isCacheableGet(path, method)) {
+      if (getResponseCache.size >= 80) {
+        const oldest = getResponseCache.keys().next().value;
+        if (oldest) getResponseCache.delete(oldest);
+      }
+      getResponseCache.set(cacheKey, {
+        data: parsed,
+        expiresAt: Date.now() + GET_CACHE_TTL_MS,
+      });
+    }
+    return parsed;
+  })();
+
+  if (isCacheableGet(path, method)) {
+    inFlightGetRequests.set(cacheKey, exec);
+    try {
+      return await exec;
+    } finally {
+      inFlightGetRequests.delete(cacheKey);
+    }
   }
 
-  if (res.status === 204) {
-    return undefined as T;
-  }
-
-  return res.json() as Promise<T>;
+  return exec;
 }
 
 export const api = {

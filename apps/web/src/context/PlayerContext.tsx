@@ -1,6 +1,14 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { api } from '@/lib/api';
 import type { Song } from '@/lib/types';
 
@@ -50,7 +58,13 @@ interface PlayerContextValue {
   clearError: () => void;
 }
 
+interface PlayerTimeContextValue {
+  currentTime: number;
+  duration: number;
+}
+
 const PlayerContext = createContext<PlayerContextValue | undefined>(undefined);
+const PlayerTimeContext = createContext<PlayerTimeContextValue | null>(null);
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -276,7 +290,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const onTimeUpdate = () => setCurrentTime(audio.currentTime);
+    const lastEmitRef = { t: -1 };
+    const onTimeUpdate = () => {
+      const now = audio.currentTime;
+      if (Math.abs(now - lastEmitRef.t) >= 0.25 || now === 0) {
+        lastEmitRef.t = now;
+        setCurrentTime(now);
+      }
+    };
     const onLoadedMetadata = () => {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
@@ -313,48 +334,101 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     };
   }, [currentIndex, nextTrack, queue.length, repeatMode, shuffle]);
 
+  const openStage = useCallback(() => setIsStageOpen(true), []);
+  const closeStage = useCallback(() => setIsStageOpen(false), []);
+  const toggleStage = useCallback(() => setIsStageOpen((v) => !v), []);
+  const toggleQueue = useCallback(() => setIsQueueOpen((v) => !v), []);
+  const toggleEmbedDock = useCallback(() => setIsEmbedDockOpen((v) => !v), []);
+  const clearError = useCallback(() => setError(null), []);
+
+  // Memoize main player context WITHOUT currentTime/duration so Home, AppShell, and SongRow
+  // never re-render 4 times per second while audio plays!
+  const playerValue = useMemo<PlayerContextValue>(
+    () => ({
+      currentSong,
+      activeEmbed,
+      activeVideoStream,
+      isEmbedDockOpen,
+      queue,
+      currentIndex,
+      isPlaying,
+      isLoadingAudio,
+      currentTime: 0,
+      duration: currentSong?.durationSeconds || 0,
+      volume,
+      isMuted,
+      shuffle,
+      repeatMode,
+      isStageOpen,
+      isQueueOpen,
+      error,
+      playSong,
+      jumpToIndex,
+      playNext,
+      addToQueue,
+      togglePlayPause,
+      seekTo,
+      setVolume,
+      toggleMute,
+      toggleShuffle,
+      cycleRepeatMode,
+      nextTrack,
+      previousTrack,
+      openStage,
+      closeStage,
+      toggleStage,
+      toggleQueue,
+      toggleEmbedDock,
+      clearError,
+    }),
+    [
+      currentSong,
+      activeEmbed,
+      activeVideoStream,
+      isEmbedDockOpen,
+      queue,
+      currentIndex,
+      isPlaying,
+      isLoadingAudio,
+      volume,
+      isMuted,
+      shuffle,
+      repeatMode,
+      isStageOpen,
+      isQueueOpen,
+      error,
+      playSong,
+      jumpToIndex,
+      playNext,
+      addToQueue,
+      togglePlayPause,
+      seekTo,
+      setVolume,
+      toggleMute,
+      toggleShuffle,
+      cycleRepeatMode,
+      nextTrack,
+      previousTrack,
+      openStage,
+      closeStage,
+      toggleStage,
+      toggleQueue,
+      toggleEmbedDock,
+      clearError,
+    ],
+  );
+
+  const timeValue = useMemo<PlayerTimeContextValue>(
+    () => ({ currentTime, duration }),
+    [currentTime, duration],
+  );
+
   return (
-    <PlayerContext.Provider
-      value={{
-        currentSong,
-        activeEmbed,
-        activeVideoStream,
-        isEmbedDockOpen,
-        queue,
-        currentIndex,
-        isPlaying,
-        isLoadingAudio,
-        currentTime,
-        duration,
-        volume,
-        isMuted,
-        shuffle,
-        repeatMode,
-        isStageOpen,
-        isQueueOpen,
-        error,
-        playSong,
-        jumpToIndex,
-        playNext,
-        addToQueue,
-        togglePlayPause,
-        seekTo,
-        setVolume,
-        toggleMute,
-        toggleShuffle,
-        cycleRepeatMode,
-        nextTrack,
-        previousTrack,
-        openStage: () => setIsStageOpen(true),
-        closeStage: () => setIsStageOpen(false),
-        toggleStage: () => setIsStageOpen((v) => !v),
-        toggleQueue: () => setIsQueueOpen((v) => !v),
-        toggleEmbedDock: () => setIsEmbedDockOpen((v) => !v),
-        clearError: () => setError(null),
-      }}
-    >
-      <audio ref={audioRef} preload="metadata" />
-      {children}
+    <PlayerContext.Provider value={playerValue}>
+      <PlayerTimeContext.Provider value={timeValue}>
+        <audio ref={audioRef} preload="metadata" />
+        {children}
+      </PlayerTimeContext.Provider>
     </PlayerContext.Provider>
   );
 }
@@ -365,4 +439,8 @@ export function usePlayer(): PlayerContextValue {
     throw new Error('usePlayer must be used within PlayerProvider');
   }
   return ctx;
+}
+
+export function usePlayerTime(): PlayerTimeContextValue | null {
+  return useContext(PlayerTimeContext);
 }

@@ -30,6 +30,7 @@ export class StorageController {
     @Query('expires') expiresRaw: string,
     @Query('sig') sig: string,
     @Headers('range') rangeHeader: string | undefined,
+    @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res() res: Response,
   ) {
     if (!key || !expiresRaw || !sig) {
@@ -42,10 +43,21 @@ export class StorageController {
     const fileSize = stat.size;
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_BY_EXT[ext] || 'application/octet-stream';
+    const etag = `"${fileSize}-${Math.floor(stat.mtimeMs)}"`;
+    const isVisualAsset = contentType.startsWith('image/');
 
     res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'private, max-age=60');
+    res.setHeader('ETag', etag);
+    res.setHeader(
+      'Cache-Control',
+      isVisualAsset ? 'private, max-age=600, immutable' : 'private, max-age=180',
+    );
+
+    if (!rangeHeader && ifNoneMatch && ifNoneMatch === etag) {
+      res.status(304).end();
+      return;
+    }
 
     if (rangeHeader) {
       const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());

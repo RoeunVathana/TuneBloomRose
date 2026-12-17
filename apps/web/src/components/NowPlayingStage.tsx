@@ -36,7 +36,7 @@ import { AutoText } from '@/components/AutoText';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CoverMedia, isVideoCover } from '@/components/CoverMedia';
 import { useAuth } from '@/context/AuthContext';
-import { usePlayer } from '@/context/PlayerContext';
+import { usePlayer, usePlayerTime } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
 import type { TranslationKey } from '@/lib/i18n';
@@ -60,14 +60,15 @@ export function NowPlayingStage() {
   const router = useRouter();
   const { user } = useAuth();
   const { t } = usePreferences();
+  const timeState = usePlayerTime();
   const {
     currentSong,
     queue,
     currentIndex,
     isPlaying,
     isLoadingAudio,
-    currentTime,
-    duration,
+    currentTime: fallbackTime,
+    duration: fallbackDuration,
     shuffle,
     repeatMode,
     isStageOpen,
@@ -80,6 +81,9 @@ export function NowPlayingStage() {
     nextTrack,
     previousTrack,
   } = usePlayer();
+
+  const currentTime = timeState?.currentTime ?? fallbackTime;
+  const duration = timeState?.duration ?? fallbackDuration;
 
   const [dragOffset, setDragOffset] = useState(0);
   const [sheetTab, setSheetTab] = useState<'menu' | 'queue' | null>(null);

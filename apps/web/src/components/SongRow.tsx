@@ -34,7 +34,7 @@ interface SongRowProps {
   rightAction?: React.ReactNode;
 }
 
-export function SongRow({
+export const SongRow = React.memo(function SongRow({
   song,
   queue,
   onFavoriteChanged,
@@ -483,4 +483,4 @@ export function SongRow({
       </div>
     </motion.div>
   );
-}
+});

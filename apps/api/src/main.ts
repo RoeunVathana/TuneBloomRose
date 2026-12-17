@@ -1,10 +1,41 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NextFunction, Request, Response } from 'express';
+import * as zlib from 'node:zlib';
 import { AppModule } from './app.module';
+
+function jsonGzipMiddleware(req: Request, res: Response, next: NextFunction) {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) {
+    next();
+    return;
+  }
+
+  const originalJson = res.json.bind(res);
+  res.json = ((body: unknown) => {
+    try {
+      const payload = Buffer.from(JSON.stringify(body), 'utf8');
+      if (payload.length < 1024) {
+        return originalJson(body);
+      }
+      const compressed = zlib.gzipSync(payload, { level: zlib.constants.Z_BEST_SPEED });
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Length', String(compressed.length));
+      return res.send(compressed);
+    } catch {
+      return originalJson(body);
+    }
+  }) as Response['json'];
+
+  next();
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.use(jsonGzipMiddleware);
   app.setGlobalPrefix('api');
 
   const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:3000';
