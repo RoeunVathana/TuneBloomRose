@@ -10,9 +10,7 @@ export async function fetchPublicJson<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       headers: { Accept: 'application/json' },
-      // Catalog responses can contain short-lived signed media URLs. Refresh them
-      // before those URLs expire while still caching the public catalog briefly.
-      next: { revalidate: 300 },
+      cache: 'no-store',
     });
 
     if (!response.ok) return null;
