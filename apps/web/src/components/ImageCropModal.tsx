@@ -36,7 +36,10 @@ export function ImageCropModal({
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [selectedOutputSize, setSelectedOutputSize] = useState(outputSize);
   const [exporting, setExporting] = useState(false);
+
+  const sizePresets = shape === 'circle' ? [256, 512, 1024] : [512, 1024, 1500];
 
   const imgRef = useRef<HTMLImageElement | null>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
@@ -56,10 +59,11 @@ export function ImageCropModal({
     setZoom(1);
     setRotation(0);
     setOffset({ x: 0, y: 0 });
+    setSelectedOutputSize(outputSize);
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [file]);
+  }, [file, outputSize]);
 
   // Close on Escape
   useEffect(() => {
@@ -76,6 +80,12 @@ export function ImageCropModal({
   const effH = naturalSize ? (isQuarterTurn ? naturalSize.w : naturalSize.h) : VIEWPORT_SIZE;
   const baseScale = naturalSize ? Math.max(VIEWPORT_SIZE / effW, VIEWPORT_SIZE / effH) : 1;
   const totalScale = baseScale * zoom;
+  const liveCropPx = naturalSize ? Math.max(1, Math.round(VIEWPORT_SIZE / totalScale)) : 0;
+
+  const formatFileSize = (bytes: number) =>
+    bytes >= 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
   const clampOffset = (x: number, y: number, nextZoom = zoom, nextRot = rotation) => {
     if (!naturalSize) return { x: 0, y: 0 };
@@ -142,8 +152,8 @@ export function ImageCropModal({
     setExporting(true);
     try {
       const canvas = document.createElement('canvas');
-      canvas.width = outputSize;
-      canvas.height = outputSize;
+      canvas.width = selectedOutputSize;
+      canvas.height = selectedOutputSize;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas not supported');
 
@@ -153,12 +163,15 @@ export function ImageCropModal({
       const usePng = file.type === 'image/png';
       if (!usePng) {
         ctx.fillStyle = '#0b080e';
-        ctx.fillRect(0, 0, outputSize, outputSize);
+        ctx.fillRect(0, 0, selectedOutputSize, selectedOutputSize);
       }
 
-      const ratio = outputSize / VIEWPORT_SIZE;
+      const ratio = selectedOutputSize / VIEWPORT_SIZE;
       ctx.save();
-      ctx.translate(outputSize / 2 + offset.x * ratio, outputSize / 2 + offset.y * ratio);
+      ctx.translate(
+        selectedOutputSize / 2 + offset.x * ratio,
+        selectedOutputSize / 2 + offset.y * ratio,
+      );
       ctx.scale(totalScale * ratio, totalScale * ratio);
       ctx.rotate((rotation * Math.PI) / 180);
       ctx.drawImage(
@@ -283,11 +296,53 @@ export function ImageCropModal({
                   <div className="absolute inset-x-0 top-1/3 h-px bg-white/20" />
                   <div className="absolute inset-x-0 top-2/3 h-px bg-white/20" />
                 </div>
+
+                {/* Live Pixel Crop Dimension Pill */}
+                {naturalSize ? (
+                  <div className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-semibold tabular-nums text-rose-100 ring-1 ring-white/20 backdrop-blur-md">
+                    1:1 · {liveCropPx} × {liveCropPx} px
+                  </div>
+                ) : null}
               </div>
             </div>
 
-            {/* Zoom & Rotate Controls */}
-            <div className="mt-5 space-y-3">
+            {/* Live Image Size & Output Resolution Summary */}
+            {naturalSize ? (
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-2.5 text-center">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-rose-100/50">
+                    Original
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold tabular-nums text-white">
+                    {naturalSize.w} × {naturalSize.h}
+                  </p>
+                  <p className="text-[10px] text-rose-200/55">{formatFileSize(file.size)}</p>
+                </div>
+                <div className="border-x border-white/10 px-1">
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-rose-100/50">
+                    Crop Area
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold tabular-nums text-rose-300">
+                    {liveCropPx} × {liveCropPx}
+                  </p>
+                  <p className="text-[10px] text-rose-200/55">px (1:1)</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-rose-100/50">
+                    Output
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold tabular-nums text-emerald-300">
+                    {selectedOutputSize} × {selectedOutputSize}
+                  </p>
+                  <p className="text-[10px] text-rose-200/55">
+                    {file.type === 'image/png' ? 'PNG' : 'JPG'}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Zoom, Output Size Presets & Rotate Controls */}
+            <div className="mt-4 space-y-3">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -323,12 +378,12 @@ export function ImageCropModal({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleRotate}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-white/15"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-white/15"
                   >
                     <RotateCw className="h-3.5 w-3.5 text-rose-300" />
                     <span>{t('rotateLabel')}</span>
@@ -336,16 +391,31 @@ export function ImageCropModal({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-rose-100/75 transition hover:bg-white/12 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-rose-100/75 transition hover:bg-white/12 hover:text-white"
                   >
                     <Undo2 className="h-3.5 w-3.5" />
                     <span>{t('resetLabel')}</span>
                   </button>
                 </div>
 
-                <span className="text-[11px] tabular-nums text-rose-100/45">
-                  {outputSize}×{outputSize}px
-                </span>
+                {/* Output Size Selector */}
+                <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] p-0.5">
+                  {sizePresets.map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setSelectedOutputSize(sz)}
+                      className={cn(
+                        'rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums transition',
+                        selectedOutputSize === sz
+                          ? 'bg-rose-500 text-white shadow-sm'
+                          : 'text-rose-100/65 hover:text-white',
+                      )}
+                    >
+                      {sz}px
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
