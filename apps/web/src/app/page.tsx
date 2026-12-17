@@ -72,7 +72,7 @@ export default function HomePage() {
   const isHeroPlaying = Boolean(heroSong && currentSong?.id === heroSong.id && isPlaying);
 
   return (
-    <div className="space-y-6 sm:space-y-9 md:space-y-10">
+    <div className="space-y-6 sm:space-y-7">
       {error ? <ErrorBanner message={error} onRetry={() => void loadFeed()} /> : null}
 
       {/* Top Glass Category Pills (silky horizontal swipe on phone/iPad) */}
@@ -116,7 +116,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: easeLuxury }}
-              className="glass-panel relative overflow-hidden rounded-[24px] p-4 sm:p-7 md:rounded-[32px] lg:p-10"
+              className="glass-panel relative overflow-hidden rounded-[24px] p-4 sm:p-6 md:rounded-[28px] lg:p-7"
             >
               {/* Atmospheric blurred backdrop tint */}
               {heroSong.coverUrl ? (

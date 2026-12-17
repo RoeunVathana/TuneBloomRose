@@ -71,8 +71,8 @@ export function PersistentPlayer() {
 
   if (!currentSong) {
     return (
-      <footer className="fixed bottom-3 left-[102px] right-4 z-30 hidden rounded-3xl border border-white/[0.08] bg-[#120d16]/88 px-6 py-3 shadow-xl backdrop-blur-2xl md:block xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-10">
-        <div className="mx-auto flex max-w-[1520px] items-center justify-between text-xs text-rose-100/55">
+      <footer className="fixed bottom-3 left-[102px] right-4 z-30 hidden rounded-3xl border border-white/[0.08] bg-[#120d16]/88 px-6 py-3 shadow-xl backdrop-blur-2xl md:block xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8">
+        <div className="flex w-full items-center justify-between text-xs text-rose-100/55">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]" />
             <span className="tracking-wide">TuneBloomRose — Listen. Discover. Bloom.</span>
@@ -257,7 +257,7 @@ export function PersistentPlayer() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Music player"
-        className="glass-panel fixed bottom-[76px] left-3 right-3 z-30 overflow-hidden rounded-2xl px-3.5 py-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.78)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-10 xl:py-3.5"
+        className="glass-panel fixed bottom-[76px] left-3 right-3 z-30 overflow-hidden rounded-2xl px-3.5 py-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.78)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8 xl:py-3"
       >
         {/* Glowing rose progress hairline along the bottom edge on phone */}
         <div className="absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden">
@@ -268,7 +268,7 @@ export function PersistentPlayer() {
         </div>
 
         {error ? (
-          <div className="mx-auto mb-2 flex max-w-[1520px] items-center justify-between rounded-xl bg-rose-950/75 px-3 py-1.5 text-xs text-rose-200">
+          <div className="mb-2 flex w-full items-center justify-between rounded-xl bg-rose-950/75 px-3 py-1.5 text-xs text-rose-200">
             <span>{error}</span>
             <button type="button" onClick={clearError} aria-label="Dismiss player error">
               <X className="h-3.5 w-3.5" />
@@ -276,7 +276,7 @@ export function PersistentPlayer() {
           </div>
         ) : null}
 
-        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 sm:gap-6">
+        <div className="flex w-full items-center justify-between gap-3 sm:gap-6">
           {/* Left: Track artwork + info + favorite */}
           <div className="flex min-w-0 flex-1 items-center gap-3 md:w-[28%] md:flex-none">
             <motion.button

@@ -402,10 +402,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Main Content (offset cleanly for fixed sidebar/rail and fixed navbar) */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pt-[62px] pb-44 md:pl-[86px] md:pt-[68px] md:pb-32 xl:pl-64 xl:pb-28">
-        {/* Fixed Glass Top Navbar — never moves on scroll */}
-        <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#070508]/85 backdrop-blur-2xl md:left-[86px] xl:left-64">
-          <div className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 md:py-3.5 xl:px-10">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pt-[60px] pb-40 md:pl-[86px] md:pt-[64px] md:pb-28 xl:pl-64 xl:pb-24">
+        {/* Fixed Glass Top Navbar — aligned cleanly flush with sidebar */}
+        <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#070508]/88 backdrop-blur-2xl md:left-[86px] xl:left-64">
+          <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             {/* Left: Mobile Brand Header OR Tablet/Desktop Back/Forward */}
             <div className="flex items-center gap-2.5">
               <button
@@ -565,7 +565,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-4 sm:px-6 md:px-8 md:py-7 xl:px-10"
+          className="w-full flex-1 px-4 py-4 sm:px-6 md:py-5 lg:px-8"
         >
           {children}
         </motion.main>
