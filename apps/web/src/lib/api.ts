@@ -208,9 +208,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  createGenre: (body: { name: string; accentHex?: string }) =>
+  createGenre: (body: { name: string; nameKm?: string; accentHex?: string }) =>
     request<Genre>('/admin/genres', {
       method: 'POST',
       body: JSON.stringify(body),
+    }),
+  updateGenre: (id: string, body: { name?: string; nameKm?: string; accentHex?: string }) =>
+    request<Genre>(`/admin/genres/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteGenre: (id: string) =>
+    request<{ deleted: boolean; id: string }>(`/admin/genres/${id}`, {
+      method: 'DELETE',
     }),
 };

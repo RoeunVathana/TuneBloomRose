@@ -18,7 +18,9 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { CoverMedia } from '@/components/CoverMedia';
 import { usePlayer } from '@/context/PlayerContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
+import { getGenreLabel } from '@/lib/i18n';
 import type { PlaylistSummary, Song } from '@/lib/types';
 import { cn, formatDuration } from '@/lib/utils';
 
@@ -38,6 +40,7 @@ export function SongRow({
   rightAction,
 }: SongRowProps) {
   const { user } = useAuth();
+  const { locale } = usePreferences();
   const { currentSong, isPlaying, playSong, playNext, addToQueue } = usePlayer();
   const [isFav, setIsFav] = useState(Boolean(song.isFavorite));
   const [favLoading, setFavLoading] = useState(false);
@@ -152,7 +155,7 @@ export function SongRow({
           ) : null}
           {song.genre ? (
             <span className="hidden rounded-full border border-rose-300/20 bg-rose-400/10 px-2 py-0.5 text-[10px] font-medium text-rose-200/85 sm:inline-block">
-              {song.genre.name}
+              {getGenreLabel(song.genre, locale)}
             </span>
           ) : null}
         </div>

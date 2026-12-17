@@ -37,6 +37,29 @@ export class CreateGenreDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(80)
+  nameKm?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'accentHex must be a valid 6-digit hex color.' })
+  accentHex?: string;
+}
+
+export class UpdateGenreDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  nameKm?: string;
+
+  @IsOptional()
+  @IsString()
   @Matches(/^#[0-9a-fA-F]{6}$/, { message: 'accentHex must be a valid 6-digit hex color.' })
   accentHex?: string;
 }

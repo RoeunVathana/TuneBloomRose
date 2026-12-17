@@ -72,18 +72,18 @@ async function main() {
   });
 
   const genresData = [
-    { name: 'Ambient Bloom', slug: 'ambient-bloom', accentHex: '#f43f5e' },
-    { name: 'Classical Piano', slug: 'classical-piano', accentHex: '#ec4899' },
-    { name: 'Lo-Fi Chill', slug: 'lo-fi-chill', accentHex: '#fb7185' },
-    { name: 'Acoustic Folk', slug: 'acoustic-folk', accentHex: '#db2777' },
-    { name: 'Synthwave Rose', slug: 'synthwave-rose', accentHex: '#be185d' },
+    { name: 'Ambient Bloom', nameKm: 'តន្ត្រីសម្រាកអារម្មណ៍', slug: 'ambient-bloom', accentHex: '#f43f5e' },
+    { name: 'Classical Piano', nameKm: 'ព្យាណូបុរាណ', slug: 'classical-piano', accentHex: '#ec4899' },
+    { name: 'Lo-Fi Chill', nameKm: 'ឡូហ្វាយ សម្រាកកាយ', slug: 'lo-fi-chill', accentHex: '#fb7185' },
+    { name: 'Acoustic Folk', nameKm: 'តន្ត្រីអាគូស្ទីក', slug: 'acoustic-folk', accentHex: '#db2777' },
+    { name: 'Synthwave Rose', nameKm: 'ស៊ីនវ៉េវ រ៉ូស', slug: 'synthwave-rose', accentHex: '#be185d' },
   ];
 
   const genres = await Promise.all(
     genresData.map((g) =>
       prisma.genre.upsert({
         where: { slug: g.slug },
-        update: { name: g.name, accentHex: g.accentHex },
+        update: { name: g.name, nameKm: g.nameKm, accentHex: g.accentHex },
         create: g,
       }),
     ),

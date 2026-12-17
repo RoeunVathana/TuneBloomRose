@@ -6,7 +6,12 @@ import { CatalogService } from '../catalog/catalog.service';
 import { parseExternalMediaUrl } from '../common/utils/media-links.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
-import { CreateAlbumDto, CreateArtistDto, CreateGenreDto } from './dto/admin-metadata.dto';
+import {
+  CreateAlbumDto,
+  CreateArtistDto,
+  CreateGenreDto,
+  UpdateGenreDto,
+} from './dto/admin-metadata.dto';
 import { CreateSongDto, UpdateSongDto } from './dto/admin-song.dto';
 
 const ALLOWED_TRACK_MIMES = new Set([
@@ -82,7 +87,7 @@ export class AdminService {
       include: {
         artist: { select: { id: true, name: true, slug: true } },
         album: { select: { id: true, title: true, slug: true, coverKey: true } },
-        genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+        genre: { select: { id: true, name: true, nameKm: true, slug: true, accentHex: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -214,7 +219,7 @@ export class AdminService {
       include: {
         artist: { select: { id: true, name: true, slug: true } },
         album: { select: { id: true, title: true, slug: true, coverKey: true } },
-        genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+        genre: { select: { id: true, name: true, nameKm: true, slug: true, accentHex: true } },
       },
     });
 
@@ -256,7 +261,7 @@ export class AdminService {
       include: {
         artist: { select: { id: true, name: true, slug: true } },
         album: { select: { id: true, title: true, slug: true, coverKey: true } },
-        genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+        genre: { select: { id: true, name: true, nameKm: true, slug: true, accentHex: true } },
       },
     });
 
@@ -310,13 +315,75 @@ export class AdminService {
   }
 
   async createGenre(dto: CreateGenreDto) {
-    const slug = slugify(dto.name);
+    const cleanName = dto.name.trim();
+    const existingByName = await this.prisma.genre.findUnique({ where: { name: cleanName } });
+    if (existingByName) {
+      throw new BadRequestException('A song type with this name already exists.');
+    }
+
+    const baseSlug = slugify(cleanName);
+    const existingBySlug = await this.prisma.genre.findUnique({ where: { slug: baseSlug } });
+    const slug = existingBySlug ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
+
     return this.prisma.genre.create({
       data: {
-        name: dto.name.trim(),
+        name: cleanName,
+        nameKm: dto.nameKm?.trim() || null,
         slug,
         accentHex: dto.accentHex || '#f43f5e',
       },
     });
+  }
+
+  async updateGenre(id: string, dto: UpdateGenreDto) {
+    const existing = await this.prisma.genre.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Song type not found.');
+    }
+
+    let nextName: string | undefined;
+    let nextSlug: string | undefined;
+    if (dto.name !== undefined) {
+      const trimmed = dto.name.trim();
+      if (!trimmed) {
+        throw new BadRequestException('Song type name cannot be empty.');
+      }
+      const conflict = await this.prisma.genre.findFirst({
+        where: { name: trimmed, id: { not: id } },
+      });
+      if (conflict) {
+        throw new BadRequestException('Another song type already uses this name.');
+      }
+      nextName = trimmed;
+      if (trimmed !== existing.name) {
+        const candidateSlug = slugify(trimmed);
+        const slugConflict = await this.prisma.genre.findFirst({
+          where: { slug: candidateSlug, id: { not: id } },
+        });
+        nextSlug = slugConflict
+          ? `${candidateSlug}-${Date.now().toString(36).slice(-4)}`
+          : candidateSlug;
+      }
+    }
+
+    return this.prisma.genre.update({
+      where: { id },
+      data: {
+        ...(nextName !== undefined ? { name: nextName } : {}),
+        ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
+        ...(dto.nameKm !== undefined ? { nameKm: dto.nameKm.trim() || null } : {}),
+        ...(dto.accentHex !== undefined ? { accentHex: dto.accentHex } : {}),
+      },
+    });
+  }
+
+  async deleteGenre(id: string) {
+    const existing = await this.prisma.genre.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Song type not found.');
+    }
+
+    await this.prisma.genre.delete({ where: { id } });
+    return { deleted: true, id };
   }
 }

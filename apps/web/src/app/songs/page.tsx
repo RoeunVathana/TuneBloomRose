@@ -6,7 +6,9 @@ import { SongRow } from '@/components/SongRow';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
+import { getGenreLabel } from '@/lib/i18n';
 import type { Genre, PlaylistSummary, Song } from '@/lib/types';
 
 type SortKey = 'popular' | 'newest' | 'title_asc' | 'title_desc' | 'duration';
@@ -14,6 +16,7 @@ type SortKey = 'popular' | 'newest' | 'title_asc' | 'title_desc' | 'duration';
 export default function SongsPage() {
   const { user } = useAuth();
   const { playSong } = usePlayer();
+  const { locale, t } = usePreferences();
   const [songs, setSongs] = useState<Song[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [selectedGenre, setSelectedGenre] = useState<string>('');
@@ -113,10 +116,10 @@ export default function SongsPage() {
             onChange={(e) => setSelectedGenre(e.target.value)}
             className="rounded-full border border-white/12 bg-[#141018] px-3.5 py-2 text-xs text-white focus:border-rose-300/50 focus:outline-none"
           >
-            <option value="">All Genres</option>
+            <option value="">{t('allGenres')}</option>
             {genres.map((g) => (
               <option key={g.id} value={g.slug}>
-                {g.name}
+                {getGenreLabel(g, locale)}
               </option>
             ))}
           </select>

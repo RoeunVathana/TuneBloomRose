@@ -2,17 +2,31 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Eye, EyeOff, Link2, Plus, ShieldAlert, Trash2, Upload } from 'lucide-react';
+import {
+  Check,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Link2,
+  Pencil,
+  Plus,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
+import { getGenreLabel } from '@/lib/i18n';
 import type { AdminStats, AlbumSummary, ArtistSummary, Genre, Song } from '@/lib/types';
 import { formatDuration } from '@/lib/utils';
 
 export default function AdminDashboardPage() {
   const { user, loading: authLoading } = useAuth();
-  const { t } = usePreferences();
+  const { locale, t } = usePreferences();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [songs, setSongs] = useState<Song[]>([]);
   const [artists, setArtists] = useState<ArtistSummary[]>([]);
@@ -63,9 +77,16 @@ export default function AdminDashboardPage() {
       ? 'TikTok'
       : null;
 
-  // Quick metadata creation state
+  // Quick metadata & Song Type management state
   const [newArtistName, setNewArtistName] = useState('');
   const [newGenreName, setNewGenreName] = useState('');
+  const [newGenreNameKm, setNewGenreNameKm] = useState('');
+  const [newGenreColor, setNewGenreColor] = useState('#f43f5e');
+  const [editingGenreId, setEditingGenreId] = useState<string | null>(null);
+  const [editGenreName, setEditGenreName] = useState('');
+  const [editGenreNameKm, setEditGenreNameKm] = useState('');
+  const [editGenreColor, setEditGenreColor] = useState('#f43f5e');
+  const [savingGenre, setSavingGenre] = useState(false);
   const [newAlbumTitle, setNewAlbumTitle] = useState('');
   const [newAlbumArtistId, setNewAlbumArtistId] = useState('');
 
@@ -159,6 +180,19 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleChangeSongGenre = async (song: Song, nextGenreId: string) => {
+    try {
+      setError(null);
+      const updated = await api.updateSong(song.id, { genreId: nextGenreId || null });
+      setSongs((prev) => prev.map((s) => (s.id === song.id ? updated : s)));
+      const refreshedGenres = await api.getGenres();
+      setGenres(refreshedGenres);
+      setSuccessMsg(`Updated song type for "${song.title}".`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update song type.');
+    }
+  };
+
   const handleDeleteSong = async (id: string) => {
     try {
       await api.deleteSong(id);
@@ -203,14 +237,72 @@ export default function AdminDashboardPage() {
   const handleCreateGenre = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newGenreName.trim()) return;
+    setSavingGenre(true);
+    setError(null);
     try {
-      const created = await api.createGenre({ name: newGenreName.trim() });
-      setGenres((prev) => [...prev, created]);
+      const created = await api.createGenre({
+        name: newGenreName.trim(),
+        nameKm: newGenreNameKm.trim() || undefined,
+        accentHex: newGenreColor,
+      });
+      setGenres((prev) => [...prev, { ...created, songCount: 0 }].sort((a, b) => a.name.localeCompare(b.name)));
       setGenreId(created.id);
       setNewGenreName('');
-      setSuccessMsg(`Created genre "${created.name}".`);
+      setNewGenreNameKm('');
+      setNewGenreColor('#f43f5e');
+      setSuccessMsg(`Created song type "${created.name}".`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create genre.');
+      setError(err instanceof Error ? err.message : 'Failed to create song type.');
+    } finally {
+      setSavingGenre(false);
+    }
+  };
+
+  const startEditGenre = (genre: Genre) => {
+    setEditingGenreId(genre.id);
+    setEditGenreName(genre.name);
+    setEditGenreNameKm(genre.nameKm || '');
+    setEditGenreColor(genre.accentHex || '#f43f5e');
+  };
+
+  const handleSaveGenre = async (id: string) => {
+    if (!editGenreName.trim()) return;
+    setSavingGenre(true);
+    setError(null);
+    try {
+      const updated = await api.updateGenre(id, {
+        name: editGenreName.trim(),
+        nameKm: editGenreNameKm.trim(),
+        accentHex: editGenreColor,
+      });
+      setGenres((prev) =>
+        prev
+          .map((g) => (g.id === id ? { ...g, ...updated } : g))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setSongs((prev) =>
+        prev.map((s) => (s.genre?.id === id ? { ...s, genre: { ...s.genre, ...updated } } : s)),
+      );
+      setEditingGenreId(null);
+      setSuccessMsg(`Updated song type "${updated.name}".`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update song type.');
+    } finally {
+      setSavingGenre(false);
+    }
+  };
+
+  const handleDeleteGenre = async (genre: Genre) => {
+    setError(null);
+    try {
+      await api.deleteGenre(genre.id);
+      setGenres((prev) => prev.filter((g) => g.id !== genre.id));
+      setSongs((prev) => prev.map((s) => (s.genre?.id === genre.id ? { ...s, genre: null } : s)));
+      if (genreId === genre.id) setGenreId('');
+      if (editingGenreId === genre.id) setEditingGenreId(null);
+      setSuccessMsg(`Deleted song type "${genre.name}".`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete song type.');
     }
   };
 
@@ -356,16 +448,17 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-rose-100/75">Genre (optional)</label>
+                <label className="mb-1 block text-xs text-rose-100/75">{t('songType')}</label>
                 <select
                   value={genreId}
                   onChange={(e) => setGenreId(e.target.value)}
                   className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-sm text-white focus:border-rose-400 focus:outline-none"
                 >
-                  <option value="">No genre</option>
+                  <option value="">{t('noType')}</option>
                   {genres.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.name}
+                      {getGenreLabel(g, locale)}
+                      {g.nameKm && locale === 'en' ? ` (${g.nameKm})` : ''}
                     </option>
                   ))}
                 </select>
@@ -522,10 +615,10 @@ export default function AdminDashboardPage() {
             </form>
           </section>
 
-          {/* Quick Metadata Creators */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {/* Quick Artist & Album Creators */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <form onSubmit={handleCreateArtist} className="glass-panel space-y-4 rounded-3xl p-6">
-              <h3 className="text-sm font-semibold text-white">Quick Add Artist</h3>
+              <h3 className="text-sm font-semibold text-white">{t('quickAddArtist')}</h3>
               <input
                 type="text"
                 required
@@ -538,68 +631,215 @@ export default function AdminDashboardPage() {
                 type="submit"
                 className="inline-flex items-center gap-1.5 rounded-full bg-rose-400/20 px-4 py-2 text-xs font-medium text-rose-100 transition hover:bg-rose-400/30"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Artist
+                <Plus className="h-3.5 w-3.5" /> {t('addArtist')}
               </button>
             </form>
 
             <form onSubmit={handleCreateAlbum} className="glass-panel space-y-4 rounded-3xl p-6">
-              <h3 className="text-sm font-semibold text-white">Quick Add Album</h3>
-              <input
-                type="text"
-                required
-                value={newAlbumTitle}
-                onChange={(e) => setNewAlbumTitle(e.target.value)}
-                placeholder="Album title"
-                className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none"
-              />
-              <select
-                required
-                value={newAlbumArtistId}
-                onChange={(e) => setNewAlbumArtistId(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none"
-              >
-                {artists.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
+              <h3 className="text-sm font-semibold text-white">{t('quickAddAlbum')}</h3>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  required
+                  value={newAlbumTitle}
+                  onChange={(e) => setNewAlbumTitle(e.target.value)}
+                  placeholder="Album title"
+                  className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none"
+                />
+                <select
+                  required
+                  value={newAlbumArtistId}
+                  onChange={(e) => setNewAlbumArtistId(e.target.value)}
+                  className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none"
+                >
+                  {artists.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <button
                 type="submit"
                 className="inline-flex items-center gap-1.5 rounded-full bg-rose-400/20 px-4 py-2 text-xs font-medium text-rose-100 transition hover:bg-rose-400/30"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Album
-              </button>
-            </form>
-
-            <form onSubmit={handleCreateGenre} className="glass-panel space-y-4 rounded-3xl p-6">
-              <h3 className="text-sm font-semibold text-white">Quick Add Genre</h3>
-              <input
-                type="text"
-                required
-                value={newGenreName}
-                onChange={(e) => setNewGenreName(e.target.value)}
-                placeholder="Genre name"
-                className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full bg-rose-400/20 px-4 py-2 text-xs font-medium text-rose-100 transition hover:bg-rose-400/30"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Genre
+                <Plus className="h-3.5 w-3.5" /> {t('addAlbum')}
               </button>
             </form>
           </div>
 
+          {/* Manage Song Types / Genres (Add, Edit EN & Khmer, Color, Delete) */}
+          <section className="glass-panel space-y-6 rounded-3xl p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+                  <Sparkles className="h-4.5 w-4.5 text-rose-400" />
+                  <span>
+                    {t('manageSongTypes')} ({genres.length})
+                  </span>
+                </h2>
+                <p className="mt-1 text-xs text-rose-100/60">{t('manageSongTypesSub')}</p>
+              </div>
+            </div>
+
+            {/* Add New Song Type Form */}
+            <form
+              onSubmit={handleCreateGenre}
+              className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end"
+            >
+              <div>
+                <label className="mb-1 block text-xs text-rose-100/75">{t('songTypeEn')}</label>
+                <input
+                  type="text"
+                  required
+                  value={newGenreName}
+                  onChange={(e) => setNewGenreName(e.target.value)}
+                  placeholder="e.g. Khmer Pop"
+                  className="w-full rounded-xl border border-white/10 bg-[#110c14] px-3.5 py-2.5 text-sm text-white focus:border-rose-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-rose-100/75">{t('songTypeKm')}</label>
+                <input
+                  type="text"
+                  value={newGenreNameKm}
+                  onChange={(e) => setNewGenreNameKm(e.target.value)}
+                  placeholder="ឧ. បទខ្មែរពេញនិយម"
+                  className="w-full rounded-xl border border-white/10 bg-[#110c14] px-3.5 py-2.5 text-sm text-white focus:border-rose-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-rose-100/75">Color</label>
+                <input
+                  type="color"
+                  aria-label="Song type accent color"
+                  value={newGenreColor}
+                  onChange={(e) => setNewGenreColor(e.target.value)}
+                  className="h-[42px] w-14 cursor-pointer rounded-xl border border-white/10 bg-[#110c14] p-1"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingGenre}
+                className="inline-flex h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#f5b4c4] px-5 text-xs font-semibold text-[#170c14] shadow-md shadow-rose-500/20 transition hover:bg-[#fcc7d4] disabled:opacity-50"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{t('addSongType')}</span>
+              </button>
+            </form>
+
+            {/* Song Types List with Inline Edit & Delete */}
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {genres.map((genre) => {
+                const isEditing = editingGenreId === genre.id;
+                return (
+                  <div
+                    key={genre.id}
+                    className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-rose-300/30"
+                  >
+                    {isEditing ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            value={editGenreName}
+                            onChange={(e) => setEditGenreName(e.target.value)}
+                            placeholder={t('songTypeEn')}
+                            className="w-full rounded-xl border border-rose-400/40 bg-[#110c14] px-3 py-2 text-sm text-white focus:outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={editGenreNameKm}
+                            onChange={(e) => setEditGenreNameKm(e.target.value)}
+                            placeholder={t('songTypeKm')}
+                            className="w-full rounded-xl border border-rose-400/40 bg-[#110c14] px-3 py-2 text-sm text-white focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <input
+                            type="color"
+                            aria-label="Edit song type color"
+                            value={editGenreColor}
+                            onChange={(e) => setEditGenreColor(e.target.value)}
+                            className="h-9 w-12 cursor-pointer rounded-lg border border-white/10 bg-[#110c14] p-1"
+                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setEditingGenreId(null)}
+                              className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-rose-100 hover:bg-white/15"
+                            >
+                              <X className="h-3.5 w-3.5" /> {t('cancel')}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={savingGenre}
+                              onClick={() => void handleSaveGenre(genre.id)}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#f5b4c4] px-4 py-1.5 text-xs font-semibold text-[#170c14] hover:bg-[#fcc7d4]"
+                            >
+                              <Check className="h-3.5 w-3.5" /> {t('save')}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/15"
+                            style={{ backgroundColor: genre.accentHex }}
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-white">
+                              {genre.name}
+                            </p>
+                            <p className="truncate text-xs text-rose-200/75">
+                              {genre.nameKm || '—'} · {genre.songCount ?? 0} {t('songsCount')}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => startEditGenre(genre)}
+                            title={t('edit')}
+                            className="rounded-lg p-2 text-rose-100/70 transition hover:bg-white/10 hover:text-white"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteGenre(genre)}
+                            title={t('deleteLabel')}
+                            className="rounded-lg p-2 text-rose-100/70 transition hover:bg-rose-500/15 hover:text-rose-400"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
           {/* Manage Songs Table */}
           <section className="space-y-4">
-            <h2 className="text-lg font-semibold text-white">Manage Songs ({songs.length})</h2>
+            <h2 className="text-lg font-semibold text-white">
+              {t('manageSongs')} ({songs.length})
+            </h2>
             <div className="glass-panel overflow-x-auto rounded-3xl">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-rose-100/50">
                   <tr>
                     <th className="px-5 py-4">Title</th>
                     <th className="px-5 py-4">Artist</th>
+                    <th className="px-5 py-4">{t('songType')}</th>
                     <th className="px-5 py-4">Source</th>
                     <th className="px-5 py-4">Duration</th>
                     <th className="px-5 py-4">Plays</th>
@@ -612,6 +852,21 @@ export default function AdminDashboardPage() {
                     <tr key={song.id} className="transition hover:bg-white/[0.03]">
                       <td className="px-5 py-4 font-medium text-white">{song.title}</td>
                       <td className="px-5 py-4 text-rose-100/70">{song.artist.name}</td>
+                      <td className="px-4 py-3">
+                        <select
+                          aria-label={`Song type for ${song.title}`}
+                          value={song.genre?.id || ''}
+                          onChange={(e) => void handleChangeSongGenre(song, e.target.value)}
+                          className="rounded-xl border border-white/10 bg-[#110c14] px-2.5 py-1.5 text-xs text-white focus:border-rose-400 focus:outline-none"
+                        >
+                          <option value="">{t('noType')}</option>
+                          {genres.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {getGenreLabel(g, locale)}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
                       <td className="px-5 py-4">
                         {song.sourceType === 'YOUTUBE' ? (
                           <a

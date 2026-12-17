@@ -34,6 +34,7 @@ export interface SerializedSong {
   genre: {
     id: string;
     name: string;
+    nameKm: string | null;
     slug: string;
     accentHex: string;
   } | null;
@@ -43,7 +44,7 @@ export interface SerializedSong {
 const songInclude = {
   artist: { select: { id: true, name: true, slug: true } },
   album: { select: { id: true, title: true, slug: true, coverKey: true } },
-  genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+  genre: { select: { id: true, name: true, nameKm: true, slug: true, accentHex: true } },
 } satisfies Prisma.SongInclude;
 
 type SongWithRelations = Prisma.SongGetPayload<{ include: typeof songInclude }>;
@@ -159,6 +160,7 @@ export class CatalogService {
       genres: genres.map((g) => ({
         id: g.id,
         name: g.name,
+        nameKm: g.nameKm,
         slug: g.slug,
         accentHex: g.accentHex,
         songCount: g._count.songs,
@@ -382,6 +384,7 @@ export class CatalogService {
     return genres.map((g) => ({
       id: g.id,
       name: g.name,
+      nameKm: g.nameKm,
       slug: g.slug,
       accentHex: g.accentHex,
       songCount: g._count.songs,
@@ -408,6 +411,7 @@ export class CatalogService {
     return {
       id: genre.id,
       name: genre.name,
+      nameKm: genre.nameKm,
       slug: genre.slug,
       accentHex: genre.accentHex,
       songs: await Promise.all(genre.songs.map((s) => this.serializeSong(s, favSet))),
@@ -431,6 +435,7 @@ export class CatalogService {
             { artist: { name: { contains: q, mode: 'insensitive' } } },
             { album: { title: { contains: q, mode: 'insensitive' } } },
             { genre: { name: { contains: q, mode: 'insensitive' } } },
+            { genre: { nameKm: { contains: q, mode: 'insensitive' } } },
           ],
         },
         include: songInclude,
@@ -455,7 +460,12 @@ export class CatalogService {
         take: 10,
       }),
       this.prisma.genre.findMany({
-        where: { name: { contains: q, mode: 'insensitive' } },
+        where: {
+          OR: [
+            { name: { contains: q, mode: 'insensitive' } },
+            { nameKm: { contains: q, mode: 'insensitive' } },
+          ],
+        },
         include: { _count: { select: { songs: true } } },
         take: 10,
       }),
@@ -494,6 +504,7 @@ export class CatalogService {
       genres: genres.map((g) => ({
         id: g.id,
         name: g.name,
+        nameKm: g.nameKm,
         slug: g.slug,
         accentHex: g.accentHex,
         songCount: g._count.songs,

@@ -70,6 +70,25 @@ export const translations = {
     goToAlbum: 'Go to Album',
     shareSong: 'Share Song',
     linkCopied: 'Link copied!',
+    allGenres: 'All Song Types',
+    songTypesSubtitle: 'Explore moods, styles, and song types.',
+    backToGenres: 'Back to Song Types',
+    manageSongTypes: 'Manage Song Types',
+    manageSongTypesSub: 'Add, rename (English & Khmer), recolor, or remove song types.',
+    songTypeEn: 'Type Name (English)',
+    songTypeKm: 'Type Name (Khmer)',
+    addSongType: 'Add Song Type',
+    songType: 'Song Type',
+    noType: 'No type',
+    manageSongs: 'Manage Songs',
+    quickAddArtist: 'Quick Add Artist',
+    quickAddAlbum: 'Quick Add Album',
+    addArtist: 'Add Artist',
+    addAlbum: 'Add Album',
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    deleteLabel: 'Delete',
   },
   km: {
     tagline: 'ស្តាប់ · រកឃើញ · រីកចម្រើន',
@@ -140,6 +159,25 @@ export const translations = {
     goToAlbum: 'ទៅកាន់អាល់ប៊ុម',
     shareSong: 'ចែករំលែកបទ',
     linkCopied: 'បានចម្លងតំណភ្ជាប់!',
+    allGenres: 'ប្រភេទបទទាំងអស់',
+    songTypesSubtitle: 'ស្វែងរកអារម្មណ៍ និងប្រភេទតន្ត្រីដែលអ្នកចូលចិត្ត។',
+    backToGenres: 'ត្រឡប់ទៅប្រភេទតន្ត្រី',
+    manageSongTypes: 'គ្រប់គ្រងប្រភេទបទចម្រៀង',
+    manageSongTypesSub: 'បន្ថែម កែឈ្មោះ (អង់គ្លេស និងខ្មែរ) ប្តូរពណ៌ ឬលុបប្រភេទបទចម្រៀង។',
+    songTypeEn: 'ឈ្មោះប្រភេទ (អង់គ្លេស)',
+    songTypeKm: 'ឈ្មោះប្រភេទ (ភាសាខ្មែរ)',
+    addSongType: 'បន្ថែមប្រភេទបទ',
+    songType: 'ប្រភេទបទ',
+    noType: 'គ្មានប្រភេទ',
+    manageSongs: 'គ្រប់គ្រងបទចម្រៀង',
+    quickAddArtist: 'បន្ថែមសិល្បកររហ័ស',
+    quickAddAlbum: 'បន្ថែមអាល់ប៊ុមរហ័ស',
+    addArtist: 'បន្ថែមសិល្បករ',
+    addAlbum: 'បន្ថែមអាល់ប៊ុម',
+    save: 'រក្សាទុក',
+    cancel: 'បោះបង់',
+    edit: 'កែសម្រួល',
+    deleteLabel: 'លុប',
   },
 } as const;
 
@@ -147,4 +185,33 @@ export type TranslationKey = keyof typeof translations.en;
 
 export function translate(locale: Locale, key: TranslationKey): string {
   return translations[locale]?.[key] ?? translations.en[key];
+}
+
+const DEFAULT_GENRE_KM_FALLBACKS: Record<string, string> = {
+  'acoustic-folk': 'តន្ត្រីអាគូស្ទីក',
+  'ambient-bloom': 'តន្ត្រីសម្រាកអារម្មណ៍',
+  'classical-piano': 'ព្យាណូបុរាណ',
+  'lo-fi-chill': 'ឡូហ្វាយ សម្រាកកាយ',
+  'synthwave-rose': 'ស៊ីនវ៉េវ រ៉ូស',
+  pop: 'បទប៉ុប',
+  rock: 'បទរ៉ក់',
+  jazz: 'តន្ត្រីហ្សាស',
+  ballad: 'បទមនោសញ្ចេតនា',
+  'hip-hop': 'ហ៊ីបហប',
+  edm: 'តន្ត្រីអេឡិចត្រូនិក',
+  khmer: 'ចម្រៀងខ្មែរ',
+};
+
+export function getGenreLabel(
+  genre: { name: string; nameKm?: string | null; slug?: string } | null | undefined,
+  locale: Locale,
+): string {
+  if (!genre) return '';
+  if (locale === 'km') {
+    if (genre.nameKm && genre.nameKm.trim()) return genre.nameKm.trim();
+    if (genre.slug && DEFAULT_GENRE_KM_FALLBACKS[genre.slug]) {
+      return DEFAULT_GENRE_KM_FALLBACKS[genre.slug];
+    }
+  }
+  return genre.name;
 }

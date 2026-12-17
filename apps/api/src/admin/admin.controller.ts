@@ -16,7 +16,12 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { AdminService } from './admin.service';
-import { CreateAlbumDto, CreateArtistDto, CreateGenreDto } from './dto/admin-metadata.dto';
+import {
+  CreateAlbumDto,
+  CreateArtistDto,
+  CreateGenreDto,
+  UpdateGenreDto,
+} from './dto/admin-metadata.dto';
 import { CreateSongDto, UpdateSongDto } from './dto/admin-song.dto';
 
 @Controller('admin')
@@ -81,5 +86,15 @@ export class AdminController {
   @Post('genres')
   createGenre(@Body() dto: CreateGenreDto) {
     return this.adminService.createGenre(dto);
+  }
+
+  @Patch('genres/:id')
+  updateGenre(@Param('id') id: string, @Body() dto: UpdateGenreDto) {
+    return this.adminService.updateGenre(id, dto);
+  }
+
+  @Delete('genres/:id')
+  deleteGenre(@Param('id') id: string) {
+    return this.adminService.deleteGenre(id);
   }
 }

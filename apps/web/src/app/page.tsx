@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
+import { getGenreLabel } from '@/lib/i18n';
 import type { HomeFeed, Song } from '@/lib/types';
 import { cn, formatDuration } from '@/lib/utils';
 
@@ -26,7 +27,7 @@ const easeLuxury: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export default function HomePage() {
   const { user } = useAuth();
   const { currentSong, isPlaying, playSong, openStage } = usePlayer();
-  const { t } = usePreferences();
+  const { locale, t } = usePreferences();
   const [feed, setFeed] = useState<HomeFeed | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +99,7 @@ export default function HomePage() {
               href={`/genres/${g.slug}`}
               className="shrink-0 rounded-full px-4 py-2 text-xs font-medium text-rose-100/65 transition-all duration-200 hover:bg-white/[0.08] hover:text-white"
             >
-              {g.name}
+              {getGenreLabel(g, locale)}
             </Link>
           ))}
         </motion.div>
@@ -534,7 +535,7 @@ export default function HomePage() {
                         <div className="mb-3 flex flex-wrap items-center gap-2">
                           {heroSong.genre ? (
                             <span className="glass-pill rounded-full px-3 py-1 text-[11px] font-medium text-rose-50">
-                              {heroSong.genre.name}
+                              {getGenreLabel(heroSong.genre, locale)}
                             </span>
                           ) : null}
                           <Link
@@ -701,7 +702,7 @@ export default function HomePage() {
                           <div className="absolute bottom-4 left-4 right-14">
                             {song.genre ? (
                               <span className="glass-pill mb-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-medium text-rose-50">
-                                {song.genre.name}
+                                {getGenreLabel(song.genre, locale)}
                               </span>
                             ) : null}
                             <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">

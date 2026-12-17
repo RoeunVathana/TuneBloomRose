@@ -38,6 +38,7 @@ export interface AlbumSummary {
 export interface Genre {
   id: string;
   name: string;
+  nameKm?: string | null;
   slug: string;
   accentHex: string;
   songCount?: number;
@@ -73,6 +74,7 @@ export interface Song {
   genre: {
     id: string;
     name: string;
+    nameKm?: string | null;
     slug: string;
     accentHex: string;
   } | null;

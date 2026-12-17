@@ -6,11 +6,14 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { SongRow } from '@/components/SongRow';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
+import { getGenreLabel } from '@/lib/i18n';
 import type { Genre, Song } from '@/lib/types';
 
 export default function GenreDetailPage() {
   const params = useParams<{ slug: string }>();
+  const { locale, t } = usePreferences();
   const [genre, setGenre] = useState<(Genre & { songs: Song[] }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +35,7 @@ export default function GenreDetailPage() {
   return (
     <div className="space-y-6">
       <Link href="/genres" className="inline-flex items-center gap-1.5 text-xs text-rose-300 hover:underline">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Genres
+        <ArrowLeft className="h-3.5 w-3.5" /> {t('backToGenres')}
       </Link>
 
       <div className="glass-panel rounded-3xl p-6 sm:p-8">
@@ -41,9 +44,11 @@ export default function GenreDetailPage() {
           style={{ backgroundColor: genre.accentHex }}
         />
         <h1 className="font-editorial mt-4 text-3xl font-medium text-white sm:text-4xl">
-          {genre.name}
+          {getGenreLabel(genre, locale)}
         </h1>
-        <p className="mt-1.5 text-xs text-rose-100/60">{genre.songs.length} tracks</p>
+        <p className="mt-1.5 text-xs text-rose-100/60">
+          {genre.songs.length} {t('tracks')}
+        </p>
       </div>
 
       {genre.songs.length === 0 ? (

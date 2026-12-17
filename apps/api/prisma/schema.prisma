@@ -72,6 +72,7 @@ model Album {
 model Genre {
   id        String   @id @default(cuid())
   name      String   @unique
+  nameKm    String?
   slug      String   @unique
   accentHex String   @default("#f43f5e")
   createdAt DateTime @default(now())

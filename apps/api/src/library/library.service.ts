@@ -6,7 +6,7 @@ import { CreatePlaylistDto, UpdatePlaylistDto } from './dto/playlist.dto';
 const songInclude = {
   artist: { select: { id: true, name: true, slug: true } },
   album: { select: { id: true, title: true, slug: true, coverKey: true } },
-  genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+  genre: { select: { id: true, name: true, nameKm: true, slug: true, accentHex: true } },
 };
 
 @Injectable()
