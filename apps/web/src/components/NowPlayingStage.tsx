@@ -4,7 +4,6 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
-  Flower2,
   Loader2,
   Music2,
   Pause,
@@ -18,6 +17,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { usePlayer } from '@/context/PlayerContext';
+import { BrandLogo } from '@/components/BrandLogo';
 import { CoverMedia, isVideoCover } from '@/components/CoverMedia';
 import { cn, formatDuration } from '@/lib/utils';
 
@@ -122,7 +122,7 @@ export function NowPlayingStage() {
             </motion.button>
 
             <div className="flex items-center gap-2 text-rose-100/90">
-              <Flower2 className="h-4.5 w-4.5 text-rose-400" />
+              <BrandLogo className="h-6 w-6" />
               <span className="text-xs font-semibold tracking-[0.28em]">TUNEBLOOMROSE</span>
             </div>
 
@@ -193,7 +193,7 @@ export function NowPlayingStage() {
                       </p>
                       <p className="mt-0.5 truncate text-xs text-rose-200/75">{song.artist.name}</p>
                       <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-rose-200/50">
-                        <Flower2 className="h-3 w-3 text-rose-400" />
+                        <BrandLogo className="h-4 w-4" />
                         <span>TuneBloomRose</span>
                       </div>
                     </div>

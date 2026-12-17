@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Flower2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { ErrorBanner } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { setStoredToken } from '@/lib/api';
@@ -38,8 +39,8 @@ export default function AuthCallbackPage() {
   return (
     <div className="mx-auto max-w-md py-16">
       <div className="glass-panel flex flex-col items-center rounded-[30px] p-8 text-center">
-        <div className="mb-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/30 to-pink-500/20 ring-1 ring-rose-300/35">
-          <Flower2 className="h-6 w-6 text-rose-300" />
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/20 to-pink-500/12 p-2 ring-1 ring-rose-300/35">
+          <BrandLogo className="h-full w-full" />
         </div>
 
         {error ? (

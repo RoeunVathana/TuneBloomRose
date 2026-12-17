@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Disc3,
-  Flower2,
   Globe,
   Heart,
   History,
@@ -27,6 +26,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -118,11 +118,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="group mb-5 flex flex-col items-center gap-1.5 px-2 pt-1 text-center"
       >
         <motion.div
-          whileHover={{ rotate: 18, scale: 1.06 }}
+          whileHover={{ scale: 1.07 }}
           transition={springPill}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/30 via-rose-500/20 to-transparent shadow-[0_0_24px_rgba(244,114,182,0.22)] ring-1 ring-rose-300/35"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/20 via-rose-500/12 to-transparent p-1.5 shadow-[0_0_26px_rgba(244,114,182,0.24)] ring-1 ring-rose-300/35"
         >
-          <Flower2 className="h-5 w-5 text-rose-300" />
+          <BrandLogo className="h-full w-full" />
         </motion.div>
         <span className="text-[11px] font-semibold tracking-[0.28em] text-rose-100/95 transition group-hover:text-white">
           TUNEBLOOMROSE
@@ -315,9 +315,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/"
           aria-label="TuneBloomRose Home"
-          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/30 via-rose-500/20 to-transparent shadow-[0_0_24px_rgba(244,114,182,0.28)] ring-1 ring-rose-300/35"
+          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/20 via-rose-500/12 to-transparent p-1.5 shadow-[0_0_24px_rgba(244,114,182,0.28)] ring-1 ring-rose-300/35 transition hover:scale-105"
         >
-          <Flower2 className="h-5 w-5 text-rose-300" />
+          <BrandLogo className="h-full w-full" />
         </Link>
 
         {/* Floating vertical glass pill dock */}
@@ -435,8 +435,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               {/* Mobile Brand Emblem */}
               <Link href="/" className="flex items-center gap-2 md:hidden">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/30 to-pink-500/20 ring-1 ring-rose-300/35">
-                  <Flower2 className="h-4 w-4 text-rose-300" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/20 to-pink-500/12 p-1 ring-1 ring-rose-300/35">
+                  <BrandLogo className="h-full w-full" />
                 </span>
                 <div className="leading-tight">
                   <span className="block text-[11px] font-bold tracking-[0.18em] text-white">

@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Flower2 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { ErrorBanner } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
@@ -51,8 +51,8 @@ function LoginFormInner() {
     <div className="mx-auto max-w-md py-10">
       <div className="glass-panel rounded-[30px] p-7 sm:p-9">
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-3.5 flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/30 to-pink-500/20 ring-1 ring-rose-300/35">
-            <Flower2 className="h-6 w-6 text-rose-300" />
+          <div className="mb-3.5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/20 to-pink-500/12 p-2 ring-1 ring-rose-300/35">
+            <BrandLogo className="h-full w-full" />
           </div>
           <h1 className="font-editorial text-3xl font-medium text-white">{t('welcomeBack')}</h1>
           <p className="mt-1.5 text-xs text-rose-100/60">{t('signInSubtitle')}</p>
