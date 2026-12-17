@@ -107,8 +107,8 @@ jobs:
           rm -f "/tmp/tunebloomrose-$sha.tar.gz"
 
           compose=(docker compose --project-name tunebloomrose --env-file "$app_root/.env" -f "$release/docker-compose.run.yml")
-          "${compose[@]}" build api web
-          "${compose[@]}" up -d --remove-orphans
+          docker compose --parallel 1 --project-name tunebloomrose --env-file "$app_root/.env" -f "$release/docker-compose.run.yml" build api web
+          "${compose[@]}" up -d
 
           healthy=false
           for attempt in $(seq 1 18); do
