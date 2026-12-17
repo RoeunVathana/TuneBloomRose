@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ExternalLink,
   Heart,
   ListMusic,
   Loader2,
@@ -42,7 +41,6 @@ export function PersistentPlayer() {
   const timeState = usePlayerTime();
   const {
     currentSong,
-    activeEmbed,
     activeVideoStream,
     isEmbedDockOpen,
     queue,
@@ -126,9 +124,9 @@ export function PersistentPlayer() {
 
   return (
     <>
-      {/* Floating YouTube / TikTok / MP4 Video Dock */}
+      {/* Uploaded video preview dock */}
       <AnimatePresence>
-        {(activeEmbed || activeVideoStream) && isEmbedDockOpen ? (
+        {activeVideoStream && isEmbedDockOpen ? (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -139,26 +137,9 @@ export function PersistentPlayer() {
             <div className="flex items-center justify-between border-b border-white/[0.08] px-3.5 py-2">
               <div className="flex items-center gap-2 text-xs font-medium text-rose-100">
                 <Video className="h-3.5 w-3.5 text-rose-400" />
-                <span>
-                  {activeVideoStream
-                    ? 'MP4 Video Player'
-                    : activeEmbed?.sourceType === 'YOUTUBE'
-                      ? 'YouTube Player'
-                      : 'TikTok Player'}
-                </span>
+                <span>Uploaded video</span>
               </div>
               <div className="flex items-center gap-1.5">
-                {activeEmbed?.externalUrl ? (
-                  <a
-                    href={activeEmbed.externalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-rose-200/75 hover:bg-white/5 hover:text-white"
-                  >
-                    <span>Open</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                ) : null}
                 <button
                   type="button"
                   onClick={toggleEmbedDock}
@@ -170,51 +151,15 @@ export function PersistentPlayer() {
               </div>
             </div>
 
-            {activeVideoStream ? (
-              <div className="aspect-video w-full bg-black">
-                <video
-                  ref={previewVideoRef}
-                  src={activeVideoStream}
-                  muted
-                  playsInline
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            ) : activeEmbed?.embedUrl ? (
-              <div
-                className={
-                  activeEmbed.sourceType === 'TIKTOK'
-                    ? 'h-[420px] w-full bg-black'
-                    : 'aspect-video w-full bg-black'
-                }
-              >
-                <iframe
-                  src={activeEmbed.embedUrl}
-                  title={currentSong.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
-              </div>
-            ) : (
-              <div className="space-y-3 p-4 text-center">
-                <p className="text-xs text-rose-100/75">
-                  This short link cannot be embedded directly. Open it on{' '}
-                  {activeEmbed?.sourceType === 'YOUTUBE' ? 'YouTube' : 'TikTok'} to play:
-                </p>
-                {activeEmbed?.externalUrl ? (
-                  <a
-                    href={activeEmbed.externalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f6b8c7] px-4 py-1.5 text-xs font-semibold text-[#170c14]"
-                  >
-                    <span>Open Link</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                ) : null}
-              </div>
-            )}
+            <div className="aspect-video w-full bg-black">
+              <video
+                ref={previewVideoRef}
+                src={activeVideoStream}
+                muted
+                playsInline
+                className="h-full w-full object-contain"
+              />
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -504,7 +449,7 @@ export function PersistentPlayer() {
                 className="rose-slider relative z-10 w-full"
               />
             </div>
-            {activeEmbed || activeVideoStream ? (
+            {activeVideoStream ? (
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 type="button"

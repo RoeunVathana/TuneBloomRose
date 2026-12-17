@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import {
   Dancing_Script,
-  Noto_Sans_Khmer,
   Playfair_Display,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
@@ -20,9 +20,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const notoKhmer = Noto_Sans_Khmer({
-  subsets: ['khmer'],
-  weight: ['400', '500', '600', '700'],
+const notoKhmer = localFont({
+  src: [
+    { path: './fonts/NotoSansKhmer-400.ttf', weight: '400' },
+    { path: './fonts/NotoSansKhmer-500.ttf', weight: '500' },
+    { path: './fonts/NotoSansKhmer-600.ttf', weight: '600' },
+    { path: './fonts/NotoSansKhmer-700.ttf', weight: '700' },
+  ],
   variable: '--font-khmer',
   display: 'swap',
 });
@@ -40,9 +44,87 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  title: 'BloomRose — Listen. Discover. Bloom.',
+  metadataBase: new URL('https://bloomroes.online'),
+  title: {
+    default: 'BloomRose — Listen, Discover, Bloom',
+    template: '%s | BloomRose',
+  },
   description:
-    'An atmospheric music-listening platform to stream curated songs, explore artists and albums, and build personal playlists.',
+    'Discover curated songs, explore artists, albums and genres, and build personal playlists on BloomRose, a music listening platform in English and Khmer.',
+  applicationName: 'BloomRose',
+  creator: 'BloomRose',
+  publisher: 'BloomRose',
+  category: 'music',
+  alternates: { canonical: '/' },
+  icons: {
+    icon: '/logo.png',
+    apple: '/logo.png',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['km_KH'],
+    url: 'https://bloomroes.online/',
+    siteName: 'BloomRose',
+    title: 'BloomRose — Listen, Discover, Bloom',
+    description:
+      'Discover curated songs, explore artists, albums and genres, and build personal playlists on BloomRose, a music listening platform in English and Khmer.',
+    images: [{ url: '/logo.png', alt: 'BloomRose' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BloomRose — Listen, Discover, Bloom',
+    description:
+      'Discover curated songs, explore artists, albums and genres, and build personal playlists on BloomRose, a music listening platform in English and Khmer.',
+    images: ['/logo.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://bloomroes.online/#organization',
+      name: 'BloomRose',
+      url: 'https://bloomroes.online/',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://bloomroes.online/logo.png',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://bloomroes.online/#website',
+      name: 'BloomRose',
+      url: 'https://bloomroes.online/',
+      description:
+        'Discover curated songs, artists, albums and genres, and build personal playlists.',
+      inLanguage: ['en', 'km'],
+      publisher: { '@id': 'https://bloomroes.online/#organization' },
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'BloomRose',
+      url: 'https://bloomroes.online/',
+      applicationCategory: 'MusicApplication',
+      operatingSystem: 'Web',
+      inLanguage: ['en', 'km'],
+      description:
+        'A web music listening platform for discovering songs, artists, albums and genres, and creating playlists.',
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -52,6 +134,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-theme="dark"
       className={`${plusJakarta.variable} ${notoKhmer.variable} ${playfair.variable} ${dancingScript.variable}`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+          }}
+        />
+      </head>
       <body>
         <PreferencesProvider>
           <TranslationProvider>

@@ -11,7 +11,7 @@ import { usePreferences } from '@/context/PreferencesContext';
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_not_configured:
-    'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env (redirect URI: http://localhost:4000/api/auth/google/callback).',
+    'Google Sign-In is temporarily unavailable because the server OAuth credentials are not configured yet. Please use email sign-in for now.',
   google_cancelled: 'Google sign-in was cancelled.',
   google_auth_failed: 'Could not verify your Google account. Please try again.',
 };
@@ -89,9 +89,14 @@ function LoginFormInner() {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="mb-2 block text-xs font-medium text-rose-100/80">
-              Password
-            </label>
+            <div className="mb-2 flex items-center justify-between">
+              <label htmlFor="login-password" className="text-xs font-medium text-rose-100/80">
+                Password
+              </label>
+              <Link href="/forgot-password" className="text-xs text-rose-300 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <input
               id="login-password"
               type="password"

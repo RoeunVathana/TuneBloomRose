@@ -1,0 +1,21 @@
+# BloomRose
+
+> BloomRose is a web music listening and discovery platform for curated songs, artists, albums, and genres.
+
+BloomRose lets visitors explore its published music catalog, play available tracks, save favorites, and create playlists. The interface supports English and Khmer.
+
+## Official pages
+
+- [Home](https://bloomroes.online/): Discover music on BloomRose.
+- [Songs](https://bloomroes.online/songs): Browse published tracks.
+- [Artists](https://bloomroes.online/artists): Explore artists and their music.
+- [Albums](https://bloomroes.online/albums): Browse albums and releases.
+- [Genres](https://bloomroes.online/genres): Explore music by genre.
+- [Sitemap](https://bloomroes.online/sitemap.xml): Machine-readable list of public pages.
+
+## Site details
+
+- Brand: BloomRose
+- Website: https://bloomroes.online/
+- Content languages: English and Khmer
+- Content is published and curated by the BloomRose site administrators.

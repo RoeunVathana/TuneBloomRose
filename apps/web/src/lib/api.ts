@@ -173,8 +173,20 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  requestPasswordReset: (email: string) =>
+    request<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  resetPassword: (body: { email: string; code: string; newPassword: string }) =>
+    request<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
   me: () => request<User>('/auth/me'),
-  getAuthProviders: () => request<{ google: boolean }>('/auth/providers'),
+  getAuthProviders: () => request<{ google: boolean; passwordResetEmail: boolean }>('/auth/providers'),
 
   // Catalog
   getHome: () => request<HomeFeed>('/home'),

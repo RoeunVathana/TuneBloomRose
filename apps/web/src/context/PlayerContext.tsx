@@ -14,15 +14,8 @@ import type { Song } from '@/lib/types';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 
-export interface ActiveEmbed {
-  sourceType: 'YOUTUBE' | 'TIKTOK';
-  embedUrl: string | null;
-  externalUrl: string | null;
-}
-
 interface PlayerContextValue {
   currentSong: Song | null;
-  activeEmbed: ActiveEmbed | null;
   activeVideoStream: string | null;
   isEmbedDockOpen: boolean;
   queue: Song[];
@@ -80,7 +73,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [repeatMode, setRepeatMode] = useState<RepeatMode>('off');
   const [isStageOpen, setIsStageOpen] = useState(false);
   const [isQueueOpen, setIsQueueOpen] = useState(false);
-  const [activeEmbed, setActiveEmbed] = useState<ActiveEmbed | null>(null);
   const [activeVideoStream, setActiveVideoStream] = useState<string | null>(null);
   const [isEmbedDockOpen, setIsEmbedDockOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +82,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const loadAndPlayIndex = useCallback(
     async (targetQueue: Song[], idx: number) => {
       const song = targetQueue[idx];
-      if (!song || !audioRef.current) return;
+      const audio = audioRef.current;
+      if (!song || !audio) return;
 
       setQueue(targetQueue);
       setCurrentIndex(idx);
@@ -100,25 +93,30 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setDuration(song.durationSeconds || 0);
 
       try {
-        const res = await api.getSongStream(song.id);
-        const audio = audioRef.current;
-
-        if (res.sourceType === 'YOUTUBE' || res.sourceType === 'TIKTOK') {
+        const stopExternalTrack = () => {
           audio.pause();
           audio.removeAttribute('src');
           audio.load();
           setActiveVideoStream(null);
-          setActiveEmbed({
-            sourceType: res.sourceType,
-            embedUrl: res.embedUrl,
-            externalUrl: res.externalUrl,
-          });
-          setIsEmbedDockOpen(true);
-          setIsPlaying(true);
+          setIsEmbedDockOpen(false);
+          setIsPlaying(false);
+          setError(
+            'This track links to YouTube or TikTok. Upload an audio file to listen in BloomRose.',
+          );
+        };
+
+        if (song.sourceType === 'YOUTUBE' || song.sourceType === 'TIKTOK') {
+          stopExternalTrack();
           return;
         }
 
-        setActiveEmbed(null);
+        const res = await api.getSongStream(song.id);
+
+        if (res.sourceType === 'YOUTUBE' || res.sourceType === 'TIKTOK') {
+          stopExternalTrack();
+          return;
+        }
+
         if (!res.streamUrl) {
           throw new Error('No playable stream URL available for this track.');
         }
@@ -151,11 +149,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       const foundIndex = nextQueue.findIndex((s) => s.id === song.id);
       const targetIndex = foundIndex >= 0 ? foundIndex : 0;
 
-      if (currentSong?.id === song.id && activeEmbed) {
-        setIsEmbedDockOpen(true);
-        return;
-      }
-
       if (currentSong?.id === song.id && audioRef.current?.src) {
         if (audioRef.current.paused) {
           await audioRef.current.play();
@@ -169,7 +162,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
       await loadAndPlayIndex(nextQueue, targetIndex);
     },
-    [activeEmbed, currentSong?.id, loadAndPlayIndex],
+    [currentSong?.id, loadAndPlayIndex],
   );
 
   const jumpToIndex = useCallback(
@@ -203,12 +196,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const togglePlayPause = useCallback(async () => {
-    if (activeEmbed) {
-      setIsEmbedDockOpen((prev) => !prev);
-      return;
-    }
     const audio = audioRef.current;
     if (!audio || !currentSong) return;
+    if (currentSong.sourceType === 'YOUTUBE' || currentSong.sourceType === 'TIKTOK') {
+      setError('Upload an audio file for this track to play it in BloomRose.');
+      return;
+    }
 
     if (audio.paused) {
       try {
@@ -221,7 +214,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.pause();
       setIsPlaying(false);
     }
-  }, [activeEmbed, currentSong]);
+  }, [currentSong]);
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -263,17 +256,58 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const nextTrack = useCallback(async () => {
     if (queue.length === 0) return;
+
+    const isPlayableInApp = (song: Song) =>
+      song.sourceType !== 'YOUTUBE' && song.sourceType !== 'TIKTOK';
+
     if (shuffle && queue.length > 1) {
-      let randIdx = currentIndex;
-      while (randIdx === currentIndex) {
-        randIdx = Math.floor(Math.random() * queue.length);
+      const candidates = queue
+        .map((song, index) => ({ song, index }))
+        .filter(({ song, index }) => index !== currentIndex && isPlayableInApp(song));
+      if (candidates.length > 0) {
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        await loadAndPlayIndex(queue, pick.index);
+        return;
       }
-      await loadAndPlayIndex(queue, randIdx);
+    }
+
+    const queuedNext = queue.findIndex(
+      (song, index) => index > currentIndex && isPlayableInApp(song),
+    );
+    if (queuedNext >= 0) {
+      await loadAndPlayIndex(queue, queuedNext);
       return;
     }
-    const nextIdx = (currentIndex + 1) % queue.length;
-    await loadAndPlayIndex(queue, nextIdx);
-  }, [currentIndex, loadAndPlayIndex, queue, shuffle]);
+
+    if (repeatMode === 'all' && !shuffle) {
+      const wrappedNext = queue.findIndex(isPlayableInApp);
+      if (wrappedNext >= 0) {
+        await loadAndPlayIndex(queue, wrappedNext);
+        return;
+      }
+    }
+
+    try {
+      const recommendations = await api.getSongs();
+      const queuedIds = new Set(queue.map((song) => song.id));
+      const newSongs = recommendations.filter(
+        (song) => isPlayableInApp(song) && !queuedIds.has(song.id),
+      );
+
+      if (newSongs.length > 0) {
+        const firstAddedIndex = queue.length;
+        const expandedQueue = [...queue, ...newSongs];
+        await loadAndPlayIndex(expandedQueue, firstAddedIndex);
+        return;
+      }
+
+      setIsPlaying(false);
+      setCurrentTime(0);
+    } catch {
+      setIsPlaying(false);
+      setError('Could not load another song. Please try again.');
+    }
+  }, [currentIndex, loadAndPlayIndex, queue, repeatMode, shuffle]);
 
   const previousTrack = useCallback(async () => {
     if (queue.length === 0) return;
@@ -309,12 +343,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         void audio.play();
         return;
       }
-      if (queue.length > 1 && (repeatMode === 'all' || shuffle || currentIndex < queue.length - 1)) {
-        void nextTrack();
-      } else {
-        setIsPlaying(false);
-        setCurrentTime(0);
-      }
+      void nextTrack();
     };
     const onError = () => {
       setIsPlaying(false);
@@ -346,7 +375,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const playerValue = useMemo<PlayerContextValue>(
     () => ({
       currentSong,
-      activeEmbed,
       activeVideoStream,
       isEmbedDockOpen,
       queue,
@@ -383,7 +411,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       currentSong,
-      activeEmbed,
       activeVideoStream,
       isEmbedDockOpen,
       queue,

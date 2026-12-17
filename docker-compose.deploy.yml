@@ -1,0 +1,7 @@
+services:
+  api:
+    build:
+      dockerfile: apps/api/Dockerfile.deploy
+  web:
+    build:
+      dockerfile: apps/web/Dockerfile.deploy

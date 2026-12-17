@@ -1,0 +1,131 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tunebloomrose-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Validate deployment configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check whitespace errors
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            git diff --check "$BASE_SHA...$GITHUB_SHA"
+          else
+            git show --check --format= "$GITHUB_SHA"
+          fi
+
+      - name: Validate production Compose file
+        env:
+          JWT_SECRET: ci-placeholder-only
+          STORAGE_SIGNING_SECRET: ci-placeholder-only
+        run: docker compose -f docker-compose.run.yml config --quiet
+
+  deploy-config:
+    name: Check deployment secrets
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check required RackNerd secrets
+        id: check
+        env:
+          DEPLOY_HOST: ${{ secrets.RACKNERD_HOST }}
+          DEPLOY_USER: ${{ secrets.RACKNERD_USER }}
+          DEPLOY_KEY: ${{ secrets.RACKNERD_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.RACKNERD_KNOWN_HOSTS }}
+        run: |
+          if [[ -n "$DEPLOY_HOST" && -n "$DEPLOY_USER" && -n "$DEPLOY_KEY" && -n "$KNOWN_HOSTS" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CI passed. Configure the RackNerd Actions secrets to enable deployment."
+          fi
+
+  deploy:
+    name: Build and deploy to RackNerd
+    if: needs.deploy-config.outputs.ready == 'true'
+    needs: [ci, deploy-config]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.RACKNERD_HOST }}
+          DEPLOY_KEY: ${{ secrets.RACKNERD_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.RACKNERD_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tunebloomrose_deploy
+          chmod 600 ~/.ssh/tunebloomrose_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          echo "DEPLOY_HOST=$DEPLOY_HOST" >> "$GITHUB_ENV"
+
+      - name: Package this commit
+        run: git archive --format=tar.gz --output=release.tar.gz "$GITHUB_SHA"
+
+      - name: Upload release source
+        env:
+          DEPLOY_USER: ${{ secrets.RACKNERD_USER }}
+        run: >-
+          scp -i ~/.ssh/tunebloomrose_deploy -o IdentitiesOnly=yes
+          release.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/tunebloomrose-$GITHUB_SHA.tar.gz"
+
+      - name: Build and activate release
+        env:
+          DEPLOY_USER: ${{ secrets.RACKNERD_USER }}
+        run: |
+          ssh -i ~/.ssh/tunebloomrose_deploy -o IdentitiesOnly=yes "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          sha="$1"
+          app_root=/opt/tunebloomrose
+          release="$app_root/releases/$sha"
+          previous="$(readlink -f "$app_root/current" 2>/dev/null || printf '%s' "$app_root")"
+          mkdir -p "$release"
+          tar -xzf "/tmp/tunebloomrose-$sha.tar.gz" -C "$release"
+          rm -f "/tmp/tunebloomrose-$sha.tar.gz"
+
+          compose=(docker compose --project-name tunebloomrose --env-file "$app_root/.env" -f "$release/docker-compose.run.yml")
+          "${compose[@]}" build api web
+          "${compose[@]}" up -d --remove-orphans
+
+          healthy=false
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --max-time 5 http://127.0.0.1:4000/api/health >/dev/null \
+              && curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3000/forgot-password >/dev/null; then
+              healthy=true
+              break
+            fi
+            sleep 5
+          done
+
+          if [[ "$healthy" != true ]]; then
+            if [[ -n "$previous" && -f "$previous/docker-compose.run.yml" ]]; then
+              docker compose --project-name tunebloomrose --env-file "$app_root/.env" -f "$previous/docker-compose.run.yml" up -d
+            fi
+            exit 1
+          fi
+
+          ln -sfn "$release" "$app_root/current"
+          REMOTE

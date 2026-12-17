@@ -1,0 +1,16 @@
+FROM node:22-alpine AS base
+RUN corepack enable && apk add --no-cache ffmpeg
+
+WORKDIR /app
+COPY package.json pnpm-workspace.deploy.yaml pnpm-lock.yaml ./
+RUN mv pnpm-workspace.deploy.yaml pnpm-workspace.yaml
+COPY apps/api/package.json ./apps/api/package.json
+RUN pnpm install --minimum-release-age=480 --frozen-lockfile --filter @tunebloomrose/api...
+
+COPY apps/api ./apps/api
+RUN pnpm --filter @tunebloomrose/api prisma:generate
+RUN pnpm --filter @tunebloomrose/api build
+
+WORKDIR /app/apps/api
+EXPOSE 4000
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main"]

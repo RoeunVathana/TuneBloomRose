@@ -33,6 +33,19 @@ A production-ready music-listening platform built with Next.js (App Router, Type
    pnpm dev
    ```
 
+## Production CI/CD
+
+GitHub Actions validates the deployment Compose file on pushes and pull requests to `main`. On a successful push to `main`, it builds the API and web images on RackNerd, starts the release, and checks the API health endpoint before marking the release current.
+
+Add these repository Actions secrets to enable automatic deployment:
+
+- `RACKNERD_HOST`
+- `RACKNERD_USER`
+- `RACKNERD_DEPLOY_KEY`
+- `RACKNERD_KNOWN_HOSTS`
+
+The server keeps its environment file at `/opt/tunebloomrose/.env`; it is not included in release archives. Docker Compose keeps PostgreSQL and uploads in named volumes. Redis is private to the Compose network and caches anonymous catalog reads for 30 seconds. Authenticated and stream requests bypass that cache.
+
 ### Seeded Demo Accounts
 - **Admin**: `admin@tunebloomrose.com` / `AdminRose!2026`
 - **Listener**: `listener@tunebloomrose.com` / `ListenerRose!2026`

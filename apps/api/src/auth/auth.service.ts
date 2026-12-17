@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   Optional,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +15,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { SmtpMailerService } from './smtp-mailer.service';
 
 export interface GoogleProfileInput {
   googleId: string;
@@ -28,6 +32,12 @@ interface SignedOAuthState {
   frontendUrl: string;
 }
 
+const RESET_OTP_EXPIRY_MS = 10 * 60 * 1000;
+const RESET_OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const RESET_OTP_MAX_ATTEMPTS = 5;
+const RESET_OTP_GENERIC_MESSAGE = 'If an account exists for this email, a code has been sent.';
+const RESET_OTP_INVALID_MESSAGE = 'The code is invalid or expired. Request a new one and try again.';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -35,7 +45,121 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
     @Optional() private readonly storage?: StorageService,
+    @Optional() private readonly mailer?: SmtpMailerService,
   ) {}
+
+  isPasswordResetEmailConfigured(): boolean {
+    return this.mailer?.isConfigured() ?? false;
+  }
+
+  async requestPasswordReset(email: string) {
+    const mailer = this.mailer;
+    if (!mailer?.isConfigured()) {
+      throw new ServiceUnavailableException('Password reset email is not configured.');
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, email: true },
+    });
+
+    if (!user) return { message: RESET_OTP_GENERIC_MESSAGE };
+
+    const now = new Date();
+    const existing = await this.prisma.passwordResetOtp.findUnique({
+      where: { userId: user.id },
+      select: { sentAt: true },
+    });
+    if (existing && now.getTime() - existing.sentAt.getTime() < RESET_OTP_RESEND_COOLDOWN_MS) {
+      return { message: RESET_OTP_GENERIC_MESSAGE };
+    }
+
+    const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+    const codeHash = this.hashPasswordResetCode(user.id, code);
+    const expiresAt = new Date(now.getTime() + RESET_OTP_EXPIRY_MS);
+
+    await this.prisma.passwordResetOtp.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, codeHash, expiresAt, sentAt: now, attempts: 0 },
+      update: { codeHash, expiresAt, sentAt: now, attempts: 0, consumedAt: null },
+    });
+
+    try {
+      await mailer.sendPasswordResetCode(user.email, code);
+    } catch {
+      await this.prisma.passwordResetOtp.updateMany({
+        where: { userId: user.id, codeHash, consumedAt: null },
+        data: { consumedAt: now, expiresAt: now },
+      });
+      throw new ServiceUnavailableException('Unable to send password reset email right now.');
+    }
+
+    return { message: RESET_OTP_GENERIC_MESSAGE };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const normalizedEmail = dto.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true },
+    });
+    if (!user) throw new BadRequestException(RESET_OTP_INVALID_MESSAGE);
+
+    const record = await this.prisma.passwordResetOtp.findUnique({
+      where: { userId: user.id },
+    });
+    const now = new Date();
+    if (
+      !record ||
+      record.consumedAt ||
+      record.expiresAt.getTime() <= now.getTime() ||
+      record.attempts >= RESET_OTP_MAX_ATTEMPTS
+    ) {
+      throw new BadRequestException(RESET_OTP_INVALID_MESSAGE);
+    }
+
+    const suppliedHash = Buffer.from(this.hashPasswordResetCode(user.id, dto.code), 'hex');
+    const storedHash = Buffer.from(record.codeHash, 'hex');
+    const codeMatches =
+      suppliedHash.length === storedHash.length && crypto.timingSafeEqual(suppliedHash, storedHash);
+
+    if (!codeMatches) {
+      const nextAttempts = record.attempts + 1;
+      await this.prisma.passwordResetOtp.updateMany({
+        where: { id: record.id, consumedAt: null, attempts: { lt: RESET_OTP_MAX_ATTEMPTS } },
+        data: {
+          attempts: { increment: 1 },
+          ...(nextAttempts >= RESET_OTP_MAX_ATTEMPTS ? { consumedAt: now } : {}),
+        },
+      });
+      throw new BadRequestException(RESET_OTP_INVALID_MESSAGE);
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
+    await this.prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.passwordResetOtp.updateMany({
+        where: {
+          id: record.id,
+          codeHash: record.codeHash,
+          consumedAt: null,
+          expiresAt: { gt: now },
+          attempts: { lt: RESET_OTP_MAX_ATTEMPTS },
+        },
+        data: { consumedAt: now },
+      });
+      if (consumed.count !== 1) throw new BadRequestException(RESET_OTP_INVALID_MESSAGE);
+      await transaction.user.update({ where: { id: user.id }, data: { passwordHash } });
+    });
+
+    return { message: 'Password updated. You can sign in now.' };
+  }
+
+  private hashPasswordResetCode(userId: string, code: string): string {
+    const secret = this.config.get<string>('JWT_SECRET');
+    if (!secret) throw new ServiceUnavailableException('Password reset is unavailable.');
+    return crypto.createHmac('sha256', secret).update(`${userId}:${code}`).digest('hex');
+  }
 
   private async resolveAvatarUrl(raw: string | null): Promise<string | null> {
     if (!raw) return null;
