@@ -38,6 +38,12 @@ jobs:
           STORAGE_SIGNING_SECRET: ci-placeholder-only
         run: docker compose -f docker-compose.run.yml config --quiet
 
+      - name: Build production images
+        env:
+          JWT_SECRET: ci-placeholder-only
+          STORAGE_SIGNING_SECRET: ci-placeholder-only
+        run: docker compose --parallel 1 -f docker-compose.run.yml build api web
+
   deploy-config:
     name: Check deployment secrets
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
