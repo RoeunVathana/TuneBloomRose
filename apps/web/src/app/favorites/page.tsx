@@ -71,7 +71,7 @@ export default function FavoritesPage() {
           }
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
           {songs.map((song) => (
             <SongRow
               key={song.id}

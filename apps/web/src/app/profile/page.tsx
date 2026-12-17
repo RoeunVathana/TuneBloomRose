@@ -643,7 +643,7 @@ export default function ProfilePage() {
                     description={t('noUploadedSongsSub')}
                   />
                 ) : (
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
                     {mySongs.map((song) => {
                       const isThisPlaying = currentSong?.id === song.id && isPlaying;
                       const isEditing = editingSongId === song.id;

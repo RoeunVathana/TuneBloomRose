@@ -104,7 +104,7 @@ export default function ArtistDetailPage() {
         {artist.songs.length === 0 ? (
           <EmptyState title="No songs" description="This artist has no published songs yet." />
         ) : (
-          <div className="space-y-2.5">
+          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
             {artist.songs.map((song) => (
               <SongRow key={song.id} song={song} queue={artist.songs} />
             ))}

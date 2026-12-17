@@ -82,7 +82,7 @@ export default function AlbumDetailPage() {
       {album.songs.length === 0 ? (
         <EmptyState title="Empty album" description="No tracks have been added to this album yet." />
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
           {album.songs.map((song) => (
             <SongRow key={song.id} song={song} queue={album.songs} />
           ))}

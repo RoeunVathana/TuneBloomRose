@@ -80,7 +80,7 @@ export default function HistoryPage() {
           description="Play any song to start building your listening timeline."
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
           {uniqueHistory.map(({ entry, count }) => (
             <SongRow
               key={entry.song.id}
