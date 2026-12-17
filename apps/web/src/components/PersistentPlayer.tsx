@@ -70,8 +70,8 @@ export function PersistentPlayer() {
 
   if (!currentSong) {
     return (
-      <footer className="fixed bottom-[76px] left-3 right-3 z-30 rounded-2xl border border-white/[0.08] bg-[#120d16]/85 px-4 py-2.5 shadow-xl backdrop-blur-2xl md:bottom-0 md:left-0 md:right-0 md:rounded-none md:border-x-0 md:border-b-0 md:py-3">
-        <div className="mx-auto flex max-w-[1340px] items-center justify-between text-xs text-rose-100/55">
+      <footer className="fixed bottom-[76px] left-3 right-3 z-30 rounded-2xl border border-white/[0.08] bg-[#120d16]/88 px-4 py-2.5 shadow-xl backdrop-blur-2xl md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-10">
+        <div className="mx-auto flex max-w-[1520px] items-center justify-between text-xs text-rose-100/55">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]" />
             <span className="tracking-wide">TuneBloomRose — Listen. Discover. Bloom.</span>
@@ -84,6 +84,7 @@ export function PersistentPlayer() {
 
   const maxDuration = duration > 0 ? duration : currentSong.durationSeconds || 1;
   const progressPct = Math.min(100, Math.max(0, (currentTime / maxDuration) * 100));
+  const volumePct = isMuted ? 0 : Math.min(100, Math.max(0, volume * 100));
   const isFav =
     favOverride[currentSong.id] !== undefined
       ? favOverride[currentSong.id]
@@ -249,13 +250,13 @@ export function PersistentPlayer() {
         ) : null}
       </AnimatePresence>
 
-      {/* Persistent Glass Player Bar: Floating Frosted Capsule on Phone, Sleek Floating/Dock Bar on iPad & Desktop */}
+      {/* Persistent Glass Player Bar: Floating Capsule on Phone & iPad, Flush Main-Column Bar on Desktop */}
       <motion.footer
         initial={{ y: 24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Music player"
-        className="glass-panel fixed bottom-[76px] left-3 right-3 z-30 overflow-hidden rounded-2xl px-3 py-2 shadow-[0_16px_48px_rgba(0,0,0,0.78)] md:bottom-3 md:left-4 md:right-4 md:rounded-3xl md:px-5 md:py-2.5 xl:bottom-0 xl:left-0 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-6 xl:py-3"
+        className="glass-panel fixed bottom-[76px] left-3 right-3 z-30 overflow-hidden rounded-2xl px-3.5 py-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.78)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-10 xl:py-3.5"
       >
         {/* Glowing rose progress hairline along the bottom edge on phone */}
         <div className="absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden">
@@ -266,7 +267,7 @@ export function PersistentPlayer() {
         </div>
 
         {error ? (
-          <div className="mx-auto mb-2 flex max-w-[1340px] items-center justify-between rounded-xl bg-rose-950/75 px-3 py-1.5 text-xs text-rose-200">
+          <div className="mx-auto mb-2 flex max-w-[1520px] items-center justify-between rounded-xl bg-rose-950/75 px-3 py-1.5 text-xs text-rose-200">
             <span>{error}</span>
             <button type="button" onClick={clearError} aria-label="Dismiss player error">
               <X className="h-3.5 w-3.5" />
@@ -274,7 +275,7 @@ export function PersistentPlayer() {
           </div>
         ) : null}
 
-        <div className="mx-auto flex max-w-[1340px] items-center justify-between gap-3 sm:gap-6">
+        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 sm:gap-6">
           {/* Left: Track artwork + info + favorite */}
           <div className="flex min-w-0 flex-1 items-center gap-3 md:w-[28%] md:flex-none">
             <motion.button
@@ -447,16 +448,24 @@ export function PersistentPlayer() {
                 <Volume2 className="h-4 w-4" />
               )}
             </button>
-            <input
-              type="range"
-              aria-label="Volume"
-              min={0}
-              max={1}
-              step={0.02}
-              value={isMuted ? 0 : volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              className="rose-slider w-24"
-            />
+            <div className="relative flex w-24 items-center">
+              <div className="pointer-events-none absolute left-0 right-0 h-1 overflow-hidden rounded-full bg-white/[0.14]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-200 transition-[width] duration-100"
+                  style={{ width: `${volumePct}%` }}
+                />
+              </div>
+              <input
+                type="range"
+                aria-label="Volume"
+                min={0}
+                max={1}
+                step={0.02}
+                value={isMuted ? 0 : volume}
+                onChange={(e) => setVolume(Number(e.target.value))}
+                className="rose-slider relative z-10 w-full"
+              />
+            </div>
             {activeEmbed ? (
               <motion.button
                 whileTap={{ scale: 0.9 }}

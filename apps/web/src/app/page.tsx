@@ -71,7 +71,7 @@ export default function HomePage() {
   const isHeroPlaying = Boolean(heroSong && currentSong?.id === heroSong.id && isPlaying);
 
   return (
-    <div className="space-y-8 sm:space-y-9">
+    <div className="space-y-9 sm:space-y-10">
       {error ? <ErrorBanner message={error} onRetry={() => void loadFeed()} /> : null}
 
       {/* Top Glass Category Pills (silky horizontal swipe on phone/iPad) */}
@@ -115,7 +115,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: easeLuxury }}
-              className="glass-panel relative overflow-hidden rounded-[28px] p-5 sm:p-7 md:rounded-[30px] md:p-8"
+              className="glass-panel relative overflow-hidden rounded-[28px] p-6 sm:p-8 md:rounded-[32px] lg:p-10"
             >
               {/* Atmospheric blurred backdrop tint */}
               {heroSong.coverUrl ? (
@@ -127,17 +127,23 @@ export default function HomePage() {
                   className="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-[0.22] blur-3xl transition-opacity duration-700"
                 />
               ) : null}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#140e18]/65 via-[#0f0a12]/80 to-[#0a070d]/95 md:bg-gradient-to-r md:from-[#0e0a10]/90 md:via-[#130d17]/75 md:to-[#0b080e]/95" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#140e18]/65 via-[#0f0a12]/80 to-[#0a070d]/95 md:bg-gradient-to-r md:from-[#0e0a10]/88 md:via-[#140d18]/72 md:to-[#09060c]/96" />
 
-              {/* Decorative Gliding Vinyl Record on Desktop */}
+              {/* Warm radial rose-gold ambient highlight behind Vinyl */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-12 top-1/2 hidden h-80 w-80 -translate-y-1/2 rounded-full bg-rose-400/12 blur-3xl lg:block"
+              />
+
+              {/* Decorative Gliding Vinyl Record on Desktop (smoothly blended into card) */}
               <motion.div
                 aria-hidden="true"
                 animate={{
-                  x: isHeroPlaying ? -18 : 10,
-                  opacity: isHeroPlaying ? 1 : 0.78,
+                  x: isHeroPlaying ? -12 : 12,
+                  opacity: isHeroPlaying ? 0.95 : 0.72,
                 }}
                 transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-                className="pointer-events-none absolute -right-24 top-1/2 hidden h-76 w-76 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-[radial-gradient(circle_at_center,#201725_0%,#09070b_30%,#1c1520_33%,#0a080d_54%,#1e1722_56%,#070609_100%)] shadow-[0_0_80px_rgba(0,0,0,0.9)] lg:flex"
+                className="pointer-events-none absolute -right-28 top-1/2 hidden h-72 w-72 -translate-y-1/2 items-center justify-center rounded-full border border-white/[0.08] bg-[radial-gradient(circle_at_center,#221827_0%,#09070b_30%,#1d1522_33%,#0a080d_54%,#1f1824_56%,#070609_100%)] shadow-[0_0_90px_rgba(0,0,0,0.95)] lg:flex"
               >
                 <div
                   className={cn(
@@ -159,7 +165,7 @@ export default function HomePage() {
                 </div>
               </motion.div>
 
-              <div className="relative z-10 flex flex-col items-center gap-5 text-center md:flex-row md:items-center md:gap-8 md:text-left">
+              <div className="relative z-10 flex flex-col items-center gap-6 text-center md:flex-row md:items-center md:gap-9 md:text-left lg:gap-11">
                 {/* Square Cover Art with living rose halo */}
                 <div className="relative shrink-0">
                   <motion.div
@@ -177,7 +183,7 @@ export default function HomePage() {
                     transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                     type="button"
                     onClick={() => void playSong(heroSong, heroQueue)}
-                    className="group relative aspect-square w-52 overflow-hidden rounded-3xl bg-[#1a131e] shadow-[0_24px_65px_rgba(0,0,0,0.72)] ring-1 ring-white/15 sm:w-56 md:w-52 md:rounded-2xl lg:w-60"
+                    className="group relative aspect-square w-52 overflow-hidden rounded-3xl bg-[#1a131e] shadow-[0_24px_65px_rgba(0,0,0,0.72)] ring-1 ring-white/15 sm:w-56 md:w-56 md:rounded-2xl lg:w-64"
                   >
                     {heroSong.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -354,21 +360,21 @@ export default function HomePage() {
                         void playSong(song, feed.trendingSongs);
                       }
                     }}
-                    className="group relative h-44 w-[215px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-white/[0.09] bg-[#161019] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-rose-300/35 hover:shadow-[0_20px_48px_rgba(244,114,182,0.18)] sm:h-48 sm:w-[235px] lg:w-auto"
+                    className="group relative h-48 w-[225px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-white/[0.09] bg-[#161019] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-rose-300/35 hover:shadow-[0_20px_48px_rgba(244,114,182,0.18)] sm:h-52 sm:w-[245px] sm:p-5 lg:w-auto"
                   >
                     {song.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={song.coverUrl}
                         alt={song.title}
-                        className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-700 ease-out group-hover:scale-110 group-hover:opacity-95"
+                        className="absolute inset-0 h-full w-full object-cover opacity-82 transition duration-700 ease-out group-hover:scale-110 group-hover:opacity-95"
                       />
                     ) : null}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#08050b]/95 via-[#0b080e]/45 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#08050b]/96 via-[#0a070f]/55 to-transparent" />
 
-                    <div className="relative z-10 flex h-full flex-col justify-end pr-11">
+                    <div className="relative z-10 flex h-full flex-col justify-end pr-12">
                       <p className="line-clamp-1 text-sm font-semibold text-white">{song.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-rose-100/65">
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-rose-100/70">
                         {CURATED_SUBTITLES[idx % CURATED_SUBTITLES.length]}
                       </p>
                     </div>
@@ -376,7 +382,7 @@ export default function HomePage() {
                     <span
                       aria-label={`Play ${song.title}`}
                       className={cn(
-                        'absolute bottom-3.5 right-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full shadow-lg transition-all duration-300 ease-out',
+                        'absolute bottom-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full shadow-lg transition-all duration-300 ease-out',
                         active
                           ? 'scale-105 bg-[#f6b8c7] text-[#140b12] shadow-[0_0_20px_rgba(244,114,182,0.55)]'
                           : 'bg-white/95 text-[#140b12] group-hover:scale-110 group-hover:bg-[#f6b8c7]',

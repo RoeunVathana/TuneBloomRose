@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Link
         href="/"
         onClick={() => setMobileOpen(false)}
-        className="group mb-7 flex flex-col items-center gap-1.5 px-2 pt-1 text-center"
+        className="group mb-5 flex flex-col items-center gap-1.5 px-2 pt-1 text-center"
       >
         <motion.div
           whileHover={{ rotate: 18, scale: 1.06 }}
@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Link>
 
       {/* Main Nav */}
-      <nav className="space-y-1">
+      <nav className="space-y-0.5">
         {primaryNav.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.href);
@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                'relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors duration-200',
+                'relative flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors duration-200',
                 active ? 'text-rose-50' : 'text-rose-100/55 hover:text-rose-50',
               )}
             >
@@ -157,7 +157,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/admin"
             onClick={() => setMobileOpen(false)}
             className={cn(
-              'relative mt-2 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors',
+              'relative mt-1.5 flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors',
               pathname.startsWith('/admin')
                 ? 'text-rose-50'
                 : 'text-rose-200/65 hover:text-white',
@@ -177,7 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* YOUR PLAYLISTS + */}
-      <div className="mt-7 flex-1 overflow-y-auto border-t border-white/[0.06] pt-5">
+      <div className="mt-5 flex-1 overflow-y-auto border-t border-white/[0.06] pt-4">
         <div className="mb-3 flex items-center justify-between px-3">
           <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-100/40">
             Your Playlists
@@ -278,7 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Desktop Full Sidebar (xl: 1280px+) */}
-      <aside className="sticky top-0 z-20 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[0.06] bg-[#0b080e]/90 px-3.5 py-5 pb-24 backdrop-blur-2xl xl:flex">
+      <aside className="sticky top-0 z-20 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.06] bg-[#0b080e]/92 px-4 py-5 backdrop-blur-2xl xl:flex">
         {renderSidebarContent(false)}
       </aside>
 
@@ -392,10 +392,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-44 md:pb-32">
-        {/* Glass Top Bar (Clean Native Mobile Header + Spacious Tablet/Desktop Header) */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-[#070508]/80 px-4 py-3 backdrop-blur-2xl sm:px-6 md:px-8 md:py-3.5">
-          <div className="flex items-center justify-between gap-3">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-44 md:pb-32 xl:pb-28">
+        {/* Glass Top Bar aligned pixel-for-pixel with main content container */}
+        <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-[#070508]/80 backdrop-blur-2xl">
+          <div className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 md:py-3.5 xl:px-10">
             {/* Left: Mobile Brand Header OR Tablet/Desktop Back/Forward */}
             <div className="flex items-center gap-2.5">
               <button
@@ -545,7 +545,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-5 sm:px-6 md:px-8 md:py-6"
+          className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-7 xl:px-10"
         >
           {children}
         </motion.main>
