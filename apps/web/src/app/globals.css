@@ -30,28 +30,29 @@ body {
   font-family: var(--font-script), Georgia, serif;
 }
 
-/* Luxury frosted glass panel with subtle top specular sheen */
+/* Luxury spatial VisionOS frosted glass panel with subtle diagonal specular reflection */
 .glass-panel {
   background: linear-gradient(
-    145deg,
-    rgba(34, 24, 37, 0.72) 0%,
-    rgba(19, 14, 22, 0.84) 55%,
-    rgba(13, 9, 15, 0.92) 100%
+    135deg,
+    rgba(255, 242, 246, 0.085) 0%,
+    rgba(30, 22, 34, 0.68) 38%,
+    rgba(16, 12, 20, 0.84) 100%
   );
-  border: 1px solid rgba(255, 224, 234, 0.1);
+  border: 1px solid rgba(255, 235, 242, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 232, 238, 0.12),
-    0 24px 64px -20px rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
+    inset 0 1px 0 rgba(255, 245, 248, 0.2),
+    inset 0 -1px 0 rgba(255, 224, 234, 0.04),
+    0 24px 64px -22px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(30px) saturate(135%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%);
 }
 
 .glass-pill {
-  background: linear-gradient(180deg, rgba(255, 236, 242, 0.08), rgba(255, 236, 242, 0.03));
-  border: 1px solid rgba(255, 224, 234, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 240, 245, 0.12);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(180deg, rgba(255, 245, 248, 0.13), rgba(255, 235, 242, 0.05));
+  border: 1px solid rgba(255, 235, 242, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
 }
 
 /* Slow GPU-accelerated ambient aurora drift */
