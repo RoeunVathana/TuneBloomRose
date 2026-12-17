@@ -13,6 +13,23 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: null, loading: false }),
 }));
 
+vi.mock('@/context/PreferencesContext', () => ({
+  usePreferences: () => ({
+    locale: 'en',
+    theme: 'dark',
+    setLocale: vi.fn(),
+    toggleLocale: vi.fn(),
+    setTheme: vi.fn(),
+    toggleTheme: vi.fn(),
+    t: (k: string) =>
+      k === 'selectSongPrompt'
+        ? 'Select any song to start listening'
+        : k === 'tagline'
+          ? 'Listen · Discover · Bloom'
+          : k,
+  }),
+}));
+
 const basePlayerState = {
   activeEmbed: null,
   activeVideoStream: null,

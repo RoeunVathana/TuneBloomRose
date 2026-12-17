@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Disc3,
   Flower2,
+  Globe,
   Heart,
   History,
   Home,
@@ -16,55 +17,59 @@ import {
   LogOut,
   Menu,
   Mic2,
+  Moon,
   Music,
   Plus,
   Search,
   ShieldCheck,
   Sparkles,
+  Sun,
   User as UserIcon,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
+import type { TranslationKey } from '@/lib/i18n';
 import type { PlaylistSummary } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const primaryNav = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/search', label: 'Search', icon: Search },
-  { href: '/songs', label: 'Songs', icon: Music },
-  { href: '/favorites', label: 'Liked Songs', icon: Heart },
-  { href: '/playlists', label: 'Playlists', icon: ListMusic },
-  { href: '/albums', label: 'Albums', icon: Disc3 },
-  { href: '/artists', label: 'Artists', icon: Mic2 },
-  { href: '/genres', label: 'Genres', icon: Sparkles },
-  { href: '/history', label: 'History', icon: History },
+const primaryNav: { href: string; labelKey: TranslationKey; icon: typeof Home }[] = [
+  { href: '/', labelKey: 'navHome', icon: Home },
+  { href: '/search', labelKey: 'navSearch', icon: Search },
+  { href: '/songs', labelKey: 'navSongs', icon: Music },
+  { href: '/favorites', labelKey: 'navLiked', icon: Heart },
+  { href: '/playlists', labelKey: 'navPlaylists', icon: ListMusic },
+  { href: '/albums', labelKey: 'navAlbums', icon: Disc3 },
+  { href: '/artists', labelKey: 'navArtists', icon: Mic2 },
+  { href: '/genres', labelKey: 'navGenres', icon: Sparkles },
+  { href: '/history', labelKey: 'navHistory', icon: History },
 ];
 
-const tabletRailNav = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/songs', label: 'Songs', icon: Music },
-  { href: '/artists', label: 'Artists', icon: Mic2 },
-  { href: '/albums', label: 'Albums', icon: Disc3 },
-  { href: '/favorites', label: 'Liked', icon: Heart },
-  { href: '/playlists', label: 'Playlists', icon: ListMusic },
-  { href: '/history', label: 'History', icon: History },
+const tabletRailNav: { href: string; labelKey: TranslationKey; icon: typeof Home }[] = [
+  { href: '/', labelKey: 'navHome', icon: Home },
+  { href: '/songs', labelKey: 'navSongs', icon: Music },
+  { href: '/artists', labelKey: 'navArtists', icon: Mic2 },
+  { href: '/albums', labelKey: 'navAlbums', icon: Disc3 },
+  { href: '/favorites', labelKey: 'navFavorites', icon: Heart },
+  { href: '/playlists', labelKey: 'navPlaylists', icon: ListMusic },
+  { href: '/history', labelKey: 'navHistory', icon: History },
 ];
 
-const mobileTopTabs = [
-  { href: '/', label: 'Suggested' },
-  { href: '/songs', label: 'Songs' },
-  { href: '/artists', label: 'Artists' },
-  { href: '/albums', label: 'Albums' },
-  { href: '/genres', label: 'Genres' },
+const mobileTopTabs: { href: string; labelKey: TranslationKey }[] = [
+  { href: '/', labelKey: 'tabSuggested' },
+  { href: '/songs', labelKey: 'navSongs' },
+  { href: '/artists', labelKey: 'navArtists' },
+  { href: '/albums', labelKey: 'navAlbums' },
+  { href: '/genres', labelKey: 'navGenres' },
 ];
 
-const mobileTabs = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/favorites', label: 'Favorites', icon: Heart },
-  { href: '/playlists', label: 'Playlists', icon: ListMusic },
-  { href: '/history', label: 'History', icon: History },
+const mobileTabs: { href: string; labelKey: TranslationKey; icon: typeof Home }[] = [
+  { href: '/', labelKey: 'navHome', icon: Home },
+  { href: '/favorites', labelKey: 'navFavorites', icon: Heart },
+  { href: '/playlists', labelKey: 'navPlaylists', icon: ListMusic },
+  { href: '/history', labelKey: 'navHistory', icon: History },
 ];
 
 const springPill = {
@@ -79,6 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { currentSong, isPlaying, toggleStage } = usePlayer();
+  const { locale, theme, toggleLocale, toggleTheme, t } = usePreferences();
   const [searchInput, setSearchInput] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -122,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           TUNEBLOOMROSE
         </span>
         <span className="text-[10px] tracking-wider text-rose-200/40">
-          Listen · Discover · Bloom
+          {t('tagline')}
         </span>
       </Link>
 
@@ -154,7 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   active ? 'text-rose-300' : 'text-rose-100/45',
                 )}
               />
-              <span className="relative z-10">{item.label}</span>
+              <span className="relative z-10">{t(item.labelKey)}</span>
             </Link>
           );
         })}
@@ -178,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               />
             ) : null}
             <ShieldCheck className="relative z-10 h-4 w-4 text-rose-400" />
-            <span className="relative z-10">Admin Studio</span>
+            <span className="relative z-10">{t('navAdmin')}</span>
           </Link>
         ) : null}
       </nav>
@@ -187,7 +193,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="mt-5 flex-1 overflow-y-auto border-t border-white/[0.06] pt-4">
         <div className="mb-3 flex items-center justify-between px-3">
           <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-100/40">
-            Your Playlists
+            {t('yourPlaylists')}
           </span>
           <Link
             href="/playlists"
@@ -215,7 +221,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <p className="truncate text-xs font-medium text-rose-50/85 transition group-hover:text-rose-200">
                     {pl.name}
                   </p>
-                  <p className="text-[10px] text-rose-100/40">{pl.songCount} tracks</p>
+                  <p className="text-[10px] text-rose-100/40">
+                    {pl.songCount} {t('tracks')}
+                  </p>
                 </div>
               </Link>
             ))}
@@ -223,7 +231,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : (
           <div className="px-3">
             <p className="text-[11px] leading-relaxed text-rose-100/35">
-              {user ? 'Create your first playlist to pin it here.' : 'Sign in to build personal playlists.'}
+              {user ? t('createFirstPlaylist') : t('signInToPlaylists')}
             </p>
           </div>
         )}
@@ -255,8 +263,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={logout}
-              title="Sign out"
-              aria-label="Sign out"
+              title={t('signOut')}
+              aria-label={t('signOut')}
               className="rounded-lg p-1.5 text-rose-200/50 transition hover:bg-rose-500/15 hover:text-rose-200"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -269,7 +277,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f6b8c7] to-[#f49ab2] px-3 py-2 text-xs font-semibold text-[#160d14] shadow-md shadow-rose-500/15 transition hover:brightness-105"
           >
             <UserIcon className="h-3.5 w-3.5" />
-            <span>Sign in / Join</span>
+            <span>{t('signInJoin')}</span>
           </Link>
         )}
       </div>
@@ -277,7 +285,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="relative flex min-h-screen bg-[#070508] text-white">
+    <div className="tbr-shell relative flex min-h-screen bg-[#070508] text-white">
       {/* Living Ambient Aurora Background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -295,7 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Desktop Fixed Full Sidebar (xl: 1280px+) — never moves on scroll */}
-      <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0b080e]/94 px-4 py-5 backdrop-blur-2xl xl:flex">
+      <aside className="tbr-sidebar fixed bottom-0 left-0 top-0 z-30 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0b080e]/94 px-4 py-5 backdrop-blur-2xl xl:flex">
         {renderSidebarContent(false)}
       </aside>
 
@@ -312,17 +320,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Flower2 className="h-5 w-5 text-rose-300" />
         </Link>
 
-        {/* Floating vertical glass pill dock (Image 3 inspired!) */}
+        {/* Floating vertical glass pill dock */}
         <nav className="glass-panel flex flex-col items-center gap-1.5 rounded-full px-2 py-3">
           {tabletRailNav.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.href);
+            const label = t(item.labelKey);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                title={item.label}
-                aria-label={item.label}
+                title={label}
+                aria-label={label}
                 className={cn(
                   'relative flex h-11 w-11 items-center justify-center rounded-full transition-colors',
                   active ? 'text-[#170c14]' : 'text-rose-100/55 hover:bg-white/[0.06] hover:text-white',
@@ -392,7 +401,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="relative z-10 flex w-72 flex-col border-r border-white/10 bg-[#0f0b12]/96 px-4 py-5 backdrop-blur-2xl"
+              className="tbr-sidebar relative z-10 flex w-72 flex-col border-r border-white/10 bg-[#0f0b12]/96 px-4 py-5 backdrop-blur-2xl"
             >
               <button
                 type="button"
@@ -411,8 +420,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content (offset cleanly for fixed sidebar/rail and fixed navbar + mobile top tabs) */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col pt-[104px] pb-36 md:pl-[86px] md:pt-[64px] md:pb-28 xl:pl-64 xl:pb-24">
         {/* Fixed Glass Top Navbar — aligned cleanly flush with sidebar */}
-        <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#09070b]/92 backdrop-blur-2xl md:left-[86px] xl:left-64">
-          <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <header className="tbr-header fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#09070b]/92 backdrop-blur-2xl md:left-[86px] xl:left-64">
+          <div className="flex w-full items-center justify-between gap-2.5 px-4 py-3 sm:px-6 lg:px-8">
             {/* Left: Mobile Brand Header OR Tablet/Desktop Back/Forward */}
             <div className="flex items-center gap-2.5">
               <button
@@ -424,16 +433,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Menu className="h-4 w-4" />
               </button>
 
-              {/* Mobile Brand Emblem (visible on phone!) */}
+              {/* Mobile Brand Emblem */}
               <Link href="/" className="flex items-center gap-2 md:hidden">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/30 to-pink-500/20 ring-1 ring-rose-300/35">
                   <Flower2 className="h-4 w-4 text-rose-300" />
                 </span>
                 <div className="leading-tight">
-                  <span className="block text-[11px] font-bold tracking-[0.2em] text-white">
+                  <span className="block text-[11px] font-bold tracking-[0.18em] text-white">
                     TUNEBLOOMROSE
                   </span>
-                  <span className="block text-[9px] text-rose-200/50">Listen · Bloom</span>
+                  <span className="block text-[9px] text-rose-200/55">{t('taglineShort')}</span>
                 </div>
               </Link>
 
@@ -460,8 +469,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
 
-            {/* Right: Mobile Search Toggle + Avatar OR Tablet/Desktop Search Bar + Stage + Auth */}
-            <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
+            {/* Right: Search + Language (KH/EN) + Theme (Dark/Light) + Stage + Auth */}
+            <div className="flex flex-1 items-center justify-end gap-2 sm:gap-2.5">
               {/* Mobile search button */}
               <button
                 type="button"
@@ -479,10 +488,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="search"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search songs, artists, playlists..."
+                  placeholder={t('searchPlaceholder')}
                   className="w-full rounded-full border border-white/[0.09] bg-white/[0.04] py-2 pl-9 pr-4 text-[13px] text-white placeholder:text-rose-100/40 backdrop-blur-md transition-all duration-200 focus:border-rose-300/45 focus:bg-white/[0.07] focus:shadow-[0_0_24px_rgba(244,114,182,0.12)] focus:outline-none"
                 />
               </form>
+
+              {/* Language Switcher (EN / ខ្មែរ) */}
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                onClick={toggleLocale}
+                title={t('switchLang')}
+                aria-label={t('switchLang')}
+                className="glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-rose-100 transition hover:border-rose-300/40 sm:px-3"
+              >
+                <Globe className="h-3.5 w-3.5 text-rose-400" />
+                <span>{locale === 'en' ? 'ខ្មែរ' : 'EN'}</span>
+              </motion.button>
+
+              {/* Theme Switcher (Dark / Light Mode) */}
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                type="button"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? t('lightMode') : t('darkMode')}
+                aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
+                className="glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-rose-200 transition hover:border-rose-300/40"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-amber-300" />
+                ) : (
+                  <Moon className="h-4 w-4 text-rose-600" />
+                )}
+              </motion.button>
 
               {currentSong ? (
                 <motion.button
@@ -490,16 +528,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   whileTap={{ scale: 0.95 }}
                   type="button"
                   onClick={toggleStage}
-                  title="Open 3D Now Playing Stage"
-                  aria-label="Open 3D Now Playing Stage"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/14 px-3 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.18)] transition hover:bg-rose-400/22"
+                  title={t('stage3d')}
+                  aria-label={t('stage3d')}
+                  className="hidden h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/14 px-3 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.18)] transition hover:bg-rose-400/22 sm:inline-flex"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-rose-300" />
-                  <span className="hidden sm:inline">3D Stage</span>
+                  <span>{t('stage3d')}</span>
                 </motion.button>
               ) : null}
 
-              {/* Mobile & Tablet Auth / User Pill — perfect circle on phone */}
+              {/* Mobile & Tablet Auth / User Pill */}
               {user ? (
                 <button
                   type="button"
@@ -530,13 +568,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     href="/login"
                     className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-rose-100/75 transition hover:text-white sm:inline-block"
                   >
-                    Sign in
+                    {t('signIn')}
                   </Link>
                   <Link
                     href="/register"
                     className="rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-3.5 py-1.5 text-xs font-semibold text-[#180d14] shadow-md shadow-rose-500/20 transition hover:brightness-105"
                   >
-                    Join
+                    {t('join')}
                   </Link>
                 </div>
               )}
@@ -559,14 +597,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   autoFocus
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search songs, artists, albums..."
+                  placeholder={t('searchPlaceholder')}
                   className="w-full rounded-full border border-rose-300/25 bg-[#150f19] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-rose-100/40 focus:border-rose-300/55 focus:outline-none"
                 />
               </motion.form>
             ) : null}
           </AnimatePresence>
 
-          {/* Mume-style Mobile Horizontal Underline Tabs (Suggested · Songs · Artists · Albums · Genres) */}
+          {/* Mume-style Mobile Horizontal Underline Tabs */}
           <div className="no-scrollbar flex items-center gap-6 overflow-x-auto px-5 md:hidden">
             {mobileTopTabs.map((tab) => {
               const active = isRouteActive(tab.href);
@@ -576,15 +614,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={tab.href}
                   className={cn(
                     'relative shrink-0 pb-2.5 pt-1 text-[13px] font-semibold transition-colors',
-                    active ? 'text-[#f6a6bc]' : 'text-rose-100/45 hover:text-rose-100/80',
+                    active ? 'text-[#e11d48] dark:text-[#f6a6bc]' : 'text-rose-100/45 hover:text-rose-100/80',
                   )}
                 >
-                  <span>{tab.label}</span>
+                  <span>{t(tab.labelKey)}</span>
                   {active ? (
                     <motion.span
                       layoutId="mobile-top-tab-underline"
                       transition={springPill}
-                      className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#f48ca8] to-[#fbc5d4] shadow-[0_0_10px_rgba(244,114,182,0.65)]"
+                      className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#f43f5e] to-[#fb7185] shadow-[0_0_10px_rgba(244,114,182,0.65)]"
                     />
                   ) : null}
                 </Link>
@@ -607,7 +645,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mume-style Sleek 4-Tab Mobile Bottom Bar (<768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0c0910]/96 px-2 pt-2 backdrop-blur-2xl md:hidden"
+        className="tbr-mobile-nav pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0c0910]/96 px-2 pt-2 backdrop-blur-2xl md:hidden"
       >
         <div className="flex items-center justify-around">
           {mobileTabs.map((item) => {
@@ -619,11 +657,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={cn(
                   'relative flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium transition-colors',
-                  active ? 'text-[#f6a6bc]' : 'text-rose-100/45',
+                  active ? 'text-rose-500' : 'text-rose-100/45',
                 )}
               >
                 <Icon className={cn('h-5 w-5', active && 'drop-shadow-[0_0_8px_rgba(244,114,182,0.55)]')} />
-                <span className="leading-none">{item.label}</span>
+                <span className="leading-none">{t(item.labelKey)}</span>
               </Link>
             );
           })}

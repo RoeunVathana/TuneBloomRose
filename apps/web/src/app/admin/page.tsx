@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { ExternalLink, Eye, EyeOff, Link2, Plus, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
 import type { AdminStats, AlbumSummary, ArtistSummary, Genre, Song } from '@/lib/types';
 import { formatDuration } from '@/lib/utils';
 
 export default function AdminDashboardPage() {
   const { user, loading: authLoading } = useAuth();
+  const { t } = usePreferences();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [songs, setSongs] = useState<Song[]>([]);
   const [artists, setArtists] = useState<ArtistSummary[]>([]);
@@ -233,10 +235,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-editorial text-3xl font-medium text-white">Admin Studio</h1>
-        <p className="mt-1 text-sm text-rose-100/60">
-          Upload licensed audio, add YouTube/TikTok links, and curate catalog metadata.
-        </p>
+        <h1 className="font-editorial text-3xl font-medium text-white">{t('adminTitle')}</h1>
+        <p className="mt-1 text-sm text-rose-100/60">{t('adminSubtitle')}</p>
       </div>
 
       {error ? <ErrorBanner message={error} onRetry={() => void loadAll()} /> : null}

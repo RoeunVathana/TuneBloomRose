@@ -8,6 +8,7 @@ import { CoverMedia } from '@/components/CoverMedia';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
 import type { HomeFeed, Song } from '@/lib/types';
 import { cn, formatDuration } from '@/lib/utils';
@@ -25,6 +26,7 @@ const easeLuxury: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export default function HomePage() {
   const { user } = useAuth();
   const { currentSong, isPlaying, playSong, openStage } = usePlayer();
+  const { t } = usePreferences();
   const [feed, setFeed] = useState<HomeFeed | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +90,7 @@ export default function HomePage() {
             href="/songs"
             className="glass-pill shrink-0 rounded-full px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
           >
-            All Moods
+            {t('allMoods')}
           </Link>
           {feed.genres.map((g) => (
             <Link
@@ -116,9 +118,9 @@ export default function HomePage() {
             {/* Section 1: Recently Played (3-up square cards) */}
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-bold tracking-tight text-white">Recently Played</h2>
-                <Link href="/songs" className="text-xs font-semibold text-[#f6a6bc]">
-                  See All
+                <h2 className="text-[16px] font-bold tracking-tight text-white">{t('recentlyPlayed')}</h2>
+                <Link href="/songs" className="text-xs font-semibold text-rose-400">
+                  {t('seeAll')}
                 </Link>
               </div>
               <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4">
@@ -166,9 +168,9 @@ export default function HomePage() {
             {feed.featuredArtists.length > 0 ? (
               <section className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[16px] font-bold tracking-tight text-white">Artists</h2>
-                  <Link href="/artists" className="text-xs font-semibold text-[#f6a6bc]">
-                    See All
+                  <h2 className="text-[16px] font-bold tracking-tight text-white">{t('navArtists')}</h2>
+                  <Link href="/artists" className="text-xs font-semibold text-rose-400">
+                    {t('seeAll')}
                   </Link>
                 </div>
                 <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4">
@@ -204,9 +206,9 @@ export default function HomePage() {
             {/* Section 3: Most Played (Square Cards) */}
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-bold tracking-tight text-white">Most Played</h2>
-                <Link href="/songs" className="text-xs font-semibold text-[#f6a6bc]">
-                  See All
+                <h2 className="text-[16px] font-bold tracking-tight text-white">{t('mostPlayed')}</h2>
+                <Link href="/songs" className="text-xs font-semibold text-rose-400">
+                  {t('seeAll')}
                 </Link>
               </div>
               <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4">
@@ -255,9 +257,9 @@ export default function HomePage() {
             {/* Section 4: Top Songs Compact Mume List */}
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-bold tracking-tight text-white">Top Songs</h2>
-                <Link href="/songs" className="text-xs font-semibold text-[#f6a6bc]">
-                  See All
+                <h2 className="text-[16px] font-bold tracking-tight text-white">{t('topSongs')}</h2>
+                <Link href="/songs" className="text-xs font-semibold text-rose-400">
+                  {t('seeAll')}
                 </Link>
               </div>
               <div className="space-y-2">
@@ -327,15 +329,15 @@ export default function HomePage() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* LEFT BENTO RAIL (New Releases + Continue Listening glass boxes) */}
               <div className="flex flex-col gap-5 lg:col-span-4 xl:col-span-3">
-                {/* Panel 1: New Releases (2 cinematic landscape cards with white Play buttons) */}
+                {/* Panel 1: New Releases */}
                 <section className="glass-panel rounded-[26px] p-4">
                   <div className="mb-3.5 flex items-center justify-between px-1">
-                    <h2 className="text-[13px] font-semibold text-white">New releases</h2>
+                    <h2 className="text-[13px] font-semibold text-white">{t('newReleases')}</h2>
                     <Link
                       href="/songs"
                       className="text-[11px] font-medium text-rose-100/50 transition hover:text-rose-200"
                     >
-                      Today ⇅
+                      {t('today')} ⇅
                     </Link>
                   </div>
 
@@ -356,7 +358,7 @@ export default function HomePage() {
                               void playSong(song, feed.newReleases);
                             }
                           }}
-                          className="group relative h-[136px] cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#151019]"
+                          className="media-overlay-card group relative h-[136px] cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#151019]"
                         >
                           {song.coverUrl ? (
                             <CoverMedia
@@ -388,15 +390,15 @@ export default function HomePage() {
                   </div>
                 </section>
 
-                {/* Panel 2: Continue Listening / Popular (compact glass list with crisp white Play icons) */}
+                {/* Panel 2: Continue Listening */}
                 <section className="glass-panel flex-1 rounded-[26px] p-4">
                   <div className="mb-3 flex items-center justify-between px-1">
-                    <h2 className="text-[13px] font-semibold text-white">Continue listening</h2>
+                    <h2 className="text-[13px] font-semibold text-white">{t('continueListening')}</h2>
                     <Link
                       href="/history"
                       className="text-[11px] font-medium text-rose-100/50 transition hover:text-rose-200"
                     >
-                      History
+                      {t('navHistory')}
                     </Link>
                   </div>
 
@@ -460,9 +462,9 @@ export default function HomePage() {
 
               {/* RIGHT MAIN STAGE (Full-Bleed Cinematic Hero Banner + "You Might Like" Poster Cards) */}
               <div className="flex flex-col gap-6 lg:col-span-8 xl:col-span-9">
-                {/* Full-Bleed Cinematic Hero Showcase (Dune 2 spatial style!) */}
+                {/* Full-Bleed Cinematic Hero Showcase */}
                 {heroSong ? (
-                  <section className="glass-panel relative h-[340px] overflow-hidden rounded-[28px] lg:h-[385px]">
+                  <section className="media-overlay-card glass-panel relative h-[340px] overflow-hidden rounded-[28px] lg:h-[385px]">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={heroSong.id}
@@ -493,7 +495,7 @@ export default function HomePage() {
                     <div className="absolute left-6 top-6 z-10 flex items-center gap-2">
                       <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-white">
                         <span className="h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]" />
-                        <span>{isHeroPlaying ? 'Now Playing' : 'Trending'}</span>
+                        <span>{isHeroPlaying ? t('nowPlaying') : t('trending')}</span>
                       </span>
                     </div>
 
@@ -541,12 +543,12 @@ export default function HomePage() {
                             {isHeroPlaying ? (
                               <>
                                 <Pause className="h-4 w-4 fill-current" />
-                                <span>Pause</span>
+                                <span>{t('pause')}</span>
                               </>
                             ) : (
                               <>
                                 <Play className="h-4 w-4 fill-current" />
-                                <span>Listen</span>
+                                <span>{t('listen')}</span>
                               </>
                             )}
                           </motion.button>
@@ -565,7 +567,7 @@ export default function HomePage() {
                             className="glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/18"
                           >
                             <Sparkles className="h-4 w-4 text-rose-300" />
-                            <span>3D Stage</span>
+                            <span>{t('stage3d')}</span>
                           </motion.button>
 
                           {user ? (
@@ -626,13 +628,13 @@ export default function HomePage() {
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold tracking-tight text-white">
-                      You Might Like
+                      {t('youMightLike')}
                     </h2>
                     <Link
                       href="/songs"
                       className="glass-pill rounded-full px-4 py-1.5 text-xs font-medium text-rose-100/85 transition hover:bg-white/18 hover:text-white"
                     >
-                      See all
+                      {t('seeAll')}
                     </Link>
                   </div>
 
@@ -656,7 +658,7 @@ export default function HomePage() {
                               void playSong(song, feed.trendingSongs);
                             }
                           }}
-                          className="group relative h-[220px] cursor-pointer overflow-hidden rounded-[24px] border border-white/14 bg-[#161019] shadow-[0_18px_42px_rgba(0,0,0,0.55)] transition hover:border-rose-300/40 xl:h-[240px]"
+                          className="media-overlay-card group relative h-[220px] cursor-pointer overflow-hidden rounded-[24px] border border-white/14 bg-[#161019] shadow-[0_18px_42px_rgba(0,0,0,0.55)] transition hover:border-rose-300/40 xl:h-[240px]"
                         >
                           {song.coverUrl ? (
                             <CoverMedia
@@ -710,13 +712,13 @@ export default function HomePage() {
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold tracking-tight text-white">
-                    Featured Artists
+                    {t('featuredArtists')}
                   </h2>
                   <Link
                     href="/artists"
                     className="glass-pill rounded-full px-4 py-1.5 text-xs font-medium text-rose-100/85 transition hover:bg-white/18"
                   >
-                    See all
+                    {t('seeAll')}
                   </Link>
                 </div>
 

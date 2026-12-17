@@ -7,6 +7,7 @@ import { Flower2 } from 'lucide-react';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { ErrorBanner } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
+import { usePreferences } from '@/context/PreferencesContext';
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_not_configured:
@@ -19,6 +20,7 @@ function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
+  const { t } = usePreferences();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -52,8 +54,8 @@ function LoginFormInner() {
           <div className="mb-3.5 flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/30 to-pink-500/20 ring-1 ring-rose-300/35">
             <Flower2 className="h-6 w-6 text-rose-300" />
           </div>
-          <h1 className="font-editorial text-3xl font-medium text-white">Welcome back</h1>
-          <p className="mt-1.5 text-xs text-rose-100/60">Sign in to TuneBloomRose</p>
+          <h1 className="font-editorial text-3xl font-medium text-white">{t('welcomeBack')}</h1>
+          <p className="mt-1.5 text-xs text-rose-100/60">{t('signInSubtitle')}</p>
         </div>
 
         {error ? (
@@ -62,11 +64,11 @@ function LoginFormInner() {
           </div>
         ) : null}
 
-        <GoogleSignInButton label="Continue with Google" />
+        <GoogleSignInButton label={t('continueGoogle')} />
 
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-white/10" />
-          <span className="text-[11px] uppercase tracking-wider text-rose-100/40">or</span>
+          <span className="text-[11px] uppercase tracking-wider text-rose-100/40">{t('or')}</span>
           <span className="h-px flex-1 bg-white/10" />
         </div>
 

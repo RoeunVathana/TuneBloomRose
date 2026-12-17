@@ -73,7 +73,7 @@ export function NowPlayingStage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 36 }}
           transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#060509] px-4 py-6 text-white sm:px-8"
+          className="media-overlay-card fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#060509] px-4 py-6 text-white sm:px-8"
         >
           {/* Crossfading dynamic blurred cover background */}
           <AnimatePresence mode="wait">

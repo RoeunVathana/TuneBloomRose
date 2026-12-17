@@ -81,7 +81,7 @@ export function SongRow({
       whileHover={{ x: 3 }}
       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
       className={cn(
-        'group relative flex items-center gap-3.5 rounded-2xl border px-3.5 py-3 transition-colors duration-200 sm:gap-4 sm:px-5 sm:py-3.5',
+        'tbr-song-row group relative flex items-center gap-3.5 rounded-2xl border px-3.5 py-3 transition-colors duration-200 sm:gap-4 sm:px-5 sm:py-3.5',
         isCurrent
           ? 'border-rose-300/35 bg-rose-400/12 shadow-[0_8px_28px_rgba(244,114,182,0.12)]'
           : 'border-white/[0.07] bg-[#130f17]/85 hover:border-rose-300/25 hover:bg-[#1a1320]',

@@ -1,15 +1,28 @@
 import type { Metadata } from 'next';
-import { Dancing_Script, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
+import {
+  Dancing_Script,
+  Noto_Sans_Khmer,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+} from 'next/font/google';
 import { AppShell } from '@/components/AppShell';
 import { NowPlayingStage } from '@/components/NowPlayingStage';
 import { PersistentPlayer } from '@/components/PersistentPlayer';
 import { AuthProvider } from '@/context/AuthContext';
 import { PlayerProvider } from '@/context/PlayerContext';
+import { PreferencesProvider } from '@/context/PreferencesContext';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
+  display: 'swap',
+});
+
+const notoKhmer = Noto_Sans_Khmer({
+  subsets: ['khmer'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-khmer',
   display: 'swap',
 });
 
@@ -35,16 +48,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${playfair.variable} ${dancingScript.variable}`}
+      data-theme="dark"
+      className={`${plusJakarta.variable} ${notoKhmer.variable} ${playfair.variable} ${dancingScript.variable}`}
     >
       <body>
-        <AuthProvider>
-          <PlayerProvider>
-            <AppShell>{children}</AppShell>
-            <PersistentPlayer />
-            <NowPlayingStage />
-          </PlayerProvider>
-        </AuthProvider>
+        <PreferencesProvider>
+          <AuthProvider>
+            <PlayerProvider>
+              <AppShell>{children}</AppShell>
+              <PersistentPlayer />
+              <NowPlayingStage />
+            </PlayerProvider>
+          </AuthProvider>
+        </PreferencesProvider>
       </body>
     </html>
   );

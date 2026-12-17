@@ -25,6 +25,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { CoverMedia } from '@/components/CoverMedia';
 import { usePlayer } from '@/context/PlayerContext';
+import { usePreferences } from '@/context/PreferencesContext';
 import { api } from '@/lib/api';
 import { cn, formatDuration } from '@/lib/utils';
 
@@ -36,6 +37,7 @@ const popoverSpring = {
 
 export function PersistentPlayer() {
   const { user } = useAuth();
+  const { t } = usePreferences();
   const {
     currentSong,
     activeEmbed,
@@ -87,13 +89,13 @@ export function PersistentPlayer() {
 
   if (!currentSong) {
     return (
-      <footer className="fixed bottom-3 left-[102px] right-4 z-30 hidden rounded-3xl border border-white/[0.08] bg-[#120d16]/88 px-6 py-3 shadow-xl backdrop-blur-2xl md:block xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8">
+      <footer className="tbr-player fixed bottom-3 left-[102px] right-4 z-30 hidden rounded-3xl border border-white/[0.08] bg-[#120d16]/88 px-6 py-3 shadow-xl backdrop-blur-2xl md:block xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8">
         <div className="flex w-full items-center justify-between text-xs text-rose-100/55">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]" />
-            <span className="tracking-wide">TuneBloomRose — Listen. Discover. Bloom.</span>
+            <span className="tracking-wide">TuneBloomRose — {t('tagline')}</span>
           </div>
-          <span>Select any song to start listening</span>
+          <span>{t('selectSongPrompt')}</span>
         </div>
       </footer>
     );
@@ -287,7 +289,7 @@ export function PersistentPlayer() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Music player"
-        className="glass-panel fixed bottom-[62px] left-2.5 right-2.5 z-30 overflow-hidden rounded-2xl px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.8)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8 xl:py-3"
+        className="tbr-player glass-panel fixed bottom-[62px] left-2.5 right-2.5 z-30 overflow-hidden rounded-2xl px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.8)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8 xl:py-3"
       >
         {/* Glowing rose progress hairline along the bottom edge on phone */}
         <div className="absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden">
