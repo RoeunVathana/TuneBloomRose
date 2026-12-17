@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -43,12 +43,14 @@ export const SongRow = React.memo(function SongRow({
 }: SongRowProps) {
   const menuInstanceId = useId();
   const menuAnchorRef = useRef<HTMLDivElement | null>(null);
+  const menuPanelRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuth();
   const { locale } = usePreferences();
   const { currentSong, isPlaying, playSong, playNext, addToQueue } = usePlayer();
   const [isFav, setIsFav] = useState(Boolean(song.isFavorite));
   const [favLoading, setFavLoading] = useState(false);
   const [showActionMenu, setShowActionMenu] = useState(false);
+  const [desktopMenuPosition, setDesktopMenuPosition] = useState<{ top: number; left: number } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   // Ensure only ONE song action menu can be open at a time, and close on Escape / outside click
@@ -69,7 +71,11 @@ export const SongRow = React.memo(function SongRow({
       if (e.key === 'Escape') setShowActionMenu(false);
     };
     const onPointerDown = (e: MouseEvent) => {
-      if (menuAnchorRef.current && !menuAnchorRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !menuAnchorRef.current?.contains(target) &&
+        !menuPanelRef.current?.contains(target)
+      ) {
         // Desktop outside click closes popover (mobile backdrop handles mobile taps)
         if (window.innerWidth >= 768) {
           setShowActionMenu(false);
@@ -84,14 +90,38 @@ export const SongRow = React.memo(function SongRow({
     };
   }, [showActionMenu]);
 
+  const repositionDesktopMenu = useCallback(() => {
+    const anchor = menuAnchorRef.current;
+    if (!anchor || typeof window === 'undefined') return;
+    const rect = anchor.getBoundingClientRect();
+    const width = 208;
+    const height = Math.min(menuPanelRef.current?.offsetHeight || 260, window.innerHeight - 24);
+    const top =
+      rect.bottom + height + 8 > window.innerHeight
+        ? Math.max(12, rect.top - height - 8)
+        : rect.bottom + 8;
+    const left = Math.min(window.innerWidth - width - 12, Math.max(12, rect.right - width));
+    setDesktopMenuPosition({ top, left });
+  }, []);
+
+  useEffect(() => {
+    if (!showActionMenu || window.innerWidth < 768) return;
+    repositionDesktopMenu();
+    window.addEventListener('resize', repositionDesktopMenu);
+    window.addEventListener('scroll', repositionDesktopMenu, true);
+    return () => {
+      window.removeEventListener('resize', repositionDesktopMenu);
+      window.removeEventListener('scroll', repositionDesktopMenu, true);
+    };
+  }, [repositionDesktopMenu, showActionMenu]);
+
   const toggleActionMenu = () => {
-    setShowActionMenu((prev) => {
-      const next = !prev;
-      if (next && typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('tbr:open-song-menu', { detail: menuInstanceId }));
-      }
-      return next;
-    });
+    const next = !showActionMenu;
+    if (next && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('tbr:open-song-menu', { detail: menuInstanceId }));
+      if (window.innerWidth >= 768) repositionDesktopMenu();
+    }
+    setShowActionMenu(next);
   };
 
   const isCurrent = currentSong?.id === song.id;
@@ -281,15 +311,19 @@ export const SongRow = React.memo(function SongRow({
             <MoreVertical className="h-4 w-4" />
           </button>
 
-          {/* Desktop Popover */}
-          <AnimatePresence>
-            {showActionMenu ? (
+          {/* Desktop Popover is portaled so list/card overflow cannot clip it. */}
+          {typeof document !== 'undefined'
+            ? createPortal(
+                <AnimatePresence>
+                  {showActionMenu && desktopMenuPosition ? (
               <motion.div
+                ref={menuPanelRef}
                 initial={{ opacity: 0, scale: 0.94, y: -6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94, y: -6 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute right-0 top-9 z-30 hidden w-52 origin-top-right rounded-2xl border border-white/12 bg-[#17121c]/95 p-1.5 shadow-2xl backdrop-blur-2xl md:block"
+                style={{ position: 'fixed', top: desktopMenuPosition.top, left: desktopMenuPosition.left }}
+                className="z-[80] hidden max-h-[70vh] w-52 origin-top-right overflow-y-auto rounded-2xl border border-white/12 bg-[#17121c]/95 p-1.5 shadow-2xl backdrop-blur-2xl md:block"
               >
                 <button
                   type="button"
@@ -353,8 +387,11 @@ export const SongRow = React.memo(function SongRow({
                   </div>
                 ) : null}
               </motion.div>
-            ) : null}
-          </AnimatePresence>
+                  ) : null}
+                </AnimatePresence>,
+                document.body,
+              )
+            : null}
 
           {/* Mobile Mume-style Slide-Up Bottom Action Sheet — portaled to document.body */}
           {typeof document !== 'undefined'

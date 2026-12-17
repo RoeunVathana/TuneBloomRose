@@ -26,6 +26,9 @@ import { api } from '@/lib/api';
 import { getGenreLabel } from '@/lib/i18n';
 import type { AdminStats, AlbumSummary, ArtistSummary, Genre, Song } from '@/lib/types';
 import { formatDuration } from '@/lib/utils';
+import AdminEntityManager from './AdminEntityManager';
+
+type AdminSection = 'songs' | 'artists' | 'albums' | 'genres' | 'users' | 'playlists';
 
 export default function AdminDashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -35,6 +38,7 @@ export default function AdminDashboardPage() {
   const [artists, setArtists] = useState<ArtistSummary[]>([]);
   const [albums, setAlbums] = useState<AlbumSummary[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
+  const [activeSection, setActiveSection] = useState<AdminSection>('songs');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -54,6 +58,18 @@ export default function AdminDashboardPage() {
   const [pendingCoverCrop, setPendingCoverCrop] = useState<File | null>(null);
   const [rawCoverSource, setRawCoverSource] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [editingSongId, setEditingSongId] = useState<string | null>(null);
+  const [editSongTitle, setEditSongTitle] = useState('');
+  const [editSongArtistId, setEditSongArtistId] = useState('');
+  const [editSongAlbumId, setEditSongAlbumId] = useState('');
+  const [editSongGenreId, setEditSongGenreId] = useState('');
+  const [editSongTrackNumber, setEditSongTrackNumber] = useState('');
+  const [editSongDuration, setEditSongDuration] = useState('');
+  const [editSongLicense, setEditSongLicense] = useState('');
+  const [editSongExternalUrl, setEditSongExternalUrl] = useState('');
+  const [editSongAudioFile, setEditSongAudioFile] = useState<File | null>(null);
+  const [editSongCoverFile, setEditSongCoverFile] = useState<File | null>(null);
+  const [savingSong, setSavingSong] = useState(false);
 
   const MAX_COVER_BYTES = 100 * 1024 * 1024;
 
@@ -131,8 +147,8 @@ export default function AdminDashboardPage() {
   const [newAlbumTitle, setNewAlbumTitle] = useState('');
   const [newAlbumArtistId, setNewAlbumArtistId] = useState('');
 
-  const loadAll = async () => {
-    setLoading(true);
+  const loadAll = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setError(null);
     try {
       const [statsRes, songsRes, artistsRes, albumsRes, genresRes] = await Promise.all([
@@ -154,7 +170,7 @@ export default function AdminDashboardPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load admin dashboard.');
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   };
 
@@ -221,6 +237,52 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const startEditSong = (song: Song) => {
+    setEditingSongId(song.id);
+    setEditSongTitle(song.title);
+    setEditSongArtistId(song.artist.id);
+    setEditSongAlbumId(song.album?.id || '');
+    setEditSongGenreId(song.genre?.id || '');
+    setEditSongTrackNumber(song.trackNumber ? String(song.trackNumber) : '');
+    setEditSongDuration(song.durationSeconds ? String(song.durationSeconds) : '');
+    setEditSongLicense(song.licenseInfo);
+    setEditSongExternalUrl(song.externalUrl || '');
+    setEditSongAudioFile(null);
+    setEditSongCoverFile(null);
+  };
+
+  const handleSaveSong = async (event: React.FormEvent, song: Song) => {
+    event.preventDefault();
+    if ((song.sourceType === 'YOUTUBE' || song.sourceType === 'TIKTOK') && !editSongExternalUrl.trim() && !editSongAudioFile) {
+      setError('Keep the current external link or upload a playable file before saving.');
+      return;
+    }
+    setSavingSong(true);
+    setError(null);
+    const formData = new FormData();
+    formData.append('title', editSongTitle.trim());
+    formData.append('artistId', editSongArtistId);
+    formData.append('albumId', editSongAlbumId);
+    formData.append('genreId', editSongGenreId);
+    formData.append('licenseInfo', editSongLicense.trim());
+    if (editSongTrackNumber) formData.append('trackNumber', editSongTrackNumber);
+    if (editSongDuration) formData.append('durationSeconds', editSongDuration);
+    if (editSongExternalUrl.trim()) formData.append('externalUrl', editSongExternalUrl.trim());
+    if (editSongAudioFile) formData.append('audio', editSongAudioFile);
+    if (editSongCoverFile) formData.append('cover', editSongCoverFile);
+
+    try {
+      const updated = await api.updateSong(song.id, formData);
+      setSongs((current) => current.map((item) => (item.id === song.id ? updated : item)));
+      setEditingSongId(null);
+      setSuccessMsg(`Updated “${updated.title}”.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update song.');
+    } finally {
+      setSavingSong(false);
+    }
+  };
+
   const handleChangeSongGenre = async (song: Song, nextGenreId: string) => {
     try {
       setError(null);
@@ -235,6 +297,8 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteSong = async (id: string) => {
+    const song = songs.find((item) => item.id === id);
+    if (!window.confirm(`Delete “${song?.title || 'this song'}” and its uploaded media?`)) return;
     try {
       await api.deleteSong(id);
       setSongs((prev) => prev.filter((s) => s.id !== id));
@@ -334,6 +398,7 @@ export default function AdminDashboardPage() {
   };
 
   const handleDeleteGenre = async (genre: Genre) => {
+    if (!window.confirm(`Delete genre “${genre.name}”? Its songs will stay and become uncategorized.`)) return;
     setError(null);
     try {
       await api.deleteGenre(genre.id);
@@ -404,7 +469,34 @@ export default function AdminDashboardPage() {
             </div>
           ) : null}
 
+          <nav aria-label="Admin sections" className="flex gap-2 overflow-x-auto rounded-2xl border border-white/[0.08] bg-white/[0.025] p-2">
+            {([
+              ['songs', 'Songs'],
+              ['artists', 'Artists'],
+              ['albums', 'Albums'],
+              ['genres', 'Genres'],
+              ['users', 'Users'],
+              ['playlists', 'Playlists'],
+            ] as const).map(([section, label]) => (
+              <button
+                key={section}
+                type="button"
+                onClick={() => setActiveSection(section)}
+                aria-current={activeSection === section ? 'page' : undefined}
+                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-medium transition ${
+                  activeSection === section
+                    ? 'bg-[#f5b4c4] text-[#170c14]'
+                    : 'text-rose-100/65 hover:bg-white/[0.06] hover:text-white'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
           {/* Upload Song / Add YouTube or TikTok Link Form */}
+          {activeSection === 'songs' ? (
+          <>
           <section className="glass-panel rounded-3xl p-6 sm:p-8">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <h2 className="flex items-center gap-2 text-lg font-bold text-white">
@@ -721,8 +813,11 @@ export default function AdminDashboardPage() {
               </button>
             </form>
           </div>
+          </>
+          ) : null}
 
           {/* Manage Song Types / Genres (Add, Edit EN & Khmer, Color, Delete) */}
+          {activeSection === 'genres' ? (
           <section className="glass-panel space-y-6 rounded-3xl p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -892,8 +987,10 @@ export default function AdminDashboardPage() {
               })}
             </div>
           </section>
+          ) : null}
 
           {/* Manage Songs Table */}
+          {activeSection === 'songs' ? (
           <section className="space-y-4">
             <h2 className="text-lg font-semibold text-white">
               {t('manageSongs')} ({songs.length})
@@ -914,7 +1011,8 @@ export default function AdminDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
                   {songs.map((song) => (
-                    <tr key={song.id} className="transition hover:bg-white/[0.03]">
+                    <React.Fragment key={song.id}>
+                    <tr className="transition hover:bg-white/[0.03]">
                       <td className="px-5 py-4 font-medium text-white">{song.title}</td>
                       <td className="px-5 py-4 text-rose-100/70">{song.artist.name}</td>
                       <td className="px-4 py-3">
@@ -982,6 +1080,14 @@ export default function AdminDashboardPage() {
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={() => startEditSong(song)}
+                            title="Edit song"
+                            className="rounded-lg p-1.5 text-rose-100/60 hover:bg-white/10 hover:text-white"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => void handleTogglePublished(song)}
                             title={song.isPublished ? 'Hide song' : 'Publish song'}
                             className="rounded-lg p-1.5 text-rose-100/60 hover:bg-white/5 hover:text-white"
@@ -1003,11 +1109,52 @@ export default function AdminDashboardPage() {
                         </div>
                       </td>
                     </tr>
+                    {editingSongId === song.id ? (
+                      <tr>
+                        <td colSpan={8} className="border-b border-white/[0.08] p-4 sm:p-5">
+                          <form onSubmit={(event) => void handleSaveSong(event, song)} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                            <input required maxLength={140} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongTitle} onChange={(e) => setEditSongTitle(e.target.value)} placeholder="Song title" aria-label="Song title" />
+                            <select required className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongArtistId} onChange={(e) => { setEditSongArtistId(e.target.value); if (albums.find((album) => album.id === editSongAlbumId)?.artist?.id !== e.target.value) setEditSongAlbumId(''); }} aria-label="Artist">
+                              {artists.map((artist) => <option key={artist.id} value={artist.id}>{artist.name}</option>)}
+                            </select>
+                            <select className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongAlbumId} onChange={(e) => setEditSongAlbumId(e.target.value)} aria-label="Album">
+                              <option value="">No album</option>{albums.filter((album) => album.artist?.id === editSongArtistId).map((album) => <option key={album.id} value={album.id}>{album.title}</option>)}
+                            </select>
+                            <select className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongGenreId} onChange={(e) => setEditSongGenreId(e.target.value)} aria-label="Genre">
+                              <option value="">No genre</option>{genres.map((genre) => <option key={genre.id} value={genre.id}>{getGenreLabel(genre, locale)}</option>)}
+                            </select>
+                            <input type="number" min={1} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongTrackNumber} onChange={(e) => setEditSongTrackNumber(e.target.value)} placeholder="Track number" aria-label="Track number" />
+                            <input type="number" min={1} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongDuration} onChange={(e) => setEditSongDuration(e.target.value)} placeholder="Duration in seconds" aria-label="Duration in seconds" />
+                            <input maxLength={200} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongLicense} onChange={(e) => setEditSongLicense(e.target.value)} placeholder="License / attribution" aria-label="License" />
+                            <input type="url" maxLength={500} className="rounded-xl border border-white/10 bg-[#100b14] px-3 py-2.5 text-sm text-white focus:border-rose-300/50 focus:outline-none" value={editSongExternalUrl} onChange={(e) => { setEditSongExternalUrl(e.target.value); if (e.target.value) setEditSongAudioFile(null); }} placeholder="YouTube / TikTok URL (optional)" aria-label="External media URL" />
+                            <label className="space-y-1 text-[11px] text-rose-100/60"><span>Replace audio/video (optional)</span><input type="file" accept="audio/*,video/mp4,video/webm,video/quicktime" onChange={(e) => { const file = e.target.files?.[0] || null; setEditSongAudioFile(file); if (file) setEditSongExternalUrl(''); }} className="block w-full text-xs text-rose-100/75 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:text-white" /></label>
+                            <label className="space-y-1 text-[11px] text-rose-100/60"><span>Replace cover art (optional)</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={(e) => setEditSongCoverFile(e.target.files?.[0] || null)} className="block w-full text-xs text-rose-100/75 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:text-white" /></label>
+                            <div className="flex items-end gap-2 xl:col-span-2">
+                              <button type="submit" disabled={savingSong} className="inline-flex items-center gap-1.5 rounded-full bg-[#f5b4c4] px-4 py-2.5 text-xs font-semibold text-[#170c14] disabled:opacity-50"><Check className="h-4 w-4" /> {savingSong ? 'Saving…' : 'Save changes'}</button>
+                              <button type="button" onClick={() => setEditingSongId(null)} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2.5 text-xs text-rose-100/75 hover:bg-white/[0.06]"><X className="h-4 w-4" /> Cancel</button>
+                            </div>
+                          </form>
+                        </td>
+                      </tr>
+                    ) : null}
+                    </React.Fragment>
                   ))}
                 </tbody>
               </table>
             </div>
           </section>
+          ) : null}
+
+          {activeSection === 'artists' || activeSection === 'albums' || activeSection === 'users' || activeSection === 'playlists' ? (
+            <AdminEntityManager
+              section={activeSection}
+              artists={artists}
+              albums={albums}
+              songs={songs}
+              currentUserId={user?.id || ''}
+              onRefresh={() => loadAll(false)}
+            />
+          ) : null}
         </>
       )}
 

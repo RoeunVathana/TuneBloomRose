@@ -136,3 +136,27 @@ export interface AdminStats {
   totalPlays: number;
   storageDriver: 'local' | 's3' | 'r2';
 }
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  username: string;
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  role: 'USER' | 'ADMIN';
+  createdAt: string;
+  _count: { playlists: number; favorites: number; uploadedSongs: number };
+}
+
+export interface AdminPlaylist {
+  id: string;
+  name: string;
+  description: string | null;
+  isPublic: boolean;
+  createdAt: string;
+  updatedAt: string;
+  user: { id: string; email: string; username: string; displayName: string };
+  _count: { songs: number };
+  songIds: string[];
+}

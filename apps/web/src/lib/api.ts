@@ -1,5 +1,7 @@
 import type {
   AdminStats,
+  AdminPlaylist,
+  AdminUser,
   AlbumSummary,
   ArtistSummary,
   Genre,
@@ -191,11 +193,13 @@ export const api = {
   // Catalog
   getHome: () => request<HomeFeed>('/home'),
 
-  getSongs: (params?: { genre?: string; artistId?: string; albumId?: string }) => {
+  getSongs: (params?: { genre?: string; artistId?: string; albumId?: string; limit?: number; offset?: number }) => {
     const qs = new URLSearchParams();
     if (params?.genre) qs.set('genre', params.genre);
     if (params?.artistId) qs.set('artistId', params.artistId);
     if (params?.albumId) qs.set('albumId', params.albumId);
+    if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+    if (params?.offset !== undefined) qs.set('offset', String(params.offset));
     const query = qs.toString();
     return request<Song[]>(`/songs${query ? `?${query}` : ''}`);
   },
@@ -289,28 +293,61 @@ export const api = {
   // Admin
   getAdminStats: () => request<AdminStats>('/admin/stats'),
   getAdminSongs: () => request<Song[]>('/admin/songs'),
+  getAdminUsers: () => request<AdminUser[]>('/admin/users'),
+  createAdminUser: (body: {
+    email: string;
+    username: string;
+    displayName: string;
+    password: string;
+    bio?: string;
+    avatarUrl?: string;
+    role?: 'USER' | 'ADMIN';
+  }) => request<AdminUser>('/admin/users', { method: 'POST', body: JSON.stringify(body) }),
+  updateAdminUser: (id: string, body: Partial<Pick<AdminUser, 'email' | 'username' | 'displayName' | 'bio' | 'avatarUrl' | 'role'>>) =>
+    request<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteAdminUser: (id: string) => request<{ deleted: boolean; id: string }>(`/admin/users/${id}`, { method: 'DELETE' }),
+  getAdminPlaylists: () => request<AdminPlaylist[]>('/admin/playlists'),
+  createAdminPlaylist: (body: {
+    name: string;
+    userId: string;
+    description?: string;
+    isPublic?: boolean;
+    songIds?: string[];
+  }) => request<AdminPlaylist>('/admin/playlists', { method: 'POST', body: JSON.stringify(body) }),
+  updateAdminPlaylist: (
+    id: string,
+    body: { name?: string; description?: string | null; isPublic?: boolean; songIds?: string[] },
+  ) => request<AdminPlaylist>(`/admin/playlists/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteAdminPlaylist: (id: string) =>
+    request<{ deleted: boolean; id: string }>(`/admin/playlists/${id}`, { method: 'DELETE' }),
   uploadSong: (formData: FormData) =>
     request<Song>('/admin/songs', {
       method: 'POST',
       body: formData,
     }),
-  updateSong: (id: string, body: Record<string, unknown>) =>
+  updateSong: (id: string, body: Record<string, unknown> | FormData) =>
     request<Song>(`/admin/songs/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify(body),
+      body: body instanceof FormData ? body : JSON.stringify(body),
     }),
   deleteSong: (id: string) =>
     request<{ deleted: boolean }>(`/admin/songs/${id}`, { method: 'DELETE' }),
-  createArtist: (body: { name: string; bio?: string }) =>
+  createArtist: (body: { name: string; bio?: string } | FormData) =>
     request<ArtistSummary>('/admin/artists', {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: body instanceof FormData ? body : JSON.stringify(body),
     }),
-  createAlbum: (body: { title: string; artistId: string; releaseYear?: number }) =>
+  updateArtist: (id: string, body: { name?: string; bio?: string | null } | FormData) =>
+    request<ArtistSummary>(`/admin/artists/${id}`, { method: 'PATCH', body: body instanceof FormData ? body : JSON.stringify(body) }),
+  deleteArtist: (id: string) => request<{ deleted: boolean; id: string }>(`/admin/artists/${id}`, { method: 'DELETE' }),
+  createAlbum: (body: { title: string; artistId: string; releaseYear?: number } | FormData) =>
     request<AlbumSummary>('/admin/albums', {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: body instanceof FormData ? body : JSON.stringify(body),
     }),
+  updateAlbum: (id: string, body: { title?: string; artistId?: string; releaseYear?: number | null } | FormData) =>
+    request<AlbumSummary>(`/admin/albums/${id}`, { method: 'PATCH', body: body instanceof FormData ? body : JSON.stringify(body) }),
+  deleteAlbum: (id: string) => request<{ deleted: boolean; id: string }>(`/admin/albums/${id}`, { method: 'DELETE' }),
   createGenre: (body: { name: string; nameKm?: string; accentHex?: string }) =>
     request<Genre>('/admin/genres', {
       method: 'POST',

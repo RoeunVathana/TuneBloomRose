@@ -12,6 +12,7 @@ import { getGenreLabel } from '@/lib/i18n';
 import type { Genre, PlaylistSummary, Song } from '@/lib/types';
 
 type SortKey = 'popular' | 'newest' | 'title_asc' | 'title_desc' | 'duration';
+const PAGE_SIZE = 50;
 
 export default function SongsPage({
   initialSongs,
@@ -29,6 +30,8 @@ export default function SongsPage({
   const [sortBy, setSortBy] = useState<SortKey>('popular');
   const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
   const [loading, setLoading] = useState(initialSongs === null || initialGenres === null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState((initialSongs?.length ?? 0) === PAGE_SIZE);
   const [error, setError] = useState<string | null>(null);
   const skippedInitialLoad = useRef(false);
 
@@ -37,10 +40,11 @@ export default function SongsPage({
     setError(null);
     try {
       const [songsRes, genresRes] = await Promise.all([
-        api.getSongs(genreSlug ? { genre: genreSlug } : undefined),
+        api.getSongs({ ...(genreSlug ? { genre: genreSlug } : {}), limit: PAGE_SIZE, offset: 0 }),
         api.getGenres(),
       ]);
       setSongs(songsRes);
+      setHasMore(songsRes.length === PAGE_SIZE);
       setGenres(genresRes);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load songs.');
@@ -61,6 +65,28 @@ export default function SongsPage({
       api.getPlaylists().then(setPlaylists).catch(() => setPlaylists([]));
     }
   }, [user]);
+
+  const handleShowMore = async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const nextSongs = await api.getSongs({
+        ...(selectedGenre ? { genre: selectedGenre } : {}),
+        limit: PAGE_SIZE,
+        offset: songs.length,
+      });
+      setSongs((current) => {
+        const knownIds = new Set(current.map((song) => song.id));
+        return [...current, ...nextSongs.filter((song) => !knownIds.has(song.id))];
+      });
+      setHasMore(nextSongs.length === PAGE_SIZE);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load more songs.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const sortedSongs = useMemo(() => {
     const copy = [...songs];
@@ -97,7 +123,7 @@ export default function SongsPage({
             Browse published tracks and discover music by artist, album, and genre.
           </p>
           <p className="mt-2 text-xs text-rose-100/55">
-            {sortedSongs.length} tracks in BloomRose
+            Showing {sortedSongs.length} tracks
           </p>
         </div>
 
@@ -169,6 +195,18 @@ export default function SongsPage({
           {sortedSongs.map((song) => (
             <SongRow key={song.id} song={song} queue={sortedSongs} playlists={playlists} />
           ))}
+          {hasMore ? (
+            <div className="col-span-full flex justify-center pt-3">
+              <button
+                type="button"
+                onClick={() => void handleShowMore()}
+                disabled={loadingMore}
+                className="rounded-full border border-rose-200/20 bg-rose-300/10 px-6 py-2.5 text-sm font-medium text-rose-100 transition hover:border-rose-200/40 hover:bg-rose-300/20 disabled:opacity-50"
+              >
+                {loadingMore ? 'Loading…' : 'Show more songs'}
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
     </div>

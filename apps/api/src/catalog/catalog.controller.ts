@@ -19,9 +19,10 @@ export class CatalogController {
     @Query('artistId') artistId?: string,
     @Query('albumId') albumId?: string,
     @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
     @CurrentUser() user?: AuthUser,
   ) {
-    return this.catalogService.listSongs({ genre, artistId, albumId, limit }, user?.id);
+    return this.catalogService.listSongs({ genre, artistId, albumId, limit, offset }, user?.id);
   }
 
   @Get('songs/:id')

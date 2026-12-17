@@ -169,10 +169,18 @@ export class CatalogService {
   }
 
   async listSongs(
-    params: { genre?: string; artistId?: string; albumId?: string; limit?: number },
+    params: { genre?: string; artistId?: string; albumId?: string; limit?: number; offset?: number },
     userId?: string,
   ) {
     const favSet = await this.getFavoriteIdSet(userId);
+    const requestedLimit = Number(params.limit);
+    const requestedOffset = Number(params.offset);
+    const take = Number.isFinite(requestedLimit) && requestedLimit > 0
+      ? Math.min(Math.floor(requestedLimit), 100)
+      : 50;
+    const skip = Number.isFinite(requestedOffset) && requestedOffset > 0
+      ? Math.min(Math.floor(requestedOffset), 100_000)
+      : 0;
     const songs = await this.prisma.song.findMany({
       where: {
         isPublished: true,
@@ -181,8 +189,9 @@ export class CatalogService {
         ...(params.albumId ? { albumId: params.albumId } : {}),
       },
       include: songInclude,
-      orderBy: [{ createdAt: 'desc' }],
-      take: params.limit ? Math.min(params.limit, 100) : 50,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
     });
 
     return Promise.all(songs.map((s) => this.serializeSong(s, favSet)));

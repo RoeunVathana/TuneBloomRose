@@ -75,6 +75,11 @@ export class UpdateSongDto {
   trackNumber?: number | null;
 
   @IsOptional()
+  @IsInt()
+  @Min(1)
+  durationSeconds?: number;
+
+  @IsOptional()
   @IsString()
   @MaxLength(200)
   licenseInfo?: string;

@@ -431,7 +431,7 @@ export function PersistentPlayer() {
                 <Volume2 className="h-4 w-4" />
               )}
             </button>
-            <div className="relative flex w-24 items-center">
+            <div className="relative flex w-24 items-center" title="Website volume is separate from your device volume">
               <div className="pointer-events-none absolute left-0 right-0 h-1 overflow-hidden rounded-full bg-white/[0.14]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-200 transition-[width] duration-100"
@@ -440,7 +440,7 @@ export function PersistentPlayer() {
               </div>
               <input
                 type="range"
-                aria-label="Volume"
+                aria-label={`Website volume ${Math.round(volumePct)} percent; device volume is separate`}
                 min={0}
                 max={1}
                 step={0.02}
@@ -449,6 +449,9 @@ export function PersistentPlayer() {
                 className="rose-slider relative z-10 w-full"
               />
             </div>
+            <span className="w-8 text-right text-[10px] tabular-nums text-rose-100/50" aria-hidden="true">
+              {Math.round(volumePct)}%
+            </span>
             {activeVideoStream ? (
               <motion.button
                 whileTap={{ scale: 0.9 }}

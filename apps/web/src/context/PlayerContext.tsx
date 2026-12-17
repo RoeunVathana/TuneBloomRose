@@ -79,6 +79,27 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const currentSong = currentIndex >= 0 && currentIndex < queue.length ? queue[currentIndex] : null;
 
+  useEffect(() => {
+    try {
+      const storedVolume = window.localStorage.getItem('tbr_player_volume');
+      const parsedVolume = storedVolume === null ? NaN : Number(storedVolume);
+      if (Number.isFinite(parsedVolume) && parsedVolume >= 0 && parsedVolume <= 1) {
+        setVolumeState(parsedVolume);
+        if (audioRef.current) audioRef.current.volume = parsedVolume;
+      }
+    } catch {
+      // Browser storage can be disabled; playback still uses the in-memory volume.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('tbr_player_volume', String(volume));
+    } catch {
+      // A storage failure should not interrupt playback.
+    }
+  }, [volume]);
+
   const loadAndPlayIndex = useCallback(
     async (targetQueue: Song[], idx: number) => {
       const song = targetQueue[idx];
