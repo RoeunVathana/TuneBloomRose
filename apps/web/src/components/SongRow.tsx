@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -39,6 +40,8 @@ export function SongRow({
   playlists,
   rightAction,
 }: SongRowProps) {
+  const menuInstanceId = useId();
+  const menuAnchorRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuth();
   const { locale } = usePreferences();
   const { currentSong, isPlaying, playSong, playNext, addToQueue } = usePlayer();
@@ -46,6 +49,49 @@ export function SongRow({
   const [favLoading, setFavLoading] = useState(false);
   const [showActionMenu, setShowActionMenu] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  // Ensure only ONE song action menu can be open at a time, and close on Escape / outside click
+  useEffect(() => {
+    const onCloseOthers = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail !== menuInstanceId) {
+        setShowActionMenu(false);
+      }
+    };
+    window.addEventListener('tbr:open-song-menu', onCloseOthers);
+    return () => window.removeEventListener('tbr:open-song-menu', onCloseOthers);
+  }, [menuInstanceId]);
+
+  useEffect(() => {
+    if (!showActionMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowActionMenu(false);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (menuAnchorRef.current && !menuAnchorRef.current.contains(e.target as Node)) {
+        // Desktop outside click closes popover (mobile backdrop handles mobile taps)
+        if (window.innerWidth >= 768) {
+          setShowActionMenu(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+    };
+  }, [showActionMenu]);
+
+  const toggleActionMenu = () => {
+    setShowActionMenu((prev) => {
+      const next = !prev;
+      if (next && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tbr:open-song-menu', { detail: menuInstanceId }));
+      }
+      return next;
+    });
+  };
 
   const isCurrent = currentSong?.id === song.id;
   const isThisPlaying = isCurrent && isPlaying;
@@ -223,11 +269,11 @@ export function SongRow({
           )}
         </motion.button>
 
-        {/* 3-Dot Action Sheet Menu (Desktop dropdown + Mobile slide-up Bottom Sheet) */}
-        <div className="relative">
+        {/* 3-Dot Action Sheet Menu (Desktop dropdown + Portaled Mobile Bottom Sheet) */}
+        <div ref={menuAnchorRef} className="relative">
           <button
             type="button"
-            onClick={() => setShowActionMenu((v) => !v)}
+            onClick={toggleActionMenu}
             aria-label={`More actions for ${song.title}`}
             className="rounded-full p-1.5 text-rose-100/45 transition hover:bg-white/[0.07] hover:text-white"
           >
@@ -309,122 +355,127 @@ export function SongRow({
             ) : null}
           </AnimatePresence>
 
-          {/* Mobile Mume-style Slide-Up Bottom Action Sheet */}
-          <AnimatePresence>
-            {showActionMenu ? (
-              <div className="fixed inset-0 z-50 flex items-end md:hidden">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setShowActionMenu(false)}
-                  className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-                />
-                <motion.div
-                  initial={{ y: '100%' }}
-                  animate={{ y: 0 }}
-                  exit={{ y: '100%' }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-                  className="pb-safe relative z-10 w-full rounded-t-[28px] border-t border-white/12 bg-[#141019] px-5 pt-3 pb-6 shadow-2xl"
-                >
-                  <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
-
-                  <div className="mb-4 flex items-center gap-3.5 border-b border-white/[0.08] pb-4">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#1f1726]">
-                      {song.coverUrl ? (
-                        <CoverMedia
-                          src={song.coverUrl}
-                          mediaType={song.coverMediaType}
-                          alt={song.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-rose-300">
-                          <Music2 className="h-5 w-5" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-white">{song.title}</p>
-                      <p className="truncate text-xs text-rose-100/55">
-                        {song.artist.name} &nbsp;|&nbsp; {formatDuration(song.durationSeconds)}
-                      </p>
-                    </div>
-                    {user ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleFav()}
-                        className="rounded-full p-2 text-rose-300"
-                      >
-                        <Heart className={cn('h-5 w-5', isFav && 'fill-rose-400 text-rose-400')} />
-                      </button>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playNext(song);
-                        flashStatus('Up next');
-                      }}
-                      className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
-                    >
-                      <SkipForward className="h-4.5 w-4.5 text-rose-300" />
-                      <span>Play Next</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        addToQueue(song);
-                        flashStatus('Queued');
-                      }}
-                      className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
-                    >
-                      <ListEnd className="h-4.5 w-4.5 text-rose-300" />
-                      <span>Add to Playing Queue</span>
-                    </button>
-                    <Link
-                      href={`/artists/${song.artist.slug}`}
-                      onClick={() => setShowActionMenu(false)}
-                      className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
-                    >
-                      <Mic2 className="h-4.5 w-4.5 text-rose-300" />
-                      <span>Go to Artist</span>
-                    </Link>
-                    {song.album ? (
-                      <Link
-                        href={`/albums/${song.album.slug}`}
+          {/* Mobile Mume-style Slide-Up Bottom Action Sheet — portaled to document.body */}
+          {typeof document !== 'undefined'
+            ? createPortal(
+                <AnimatePresence>
+                  {showActionMenu ? (
+                    <div className="media-overlay-card fixed inset-0 z-[70] flex items-end md:hidden">
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         onClick={() => setShowActionMenu(false)}
-                        className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                        className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+                      />
+                      <motion.div
+                        initial={{ y: '100%' }}
+                        animate={{ y: 0 }}
+                        exit={{ y: '100%' }}
+                        transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                        className="pb-safe relative z-10 w-full rounded-t-[28px] border-t border-white/12 bg-[#141019] px-5 pt-3 pb-6 shadow-2xl"
                       >
-                        <Disc3 className="h-4.5 w-4.5 text-rose-300" />
-                        <span>Go to Album</span>
-                      </Link>
-                    ) : null}
-                    {user && playlists && playlists.length > 0 ? (
-                      <div className="mt-2 border-t border-white/[0.08] pt-2">
-                        <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-200/50">
-                          Add to Playlist
-                        </p>
-                        {playlists.map((pl) => (
+                        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
+
+                        <div className="mb-4 flex items-center gap-3.5 border-b border-white/[0.08] pb-4">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#1f1726]">
+                            {song.coverUrl ? (
+                              <CoverMedia
+                                src={song.coverUrl}
+                                mediaType={song.coverMediaType}
+                                alt={song.title}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-rose-300">
+                                <Music2 className="h-5 w-5" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-white">{song.title}</p>
+                            <p className="truncate text-xs text-rose-100/55">
+                              {song.artist.name} &nbsp;|&nbsp; {formatDuration(song.durationSeconds)}
+                            </p>
+                          </div>
+                          {user ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleFav()}
+                              className="rounded-full p-2 text-rose-300"
+                            >
+                              <Heart className={cn('h-5 w-5', isFav && 'fill-rose-400 text-rose-400')} />
+                            </button>
+                          ) : null}
+                        </div>
+
+                        <div className="space-y-1">
                           <button
-                            key={pl.id}
                             type="button"
-                            onClick={() => void handleAddToPlaylist(pl.id)}
-                            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-rose-100 active:bg-rose-400/15"
+                            onClick={() => {
+                              playNext(song);
+                              flashStatus('Up next');
+                            }}
+                            className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
                           >
-                            <ListPlus className="h-4 w-4 text-rose-300" />
-                            <span className="truncate">{pl.name}</span>
+                            <SkipForward className="h-4.5 w-4.5 text-rose-300" />
+                            <span>Play Next</span>
                           </button>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                </motion.div>
-              </div>
-            ) : null}
-          </AnimatePresence>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              addToQueue(song);
+                              flashStatus('Queued');
+                            }}
+                            className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                          >
+                            <ListEnd className="h-4.5 w-4.5 text-rose-300" />
+                            <span>Add to Playing Queue</span>
+                          </button>
+                          <Link
+                            href={`/artists/${song.artist.slug}`}
+                            onClick={() => setShowActionMenu(false)}
+                            className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                          >
+                            <Mic2 className="h-4.5 w-4.5 text-rose-300" />
+                            <span>Go to Artist</span>
+                          </Link>
+                          {song.album ? (
+                            <Link
+                              href={`/albums/${song.album.slug}`}
+                              onClick={() => setShowActionMenu(false)}
+                              className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                            >
+                              <Disc3 className="h-4.5 w-4.5 text-rose-300" />
+                              <span>Go to Album</span>
+                            </Link>
+                          ) : null}
+                          {user && playlists && playlists.length > 0 ? (
+                            <div className="mt-2 border-t border-white/[0.08] pt-2">
+                              <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-200/50">
+                                Add to Playlist
+                              </p>
+                              {playlists.map((pl) => (
+                                <button
+                                  key={pl.id}
+                                  type="button"
+                                  onClick={() => void handleAddToPlaylist(pl.id)}
+                                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-rose-100 active:bg-rose-400/15"
+                                >
+                                  <ListPlus className="h-4 w-4 text-rose-300" />
+                                  <span className="truncate">{pl.name}</span>
+                                </button>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                      </motion.div>
+                    </div>
+                  ) : null}
+                </AnimatePresence>,
+                document.body,
+              )
+            : null}
         </div>
 
         {rightAction}

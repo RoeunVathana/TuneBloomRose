@@ -98,7 +98,7 @@ export function PageTransition({ pathname, children }: PageTransitionProps) {
           duration: 0.48,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="w-full flex-1 px-4 py-4 will-change-transform sm:px-6 md:py-5 lg:px-8"
+        className="w-full flex-1 px-4 py-4 sm:px-6 md:py-5 lg:px-8"
       >
         {children}
       </motion.main>
