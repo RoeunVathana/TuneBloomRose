@@ -1,0 +1,288 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { SongSourceType } from '@prisma/client';
+import * as path from 'node:path';
+import { AudioProcessingService } from '../audio/audio-processing.service';
+import { CatalogService } from '../catalog/catalog.service';
+import { parseExternalMediaUrl } from '../common/utils/media-links.util';
+import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
+import { CreateAlbumDto, CreateArtistDto, CreateGenreDto } from './dto/admin-metadata.dto';
+import { CreateSongDto, UpdateSongDto } from './dto/admin-song.dto';
+
+const ALLOWED_AUDIO_MIMES = new Set([
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/wave',
+  'audio/flac',
+  'audio/ogg',
+  'audio/mp4',
+  'audio/aac',
+]);
+
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+function slugify(input: string): string {
+  return (
+    input
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'item'
+  );
+}
+
+@Injectable()
+export class AdminService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+    private readonly audioProcessing: AudioProcessingService,
+    private readonly catalogService: CatalogService,
+  ) {}
+
+  async getDashboardStats() {
+    const [totalSongs, totalArtists, totalAlbums, totalUsers, playSum] = await Promise.all([
+      this.prisma.song.count(),
+      this.prisma.artist.count(),
+      this.prisma.album.count(),
+      this.prisma.user.count(),
+      this.prisma.song.aggregate({ _sum: { playCount: true } }),
+    ]);
+
+    return {
+      totalSongs,
+      totalArtists,
+      totalAlbums,
+      totalUsers,
+      totalPlays: playSum._sum.playCount ?? 0,
+      storageDriver: this.storage.getDriver(),
+    };
+  }
+
+  async listAllSongs() {
+    const songs = await this.prisma.song.findMany({
+      include: {
+        artist: { select: { id: true, name: true, slug: true } },
+        album: { select: { id: true, title: true, slug: true, coverKey: true } },
+        genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return Promise.all(
+      songs.map(async (song) => ({
+        ...(await this.catalogService.serializeSong(song)),
+        isPublished: song.isPublished,
+      })),
+    );
+  }
+
+  async uploadSong(
+    dto: CreateSongDto,
+    audioFile?: Express.Multer.File,
+    coverFile?: Express.Multer.File,
+  ) {
+    const trimmedExternalUrl = dto.externalUrl?.trim();
+
+    if (!audioFile && !trimmedExternalUrl) {
+      throw new BadRequestException('Provide either an audio file or a YouTube/TikTok link.');
+    }
+
+    if (audioFile) {
+      if (!ALLOWED_AUDIO_MIMES.has(audioFile.mimetype)) {
+        throw new BadRequestException(`Unsupported audio MIME type: ${audioFile.mimetype}`);
+      }
+      if (audioFile.size > MAX_AUDIO_BYTES) {
+        throw new BadRequestException('Audio file exceeds 50 MB limit.');
+      }
+    }
+
+    if (coverFile) {
+      if (!ALLOWED_IMAGE_MIMES.has(coverFile.mimetype)) {
+        throw new BadRequestException(`Unsupported cover image MIME type: ${coverFile.mimetype}`);
+      }
+      if (coverFile.size > MAX_IMAGE_BYTES) {
+        throw new BadRequestException('Cover image exceeds 5 MB limit.');
+      }
+    }
+
+    const parsedExternal = trimmedExternalUrl ? parseExternalMediaUrl(trimmedExternalUrl) : null;
+
+    const artist = await this.prisma.artist.findUnique({ where: { id: dto.artistId } });
+    if (!artist) {
+      throw new NotFoundException('Selected artist not found.');
+    }
+
+    if (dto.albumId) {
+      const album = await this.prisma.album.findUnique({ where: { id: dto.albumId } });
+      if (!album) throw new NotFoundException('Selected album not found.');
+    }
+
+    if (dto.genreId) {
+      const genre = await this.prisma.genre.findUnique({ where: { id: dto.genreId } });
+      if (!genre) throw new NotFoundException('Selected genre not found.');
+    }
+
+    const uniqueSuffix = Date.now().toString(36);
+    const baseSlug = `${slugify(dto.title)}-${uniqueSuffix}`;
+
+    let audioKey: string | null = null;
+    let durationSeconds = dto.durationSeconds || 180;
+    const sourceType: SongSourceType = parsedExternal
+      ? parsedExternal.sourceType
+      : SongSourceType.UPLOAD;
+
+    if (audioFile && !parsedExternal) {
+      const audioExt = path.extname(audioFile.originalname).toLowerCase() || '.mp3';
+      audioKey = `audio/${baseSlug}${audioExt}`;
+      const audioInfo = await this.audioProcessing.extractAudioMetadata(
+        audioFile.buffer,
+        audioFile.originalname,
+        dto.durationSeconds || 180,
+      );
+      durationSeconds = dto.durationSeconds || audioInfo.durationSeconds;
+      await this.storage.uploadBuffer(audioKey, audioFile.buffer, audioFile.mimetype);
+    }
+
+    let coverKey: string | null = null;
+    if (coverFile) {
+      const coverExt = path.extname(coverFile.originalname).toLowerCase() || '.jpg';
+      coverKey = `covers/${baseSlug}${coverExt}`;
+      await this.storage.uploadBuffer(coverKey, coverFile.buffer, coverFile.mimetype);
+    }
+
+    const song = await this.prisma.song.create({
+      data: {
+        title: dto.title.trim(),
+        slug: baseSlug,
+        durationSeconds,
+        sourceType,
+        audioKey,
+        externalUrl: parsedExternal?.canonicalUrl ?? null,
+        externalId: parsedExternal?.externalId ?? null,
+        externalCoverUrl: parsedExternal?.thumbnailUrl ?? null,
+        coverKey,
+        trackNumber: dto.trackNumber ?? null,
+        isPublished: dto.isPublished ?? true,
+        licenseInfo:
+          dto.licenseInfo?.trim() ||
+          (parsedExternal
+            ? `${parsedExternal.sourceType === SongSourceType.YOUTUBE ? 'YouTube' : 'TikTok'} Official Embed`
+            : 'Public Domain / Licensed'),
+        artistId: dto.artistId,
+        albumId: dto.albumId || null,
+        genreId: dto.genreId || null,
+      },
+      include: {
+        artist: { select: { id: true, name: true, slug: true } },
+        album: { select: { id: true, title: true, slug: true, coverKey: true } },
+        genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+      },
+    });
+
+    return {
+      ...(await this.catalogService.serializeSong(song)),
+      isPublished: song.isPublished,
+    };
+  }
+
+  async updateSong(id: string, dto: UpdateSongDto) {
+    const existing = await this.prisma.song.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Song not found.');
+    }
+
+    const parsedExternal = dto.externalUrl?.trim()
+      ? parseExternalMediaUrl(dto.externalUrl.trim())
+      : null;
+
+    const updated = await this.prisma.song.update({
+      where: { id },
+      data: {
+        ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
+        ...(dto.artistId !== undefined ? { artistId: dto.artistId } : {}),
+        ...(dto.albumId !== undefined ? { albumId: dto.albumId || null } : {}),
+        ...(dto.genreId !== undefined ? { genreId: dto.genreId || null } : {}),
+        ...(dto.trackNumber !== undefined ? { trackNumber: dto.trackNumber } : {}),
+        ...(dto.licenseInfo !== undefined ? { licenseInfo: dto.licenseInfo.trim() } : {}),
+        ...(dto.isPublished !== undefined ? { isPublished: dto.isPublished } : {}),
+        ...(parsedExternal
+          ? {
+              sourceType: parsedExternal.sourceType,
+              externalUrl: parsedExternal.canonicalUrl,
+              externalId: parsedExternal.externalId,
+              externalCoverUrl: parsedExternal.thumbnailUrl,
+            }
+          : {}),
+      },
+      include: {
+        artist: { select: { id: true, name: true, slug: true } },
+        album: { select: { id: true, title: true, slug: true, coverKey: true } },
+        genre: { select: { id: true, name: true, slug: true, accentHex: true } },
+      },
+    });
+
+    return {
+      ...(await this.catalogService.serializeSong(updated)),
+      isPublished: updated.isPublished,
+    };
+  }
+
+  async deleteSong(id: string) {
+    const existing = await this.prisma.song.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Song not found.');
+    }
+
+    await this.prisma.song.delete({ where: { id } });
+    if (existing.audioKey) {
+      await this.storage.deleteObject(existing.audioKey);
+    }
+    if (existing.coverKey) {
+      await this.storage.deleteObject(existing.coverKey);
+    }
+
+    return { deleted: true, id };
+  }
+
+  async createArtist(dto: CreateArtistDto) {
+    const slug = `${slugify(dto.name)}-${Date.now().toString(36).slice(-4)}`;
+    return this.prisma.artist.create({
+      data: {
+        name: dto.name.trim(),
+        slug,
+        bio: dto.bio?.trim() || null,
+      },
+    });
+  }
+
+  async createAlbum(dto: CreateAlbumDto) {
+    const artist = await this.prisma.artist.findUnique({ where: { id: dto.artistId } });
+    if (!artist) throw new NotFoundException('Artist not found.');
+
+    const slug = `${slugify(dto.title)}-${Date.now().toString(36).slice(-4)}`;
+    return this.prisma.album.create({
+      data: {
+        title: dto.title.trim(),
+        slug,
+        artistId: dto.artistId,
+        releaseYear: dto.releaseYear ?? null,
+      },
+    });
+  }
+
+  async createGenre(dto: CreateGenreDto) {
+    const slug = slugify(dto.name);
+    return this.prisma.genre.create({
+      data: {
+        name: dto.name.trim(),
+        slug,
+        accentHex: dto.accentHex || '#f43f5e',
+      },
+    });
+  }
+}

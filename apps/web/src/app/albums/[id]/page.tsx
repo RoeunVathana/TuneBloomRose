@@ -1,0 +1,80 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { ArrowLeft, Disc3, Play } from 'lucide-react';
+import { SongRow } from '@/components/SongRow';
+import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
+import { usePlayer } from '@/context/PlayerContext';
+import { api } from '@/lib/api';
+import type { AlbumSummary, Song } from '@/lib/types';
+
+export default function AlbumDetailPage() {
+  const params = useParams<{ id: string }>();
+  const { playSong } = usePlayer();
+  const [album, setAlbum] = useState<(AlbumSummary & { songs: Song[] }) | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!params?.id) return;
+    setLoading(true);
+    api
+      .getAlbum(params.id)
+      .then(setAlbum)
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load album.'))
+      .finally(() => setLoading(false));
+  }, [params?.id]);
+
+  if (loading) return <LoadingGrid count={4} />;
+  if (error) return <ErrorBanner message={error} />;
+  if (!album) return <EmptyState title="Album not found" description="This album could not be found." />;
+
+  return (
+    <div className="space-y-6">
+      <Link href="/albums" className="inline-flex items-center gap-1.5 text-xs text-rose-300 hover:underline">
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to Albums
+      </Link>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-rose-500/20 bg-[#17111a] p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500/35 to-pink-600/25">
+            {album.coverUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={album.coverUrl} alt={album.title} className="h-full w-full object-cover" />
+            ) : (
+              <Disc3 className="h-10 w-10 text-rose-300" />
+            )}
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-white">{album.title}</h1>
+            <p className="mt-1 text-sm text-rose-100/70">
+              {album.artist?.name} {album.releaseYear ? `• ${album.releaseYear}` : ''}
+            </p>
+          </div>
+        </div>
+
+        {album.songs.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => void playSong(album.songs[0], album.songs)}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            <Play className="h-4 w-4 fill-white" /> Play Album
+          </button>
+        ) : null}
+      </div>
+
+      {album.songs.length === 0 ? (
+        <EmptyState title="Empty album" description="No tracks have been added to this album yet." />
+      ) : (
+        <div className="space-y-2.5">
+          {album.songs.map((song) => (
+            <SongRow key={song.id} song={song} queue={album.songs} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

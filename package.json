@@ -1,0 +1,22 @@
+{
+  "name": "tunebloomrose",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TuneBloomRose — Listen. Discover. Bloom. Music-listening platform.",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@tunebloomrose/*\" dev",
+    "dev:api": "pnpm --filter @tunebloomrose/api dev",
+    "dev:web": "pnpm --filter @tunebloomrose/web dev",
+    "build": "pnpm --filter @tunebloomrose/api build && pnpm --filter @tunebloomrose/web build",
+    "lint": "pnpm --filter @tunebloomrose/api lint && pnpm --filter @tunebloomrose/web lint",
+    "typecheck": "pnpm --filter @tunebloomrose/api typecheck && pnpm --filter @tunebloomrose/web typecheck",
+    "test": "pnpm --filter @tunebloomrose/api test && pnpm --filter @tunebloomrose/web test",
+    "prisma:generate": "pnpm --filter @tunebloomrose/api prisma:generate",
+    "prisma:migrate": "pnpm --filter @tunebloomrose/api prisma:migrate",
+    "prisma:seed": "pnpm --filter @tunebloomrose/api prisma:seed"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

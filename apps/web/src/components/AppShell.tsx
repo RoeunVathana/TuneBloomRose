@@ -1,0 +1,434 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Disc3,
+  Flower2,
+  Heart,
+  History,
+  Home,
+  ListMusic,
+  LogOut,
+  Menu,
+  Mic2,
+  Music,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  User as UserIcon,
+  X,
+} from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { usePlayer } from '@/context/PlayerContext';
+import { api } from '@/lib/api';
+import type { PlaylistSummary } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+const primaryNav = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/search', label: 'Search', icon: Search },
+  { href: '/songs', label: 'Songs', icon: Music },
+  { href: '/favorites', label: 'Liked Songs', icon: Heart },
+  { href: '/playlists', label: 'Playlists', icon: ListMusic },
+  { href: '/albums', label: 'Albums', icon: Disc3 },
+  { href: '/artists', label: 'Artists', icon: Mic2 },
+  { href: '/genres', label: 'Genres', icon: Sparkles },
+  { href: '/history', label: 'History', icon: History },
+];
+
+const mobileTabs = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/songs', label: 'Songs', icon: Music },
+  { href: '/search', label: 'Search', icon: Search },
+  { href: '/favorites', label: 'Liked', icon: Heart },
+  { href: '/playlists', label: 'Lists', icon: ListMusic },
+];
+
+const springPill = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.8,
+};
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const { currentSong, isPlaying, toggleStage } = usePlayer();
+  const [searchInput, setSearchInput] = useState('');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      api.getPlaylists().then(setPlaylists).catch(() => setPlaylists([]));
+    } else {
+      setPlaylists([]);
+    }
+  }, [user, pathname]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchInput.trim();
+    router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+    setMobileOpen(false);
+  };
+
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="flex h-full flex-col">
+      {/* Brand Emblem */}
+      <Link
+        href="/"
+        onClick={() => setMobileOpen(false)}
+        className="group mb-7 flex flex-col items-center gap-1.5 px-2 pt-1 text-center"
+      >
+        <motion.div
+          whileHover={{ rotate: 18, scale: 1.06 }}
+          transition={springPill}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/30 via-rose-500/20 to-transparent shadow-[0_0_24px_rgba(244,114,182,0.22)] ring-1 ring-rose-300/35"
+        >
+          <Flower2 className="h-5 w-5 text-rose-300" />
+        </motion.div>
+        <span className="text-[11px] font-semibold tracking-[0.28em] text-rose-100/95 transition group-hover:text-white">
+          TUNEBLOOMROSE
+        </span>
+        <span className="text-[10px] tracking-wider text-rose-200/40">
+          Listen · Discover · Bloom
+        </span>
+      </Link>
+
+      {/* Main Nav with sliding spring highlight */}
+      <nav className="space-y-1">
+        {primaryNav.map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === '/'
+              ? pathname === '/'
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                'relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors duration-200',
+                active ? 'text-rose-50' : 'text-rose-100/55 hover:text-rose-50',
+              )}
+            >
+              {active ? (
+                <motion.span
+                  layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
+                  transition={springPill}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-300/20 via-rose-400/10 to-transparent ring-1 ring-rose-300/25"
+                />
+              ) : null}
+              <Icon
+                className={cn(
+                  'relative z-10 h-4 w-4 transition-colors duration-200',
+                  active ? 'text-rose-300' : 'text-rose-100/45',
+                )}
+              />
+              <span className="relative z-10">{item.label}</span>
+            </Link>
+          );
+        })}
+
+        {user?.role === 'ADMIN' ? (
+          <Link
+            href="/admin"
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              'relative mt-2 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors',
+              pathname.startsWith('/admin')
+                ? 'text-rose-50'
+                : 'text-rose-200/65 hover:text-white',
+            )}
+          >
+            {pathname.startsWith('/admin') ? (
+              <motion.span
+                layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
+                transition={springPill}
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-400/25 to-pink-500/10 ring-1 ring-rose-400/30"
+              />
+            ) : null}
+            <ShieldCheck className="relative z-10 h-4 w-4 text-rose-400" />
+            <span className="relative z-10">Admin Studio</span>
+          </Link>
+        ) : null}
+      </nav>
+
+      {/* YOUR PLAYLISTS + */}
+      <div className="mt-7 flex-1 overflow-y-auto border-t border-white/[0.06] pt-5">
+        <div className="mb-3 flex items-center justify-between px-3">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-rose-100/40">
+            Your Playlists
+          </span>
+          <Link
+            href="/playlists"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Create playlist"
+            className="rounded-md p-1 text-rose-200/50 transition hover:bg-white/5 hover:text-rose-200"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {user && playlists.length > 0 ? (
+          <div className="space-y-1.5 px-1">
+            {playlists.slice(0, 6).map((pl) => (
+              <Link
+                key={pl.id}
+                href={`/playlists/${pl.id}`}
+                onClick={() => setMobileOpen(false)}
+                className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition hover:bg-white/[0.05]"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-rose-400/30 via-pink-500/20 to-[#1a131d] text-rose-200 ring-1 ring-white/10 transition group-hover:scale-105">
+                  <ListMusic className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-rose-50/85 transition group-hover:text-rose-200">
+                    {pl.name}
+                  </p>
+                  <p className="text-[10px] text-rose-100/40">{pl.songCount} tracks</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="px-3">
+            <p className="text-[11px] leading-relaxed text-rose-100/35">
+              {user ? 'Create your first playlist to pin it here.' : 'Sign in to build personal playlists.'}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom User Profile Chip */}
+      <div className="mt-4 border-t border-white/[0.06] pt-3">
+        {user ? (
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-2.5 py-2 ring-1 ring-white/[0.07]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#140d13] shadow-sm">
+                {user.displayName.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-rose-50">{user.displayName}</p>
+                <p className="truncate text-[10px] text-rose-200/45">@{user.username}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded-lg p-1.5 text-rose-200/50 transition hover:bg-rose-500/15 hover:text-rose-200"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f6b8c7] to-[#f49ab2] px-3 py-2 text-xs font-semibold text-[#160d14] shadow-md shadow-rose-500/15 transition hover:brightness-105"
+          >
+            <UserIcon className="h-3.5 w-3.5" />
+            <span>Sign in / Join</span>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="relative flex min-h-screen bg-[#070508] text-white">
+      {/* Living Ambient Aurora Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className={cn(
+            'animate-aurora-a absolute -top-44 left-1/4 h-[560px] w-[560px] rounded-full blur-[150px] transition-opacity duration-1000',
+            isPlaying ? 'bg-rose-500/[0.14] opacity-100' : 'bg-rose-600/[0.08] opacity-80',
+          )}
+        />
+        <div
+          className={cn(
+            'animate-aurora-b absolute bottom-0 right-1/5 h-[500px] w-[500px] rounded-full blur-[150px] transition-opacity duration-1000',
+            isPlaying ? 'bg-pink-400/[0.12] opacity-100' : 'bg-pink-500/[0.06] opacity-75',
+          )}
+        />
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="sticky top-0 z-20 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[0.06] bg-[#0b080e]/90 px-3.5 py-5 pb-24 backdrop-blur-2xl md:flex">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* Mobile Drawer with AnimatePresence */}
+      <AnimatePresence>
+        {mobileOpen ? (
+          <div className="fixed inset-0 z-50 flex md:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: -290 }}
+              animate={{ x: 0 }}
+              exit={{ x: -290 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="relative z-10 flex w-72 flex-col border-r border-white/10 bg-[#0f0b12]/95 px-4 py-5 backdrop-blur-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="absolute right-3 top-4 rounded-full p-1.5 text-rose-200/70 hover:bg-white/5"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              {renderSidebarContent(true)}
+            </motion.aside>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Main Content */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-36 md:pb-28">
+        {/* Glass Top Bar */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/[0.05] bg-[#070508]/75 px-4 py-3.5 backdrop-blur-2xl sm:px-8">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              className="rounded-full bg-white/[0.05] p-2 text-rose-200 ring-1 ring-white/10 transition active:scale-95 md:hidden"
+            >
+              <Menu className="h-4.5 w-4.5" />
+            </button>
+
+            <div className="hidden items-center gap-1.5 md:flex">
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                type="button"
+                onClick={() => router.back()}
+                aria-label="Go back"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-rose-100/70 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                type="button"
+                onClick={() => router.forward()}
+                aria-label="Go forward"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-rose-100/70 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </motion.button>
+            </div>
+          </div>
+
+          <div className="flex flex-1 items-center justify-end gap-2.5 sm:gap-3">
+            <form onSubmit={handleSearchSubmit} className="relative w-full max-w-xs sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-rose-200/45" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search songs, artists, playlists..."
+                className="w-full rounded-full border border-white/[0.09] bg-white/[0.04] py-2 pl-9 pr-4 text-xs text-white placeholder:text-rose-100/40 backdrop-blur-md transition-all duration-200 focus:border-rose-300/45 focus:bg-white/[0.07] focus:shadow-[0_0_24px_rgba(244,114,182,0.12)] focus:outline-none sm:text-[13px]"
+              />
+            </form>
+
+            {currentSong ? (
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
+                type="button"
+                onClick={toggleStage}
+                title="Open 3D Now Playing Stage"
+                aria-label="Open 3D Now Playing Stage"
+                className="hidden h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/12 px-3.5 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.16)] transition hover:bg-rose-400/20 sm:inline-flex"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-rose-300" />
+                <span>3D Stage</span>
+              </motion.button>
+            ) : null}
+
+            {!user ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  href="/login"
+                  className="rounded-full px-3 py-1.5 text-xs font-medium text-rose-100/75 transition hover:text-white"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-full bg-[#f6b8c7] px-4 py-1.5 text-xs font-semibold text-[#180d14] shadow-md shadow-rose-500/20 transition hover:bg-[#fccbd7]"
+                >
+                  Join Free
+                </Link>
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        <motion.main
+          key={pathname}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-6 sm:px-8"
+        >
+          {children}
+        </motion.main>
+      </div>
+
+      {/* Mobile Bottom Tab Bar with spring indicator */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/[0.08] bg-[#0e0a10]/92 px-2 py-2 backdrop-blur-2xl md:hidden"
+      >
+        {mobileTabs.map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === '/'
+              ? pathname === '/'
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors',
+                active ? 'text-rose-200' : 'text-rose-100/45',
+              )}
+            >
+              {active ? (
+                <motion.span
+                  layoutId="mobile-tab-indicator"
+                  transition={springPill}
+                  className="absolute -top-2 h-0.5 w-6 rounded-full bg-rose-300 shadow-[0_0_10px_#fda4af]"
+                />
+              ) : null}
+              <Icon className="h-4.5 w-4.5" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

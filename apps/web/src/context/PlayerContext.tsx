@@ -1,0 +1,357 @@
+'use client';
+
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { api } from '@/lib/api';
+import type { Song } from '@/lib/types';
+
+export type RepeatMode = 'off' | 'all' | 'one';
+
+export interface ActiveEmbed {
+  sourceType: 'YOUTUBE' | 'TIKTOK';
+  embedUrl: string | null;
+  externalUrl: string | null;
+}
+
+interface PlayerContextValue {
+  currentSong: Song | null;
+  activeEmbed: ActiveEmbed | null;
+  isEmbedDockOpen: boolean;
+  queue: Song[];
+  currentIndex: number;
+  isPlaying: boolean;
+  isLoadingAudio: boolean;
+  currentTime: number;
+  duration: number;
+  volume: number;
+  isMuted: boolean;
+  shuffle: boolean;
+  repeatMode: RepeatMode;
+  isStageOpen: boolean;
+  isQueueOpen: boolean;
+  error: string | null;
+  playSong: (song: Song, queueSongs?: Song[]) => Promise<void>;
+  jumpToIndex: (index: number) => Promise<void>;
+  playNext: (song: Song) => void;
+  addToQueue: (song: Song) => void;
+  togglePlayPause: () => Promise<void>;
+  seekTo: (seconds: number) => void;
+  setVolume: (vol: number) => void;
+  toggleMute: () => void;
+  toggleShuffle: () => void;
+  cycleRepeatMode: () => void;
+  nextTrack: () => Promise<void>;
+  previousTrack: () => Promise<void>;
+  openStage: () => void;
+  closeStage: () => void;
+  toggleStage: () => void;
+  toggleQueue: () => void;
+  toggleEmbedDock: () => void;
+  clearError: () => void;
+}
+
+const PlayerContext = createContext<PlayerContextValue | undefined>(undefined);
+
+export function PlayerProvider({ children }: { children: React.ReactNode }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [queue, setQueue] = useState<Song[]>([]);
+  const [currentIndex, setCurrentIndex] = useState<number>(-1);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolumeState] = useState(0.8);
+  const [isMuted, setIsMuted] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>('off');
+  const [isStageOpen, setIsStageOpen] = useState(false);
+  const [isQueueOpen, setIsQueueOpen] = useState(false);
+  const [activeEmbed, setActiveEmbed] = useState<ActiveEmbed | null>(null);
+  const [isEmbedDockOpen, setIsEmbedDockOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const currentSong = currentIndex >= 0 && currentIndex < queue.length ? queue[currentIndex] : null;
+
+  const loadAndPlayIndex = useCallback(
+    async (targetQueue: Song[], idx: number) => {
+      const song = targetQueue[idx];
+      if (!song || !audioRef.current) return;
+
+      setQueue(targetQueue);
+      setCurrentIndex(idx);
+      setIsLoadingAudio(true);
+      setError(null);
+      setCurrentTime(0);
+      setDuration(song.durationSeconds || 0);
+
+      try {
+        const res = await api.getSongStream(song.id);
+        const audio = audioRef.current;
+
+        if (res.sourceType === 'YOUTUBE' || res.sourceType === 'TIKTOK') {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          setActiveEmbed({
+            sourceType: res.sourceType,
+            embedUrl: res.embedUrl,
+            externalUrl: res.externalUrl,
+          });
+          setIsEmbedDockOpen(true);
+          setIsPlaying(true);
+          return;
+        }
+
+        setActiveEmbed(null);
+        setIsEmbedDockOpen(false);
+        if (!res.streamUrl) {
+          throw new Error('No playable stream URL available for this track.');
+        }
+
+        audio.src = res.streamUrl;
+        audio.volume = isMuted ? 0 : volume;
+        await audio.play();
+        setIsPlaying(true);
+      } catch (err) {
+        setIsPlaying(false);
+        setError(err instanceof Error ? err.message : 'Unable to stream this track.');
+      } finally {
+        setIsLoadingAudio(false);
+      }
+    },
+    [isMuted, volume],
+  );
+
+  const playSong = useCallback(
+    async (song: Song, queueSongs?: Song[]) => {
+      const nextQueue = queueSongs && queueSongs.length > 0 ? queueSongs : [song];
+      const foundIndex = nextQueue.findIndex((s) => s.id === song.id);
+      const targetIndex = foundIndex >= 0 ? foundIndex : 0;
+
+      if (currentSong?.id === song.id && activeEmbed) {
+        setIsEmbedDockOpen(true);
+        return;
+      }
+
+      if (currentSong?.id === song.id && audioRef.current?.src) {
+        if (audioRef.current.paused) {
+          await audioRef.current.play();
+          setIsPlaying(true);
+        } else {
+          audioRef.current.pause();
+          setIsPlaying(false);
+        }
+        return;
+      }
+
+      await loadAndPlayIndex(nextQueue, targetIndex);
+    },
+    [activeEmbed, currentSong?.id, loadAndPlayIndex],
+  );
+
+  const jumpToIndex = useCallback(
+    async (index: number) => {
+      if (index < 0 || index >= queue.length) return;
+      await loadAndPlayIndex(queue, index);
+    },
+    [loadAndPlayIndex, queue],
+  );
+
+  const playNext = useCallback(
+    (song: Song) => {
+      setQueue((prev) => {
+        if (prev.length === 0 || currentIndex < 0) return [song];
+        const filtered = prev.filter((s, idx) => idx === currentIndex || s.id !== song.id);
+        const curPos = filtered.findIndex((s) => s.id === prev[currentIndex]?.id);
+        const insertAt = curPos >= 0 ? curPos + 1 : filtered.length;
+        const copy = [...filtered];
+        copy.splice(insertAt, 0, song);
+        return copy;
+      });
+    },
+    [currentIndex],
+  );
+
+  const addToQueue = useCallback((song: Song) => {
+    setQueue((prev) => {
+      if (prev.some((s) => s.id === song.id)) return prev;
+      return [...prev, song];
+    });
+  }, []);
+
+  const togglePlayPause = useCallback(async () => {
+    if (activeEmbed) {
+      setIsEmbedDockOpen((prev) => !prev);
+      return;
+    }
+    const audio = audioRef.current;
+    if (!audio || !currentSong) return;
+
+    if (audio.paused) {
+      try {
+        await audio.play();
+        setIsPlaying(true);
+      } catch {
+        setError('Playback was blocked by browser autoplay policy.');
+      }
+    } else {
+      audio.pause();
+      setIsPlaying(false);
+    }
+  }, [activeEmbed, currentSong]);
+
+  const seekTo = useCallback(
+    (seconds: number) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const clamped = Math.max(0, Math.min(seconds, audio.duration || duration || 0));
+      audio.currentTime = clamped;
+      setCurrentTime(clamped);
+    },
+    [duration],
+  );
+
+  const setVolume = useCallback((vol: number) => {
+    const clamped = Math.max(0, Math.min(1, vol));
+    setVolumeState(clamped);
+    setIsMuted(clamped === 0);
+    if (audioRef.current) {
+      audioRef.current.volume = clamped;
+    }
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const nextMuted = !prev;
+      if (audioRef.current) {
+        audioRef.current.volume = nextMuted ? 0 : volume;
+      }
+      return nextMuted;
+    });
+  }, [volume]);
+
+  const toggleShuffle = useCallback(() => {
+    setShuffle((prev) => !prev);
+  }, []);
+
+  const cycleRepeatMode = useCallback(() => {
+    setRepeatMode((prev) => (prev === 'off' ? 'all' : prev === 'all' ? 'one' : 'off'));
+  }, []);
+
+  const nextTrack = useCallback(async () => {
+    if (queue.length === 0) return;
+    if (shuffle && queue.length > 1) {
+      let randIdx = currentIndex;
+      while (randIdx === currentIndex) {
+        randIdx = Math.floor(Math.random() * queue.length);
+      }
+      await loadAndPlayIndex(queue, randIdx);
+      return;
+    }
+    const nextIdx = (currentIndex + 1) % queue.length;
+    await loadAndPlayIndex(queue, nextIdx);
+  }, [currentIndex, loadAndPlayIndex, queue, shuffle]);
+
+  const previousTrack = useCallback(async () => {
+    if (queue.length === 0) return;
+    if (audioRef.current && audioRef.current.currentTime > 3) {
+      audioRef.current.currentTime = 0;
+      setCurrentTime(0);
+      return;
+    }
+    const prevIdx = (currentIndex - 1 + queue.length) % queue.length;
+    await loadAndPlayIndex(queue, prevIdx);
+  }, [currentIndex, loadAndPlayIndex, queue]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const onTimeUpdate = () => setCurrentTime(audio.currentTime);
+    const onLoadedMetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setDuration(audio.duration);
+      }
+    };
+    const onEnded = () => {
+      if (repeatMode === 'one') {
+        audio.currentTime = 0;
+        void audio.play();
+        return;
+      }
+      if (queue.length > 1 && (repeatMode === 'all' || shuffle || currentIndex < queue.length - 1)) {
+        void nextTrack();
+      } else {
+        setIsPlaying(false);
+        setCurrentTime(0);
+      }
+    };
+    const onError = () => {
+      setIsPlaying(false);
+      setError('Audio stream interrupted or unavailable.');
+    };
+
+    audio.addEventListener('timeupdate', onTimeUpdate);
+    audio.addEventListener('loadedmetadata', onLoadedMetadata);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+
+    return () => {
+      audio.removeEventListener('timeupdate', onTimeUpdate);
+      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onError);
+    };
+  }, [currentIndex, nextTrack, queue.length, repeatMode, shuffle]);
+
+  return (
+    <PlayerContext.Provider
+      value={{
+        currentSong,
+        activeEmbed,
+        isEmbedDockOpen,
+        queue,
+        currentIndex,
+        isPlaying,
+        isLoadingAudio,
+        currentTime,
+        duration,
+        volume,
+        isMuted,
+        shuffle,
+        repeatMode,
+        isStageOpen,
+        isQueueOpen,
+        error,
+        playSong,
+        jumpToIndex,
+        playNext,
+        addToQueue,
+        togglePlayPause,
+        seekTo,
+        setVolume,
+        toggleMute,
+        toggleShuffle,
+        cycleRepeatMode,
+        nextTrack,
+        previousTrack,
+        openStage: () => setIsStageOpen(true),
+        closeStage: () => setIsStageOpen(false),
+        toggleStage: () => setIsStageOpen((v) => !v),
+        toggleQueue: () => setIsQueueOpen((v) => !v),
+        toggleEmbedDock: () => setIsEmbedDockOpen((v) => !v),
+        clearError: () => setError(null),
+      }}
+    >
+      <audio ref={audioRef} preload="metadata" />
+      {children}
+    </PlayerContext.Provider>
+  );
+}
+
+export function usePlayer(): PlayerContextValue {
+  const ctx = useContext(PlayerContext);
+  if (!ctx) {
+    throw new Error('usePlayer must be used within PlayerProvider');
+  }
+  return ctx;
+}

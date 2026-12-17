@@ -1,0 +1,160 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowUpDown, Play, Shuffle } from 'lucide-react';
+import { SongRow } from '@/components/SongRow';
+import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
+import { useAuth } from '@/context/AuthContext';
+import { usePlayer } from '@/context/PlayerContext';
+import { api } from '@/lib/api';
+import type { Genre, PlaylistSummary, Song } from '@/lib/types';
+
+type SortKey = 'popular' | 'newest' | 'title_asc' | 'title_desc' | 'duration';
+
+export default function SongsPage() {
+  const { user } = useAuth();
+  const { playSong } = usePlayer();
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [selectedGenre, setSelectedGenre] = useState<string>('');
+  const [sortBy, setSortBy] = useState<SortKey>('popular');
+  const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadSongs = async (genreSlug: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [songsRes, genresRes] = await Promise.all([
+        api.getSongs(genreSlug ? { genre: genreSlug } : undefined),
+        api.getGenres(),
+      ]);
+      setSongs(songsRes);
+      setGenres(genresRes);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load songs.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadSongs(selectedGenre);
+  }, [selectedGenre]);
+
+  useEffect(() => {
+    if (user) {
+      api.getPlaylists().then(setPlaylists).catch(() => setPlaylists([]));
+    }
+  }, [user]);
+
+  const sortedSongs = useMemo(() => {
+    const copy = [...songs];
+    switch (sortBy) {
+      case 'popular':
+        return copy.sort((a, b) => b.playCount - a.playCount);
+      case 'title_asc':
+        return copy.sort((a, b) => a.title.localeCompare(b.title));
+      case 'title_desc':
+        return copy.sort((a, b) => b.title.localeCompare(a.title));
+      case 'duration':
+        return copy.sort((a, b) => b.durationSeconds - a.durationSeconds);
+      case 'newest':
+      default:
+        return copy.sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+    }
+  }, [songs, sortBy]);
+
+  const handleShufflePlay = () => {
+    if (sortedSongs.length === 0) return;
+    const shuffled = [...sortedSongs].sort(() => Math.random() - 0.5);
+    void playSong(shuffled[0], shuffled);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header with Play & Shuffle pills (Image 1 inspired) */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-editorial text-3xl font-medium text-white">Songs</h1>
+          <p className="mt-1 text-xs text-rose-100/55">
+            {sortedSongs.length} tracks in TuneBloomRose
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {sortedSongs.length > 0 ? (
+            <>
+              <button
+                type="button"
+                onClick={handleShufflePlay}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#f5b4c4] px-4 py-2 text-xs font-semibold text-[#170c14] transition hover:bg-[#fcc7d4]"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+                <span>Shuffle</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void playSong(sortedSongs[0], sortedSongs)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 text-xs font-medium text-white transition hover:bg-white/10"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>Play All</span>
+              </button>
+            </>
+          ) : null}
+
+          <select
+            aria-label="Filter by genre"
+            value={selectedGenre}
+            onChange={(e) => setSelectedGenre(e.target.value)}
+            className="rounded-full border border-white/12 bg-[#141018] px-3.5 py-2 text-xs text-white focus:border-rose-300/50 focus:outline-none"
+          >
+            <option value="">All Genres</option>
+            {genres.map((g) => (
+              <option key={g.id} value={g.slug}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+
+          <div className="relative inline-flex items-center">
+            <ArrowUpDown className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-rose-300/70" />
+            <select
+              aria-label="Sort songs"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortKey)}
+              className="rounded-full border border-white/12 bg-[#141018] py-2 pl-8 pr-3.5 text-xs text-white focus:border-rose-300/50 focus:outline-none"
+            >
+              <option value="popular">Most Popular</option>
+              <option value="newest">Newest Added</option>
+              <option value="title_asc">Title (A–Z)</option>
+              <option value="title_desc">Title (Z–A)</option>
+              <option value="duration">Duration</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {error ? <ErrorBanner message={error} onRetry={() => void loadSongs(selectedGenre)} /> : null}
+
+      {loading ? (
+        <LoadingGrid count={6} />
+      ) : sortedSongs.length === 0 ? (
+        <EmptyState
+          title="No songs found"
+          description="Try clearing the genre filter or check back later for new releases."
+        />
+      ) : (
+        <div className="space-y-2">
+          {sortedSongs.map((song) => (
+            <SongRow key={song.id} song={song} queue={sortedSongs} playlists={playlists} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

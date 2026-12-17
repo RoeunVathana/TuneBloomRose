@@ -1,0 +1,191 @@
+import type {
+  AdminStats,
+  AlbumSummary,
+  ArtistSummary,
+  Genre,
+  HomeFeed,
+  PlayHistoryItem,
+  PlaylistDetail,
+  PlaylistSummary,
+  SearchResults,
+  Song,
+  User,
+} from './types';
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '');
+const TOKEN_KEY = 'tbr_access_token';
+
+export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setStoredToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (token) {
+    window.localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    window.localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getStoredToken();
+  const headers = new Headers(init.headers);
+
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers,
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (Array.isArray(data?.message)) {
+        message = data.message.join(', ');
+      } else if (typeof data?.message === 'string') {
+        message = data.message;
+      }
+    } catch {
+      // ignore non-JSON error
+    }
+    throw new ApiError(message, res.status);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  // Auth
+  register: (body: { email: string; username: string; displayName: string; password: string }) =>
+    request<{ accessToken: string; user: User }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  login: (body: { email: string; password: string }) =>
+    request<{ accessToken: string; user: User }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  me: () => request<User>('/auth/me'),
+
+  // Catalog
+  getHome: () => request<HomeFeed>('/home'),
+
+  getSongs: (params?: { genre?: string; artistId?: string; albumId?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.genre) qs.set('genre', params.genre);
+    if (params?.artistId) qs.set('artistId', params.artistId);
+    if (params?.albumId) qs.set('albumId', params.albumId);
+    const query = qs.toString();
+    return request<Song[]>(`/songs${query ? `?${query}` : ''}`);
+  },
+
+  getSongStream: (songId: string) =>
+    request<{
+      songId: string;
+      sourceType: 'UPLOAD' | 'YOUTUBE' | 'TIKTOK';
+      streamUrl: string | null;
+      externalUrl: string | null;
+      embedUrl: string | null;
+      expiresAt: string | null;
+    }>(`/songs/${songId}/stream`),
+
+  getArtists: () => request<ArtistSummary[]>('/artists'),
+  getArtist: (idOrSlug: string) =>
+    request<ArtistSummary & { albums: AlbumSummary[]; songs: Song[] }>(`/artists/${idOrSlug}`),
+
+  getAlbums: () => request<AlbumSummary[]>('/albums'),
+  getAlbum: (idOrSlug: string) =>
+    request<AlbumSummary & { songs: Song[] }>(`/albums/${idOrSlug}`),
+
+  getGenres: () => request<Genre[]>('/genres'),
+  getGenre: (slug: string) => request<Genre & { songs: Song[] }>(`/genres/${slug}`),
+
+  search: (q: string) => request<SearchResults>(`/search?q=${encodeURIComponent(q)}`),
+
+  // Library
+  getFavorites: () => request<Song[]>('/library/favorites'),
+  toggleFavorite: (songId: string) =>
+    request<{ songId: string; isFavorite: boolean }>(`/library/favorites/${songId}/toggle`, {
+      method: 'POST',
+    }),
+
+  getPlaylists: () => request<PlaylistSummary[]>('/library/playlists'),
+  getPlaylist: (id: string) => request<PlaylistDetail>(`/library/playlists/${id}`),
+  createPlaylist: (body: { name: string; description?: string; isPublic?: boolean }) =>
+    request<PlaylistSummary>('/library/playlists', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  deletePlaylist: (id: string) =>
+    request<{ deleted: boolean }>(`/library/playlists/${id}`, { method: 'DELETE' }),
+  addSongToPlaylist: (playlistId: string, songId: string) =>
+    request<{ added: boolean }>(`/library/playlists/${playlistId}/songs`, {
+      method: 'POST',
+      body: JSON.stringify({ songId }),
+    }),
+  removeSongFromPlaylist: (playlistId: string, songId: string) =>
+    request<{ removed: boolean }>(`/library/playlists/${playlistId}/songs/${songId}`, {
+      method: 'DELETE',
+    }),
+
+  getHistory: () => request<PlayHistoryItem[]>('/library/history'),
+
+  // Admin
+  getAdminStats: () => request<AdminStats>('/admin/stats'),
+  getAdminSongs: () => request<Song[]>('/admin/songs'),
+  uploadSong: (formData: FormData) =>
+    request<Song>('/admin/songs', {
+      method: 'POST',
+      body: formData,
+    }),
+  updateSong: (id: string, body: Record<string, unknown>) =>
+    request<Song>(`/admin/songs/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteSong: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/songs/${id}`, { method: 'DELETE' }),
+  createArtist: (body: { name: string; bio?: string }) =>
+    request<ArtistSummary>('/admin/artists', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  createAlbum: (body: { title: string; artistId: string; releaseYear?: number }) =>
+    request<AlbumSummary>('/admin/albums', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  createGenre: (body: { name: string; accentHex?: string }) =>
+    request<Genre>('/admin/genres', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+};
