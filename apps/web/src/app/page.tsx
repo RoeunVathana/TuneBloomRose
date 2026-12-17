@@ -356,28 +356,34 @@ export default function HomePage() {
 
           {/* ==================== DESKTOP & IPAD VIEW (md+): Spatial VisionOS Bento Layout ==================== */}
           <div className="hidden space-y-8 md:block">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[296px_minmax(0,1fr)] xl:grid-cols-[316px_minmax(0,1fr)]">
               {/* LEFT BENTO RAIL (New Releases + Continue Listening glass boxes) */}
-              <div className="flex flex-col gap-5 lg:col-span-4 xl:col-span-3">
+              <div className="flex flex-col gap-5">
                 {/* Panel 1: New Releases */}
-                <section className="glass-panel rounded-[26px] p-4">
-                  <div className="mb-3.5 flex items-center justify-between px-1">
-                    <h2 className="text-[13px] font-semibold text-white">{t('newReleases')}</h2>
+                <section className="glass-panel relative overflow-hidden rounded-[28px] p-5">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-rose-200/30 to-transparent"
+                  />
+                  <div className="mb-4 flex items-center justify-between px-0.5">
+                    <h2 className="text-sm font-semibold tracking-tight text-white">
+                      {t('newReleases')}
+                    </h2>
                     <Link
                       href="/songs"
-                      className="text-[11px] font-medium text-rose-100/50 transition hover:text-rose-200"
+                      className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-rose-100/65 transition hover:bg-rose-400/20 hover:text-rose-100"
                     >
-                      {t('today')} ⇅
+                      {t('today')}
                     </Link>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-3.5">
                     {feed.newReleases.slice(0, 2).map((song) => {
                       const active = currentSong?.id === song.id && isPlaying;
                       return (
                         <motion.div
                           key={song.id}
-                          whileHover={{ scale: 1.02 }}
+                          whileHover={{ y: -2 }}
                           whileTap={{ scale: 0.98 }}
                           onClick={() => void playSong(song, feed.newReleases)}
                           role="button"
@@ -388,7 +394,7 @@ export default function HomePage() {
                               void playSong(song, feed.newReleases);
                             }
                           }}
-                          className="media-overlay-card group relative h-[136px] cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#151019]"
+                          className="media-overlay-card group relative h-[140px] cursor-pointer overflow-hidden rounded-2xl border border-white/12 bg-[#151019] shadow-lg transition hover:border-rose-300/40"
                         >
                           {song.coverUrl ? (
                             <CoverMedia
@@ -398,16 +404,23 @@ export default function HomePage() {
                               className="h-full w-full object-cover transition duration-700 group-hover:scale-108"
                             />
                           ) : null}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#06040a]/95 via-[#08050d]/35 to-transparent" />
                           <div className="absolute bottom-3 left-3.5 right-14">
-                            <p className="line-clamp-1 text-sm font-semibold text-white">
+                            <p className="truncate text-sm font-semibold text-white">
                               <AutoText text={song.title} />
                             </p>
-                            <p className="truncate text-[11px] text-rose-100/70">
+                            <p className="mt-0.5 truncate text-[11px] text-rose-100/75">
                               {song.artist.name}
                             </p>
                           </div>
-                          <span className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#150c13] shadow-lg transition group-hover:scale-110 group-hover:bg-[#f8c1cf]">
+                          <span
+                            className={cn(
+                              'absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full shadow-lg transition duration-300',
+                              active
+                                ? 'bg-[#f8c1cf] text-[#150c13] shadow-[0_0_20px_rgba(244,114,182,0.55)]'
+                                : 'bg-white/95 text-[#150c13] group-hover:scale-110 group-hover:bg-[#f8c1cf]',
+                            )}
+                          >
                             {active ? (
                               <Pause className="h-4 w-4 fill-current" />
                             ) : (
@@ -421,18 +434,24 @@ export default function HomePage() {
                 </section>
 
                 {/* Panel 2: Continue Listening */}
-                <section className="glass-panel flex-1 rounded-[26px] p-4">
-                  <div className="mb-3 flex items-center justify-between px-1">
-                    <h2 className="text-[13px] font-semibold text-white">{t('continueListening')}</h2>
+                <section className="glass-panel relative flex-1 overflow-hidden rounded-[28px] p-5">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-rose-200/30 to-transparent"
+                  />
+                  <div className="mb-3.5 flex items-center justify-between px-0.5">
+                    <h2 className="text-sm font-semibold tracking-tight text-white">
+                      {t('continueListening')}
+                    </h2>
                     <Link
                       href="/history"
-                      className="text-[11px] font-medium text-rose-100/50 transition hover:text-rose-200"
+                      className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-rose-100/65 transition hover:bg-rose-400/20 hover:text-rose-100"
                     >
                       {t('navHistory')}
                     </Link>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     {feed.trendingSongs.slice(0, 4).map((song) => {
                       const isCurrent = currentSong?.id === song.id;
                       const active = isCurrent && isPlaying;
@@ -445,17 +464,17 @@ export default function HomePage() {
                           className={cn(
                             'group flex w-full items-center gap-3 rounded-2xl p-2 text-left transition',
                             isCurrent
-                              ? 'bg-rose-400/16 ring-1 ring-rose-300/25'
+                              ? 'bg-rose-400/16 ring-1 ring-rose-300/30'
                               : 'hover:bg-white/[0.06]',
                           )}
                         >
-                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#1a131f] ring-1 ring-white/10">
+                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#1a131f] shadow-sm ring-1 ring-white/10">
                             {song.coverUrl ? (
                               <CoverMedia
                                 src={song.coverUrl}
                                 mediaType={song.coverMediaType}
                                 alt={song.title}
-                                className="h-full w-full object-cover"
+                                className="h-full w-full object-cover transition duration-500 group-hover:scale-108"
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-rose-300">
@@ -466,21 +485,28 @@ export default function HomePage() {
                           <div className="min-w-0 flex-1">
                             <p
                               className={cn(
-                                'truncate text-xs font-semibold',
+                                'truncate text-[13px] font-semibold',
                                 isCurrent ? 'text-rose-200' : 'text-white',
                               )}
                             >
                               <AutoText text={song.title} />
                             </p>
-                            <p className="mt-0.5 truncate text-[11px] text-rose-100/50">
-                              {song.artist.name} • {formatDuration(song.durationSeconds)}
+                            <p className="mt-0.5 truncate text-[11px] text-rose-100/55">
+                              {song.artist.name} · {formatDuration(song.durationSeconds)}
                             </p>
                           </div>
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/90 text-[#150c13] shadow transition group-hover:scale-110 group-hover:bg-[#f8c1cf]">
+                          <span
+                            className={cn(
+                              'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition duration-200',
+                              active
+                                ? 'bg-[#f8c1cf] text-[#150c13] shadow-[0_0_16px_rgba(244,114,182,0.5)]'
+                                : 'bg-white/[0.09] text-white/90 ring-1 ring-white/12 group-hover:scale-105 group-hover:bg-[#f8c1cf] group-hover:text-[#150c13]',
+                            )}
+                          >
                             {active ? (
-                              <Pause className="h-3 w-3 fill-current" />
+                              <Pause className="h-3.5 w-3.5 fill-current" />
                             ) : (
-                              <Play className="ml-0.5 h-3 w-3 fill-current" />
+                              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                             )}
                           </span>
                         </motion.button>
@@ -491,7 +517,7 @@ export default function HomePage() {
               </div>
 
               {/* RIGHT MAIN STAGE (Full-Bleed Cinematic Hero Banner + "You Might Like" Poster Cards) */}
-              <div className="flex flex-col gap-6 lg:col-span-8 xl:col-span-9">
+              <div className="flex min-w-0 flex-col gap-6">
                 {/* Full-Bleed Cinematic Hero Showcase */}
                 {heroSong ? (
                   <section className="media-overlay-card glass-panel relative h-[340px] overflow-hidden rounded-[28px] lg:h-[385px]">
@@ -688,7 +714,7 @@ export default function HomePage() {
                               void playSong(song, feed.trendingSongs);
                             }
                           }}
-                          className="media-overlay-card group relative h-[220px] cursor-pointer overflow-hidden rounded-[24px] border border-white/14 bg-[#161019] shadow-[0_18px_42px_rgba(0,0,0,0.55)] transition hover:border-rose-300/40 xl:h-[240px]"
+                          className="media-overlay-card group relative h-[236px] cursor-pointer overflow-hidden rounded-[26px] border border-white/12 bg-[#161019] shadow-[0_18px_42px_rgba(0,0,0,0.5)] transition duration-300 hover:border-rose-300/45 hover:shadow-[0_24px_52px_-12px_rgba(244,114,182,0.34)] xl:h-[256px]"
                         >
                           {song.coverUrl ? (
                             <CoverMedia
@@ -698,18 +724,20 @@ export default function HomePage() {
                               className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-110"
                             />
                           ) : null}
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#07050a]/95 via-[#09060d]/35 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#06040a]/96 via-[#08050d]/42 to-black/15" />
 
-                          <div className="absolute bottom-4 left-4 right-14">
-                            {song.genre ? (
-                              <span className="glass-pill mb-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-medium text-rose-50">
-                                {getGenreLabel(song.genre, locale)}
-                              </span>
-                            ) : null}
-                            <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">
+                          {/* Sleek single-line Genre badge pinned top-left so it never wraps or crowds title */}
+                          {song.genre ? (
+                            <span className="glass-pill absolute left-3.5 top-3.5 max-w-[calc(100%-28px)] truncate whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-medium tracking-wide text-rose-50">
+                              {getGenreLabel(song.genre, locale)}
+                            </span>
+                          ) : null}
+
+                          <div className="absolute bottom-4 left-4 right-[58px]">
+                            <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
                               <AutoText text={song.title} />
                             </p>
-                            <p className="mt-0.5 truncate text-[11px] text-rose-100/65">
+                            <p className="mt-1 truncate text-[11px] font-medium text-rose-100/75">
                               {song.artist.name}
                             </p>
                           </div>
@@ -717,10 +745,10 @@ export default function HomePage() {
                           <span
                             aria-label={`Play ${song.title}`}
                             className={cn(
-                              'absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full shadow-xl transition duration-300',
+                              'absolute bottom-4 right-3.5 flex h-9 w-9 items-center justify-center rounded-full shadow-xl transition duration-300',
                               active
-                                ? 'scale-105 bg-[#f8c1cf] text-[#140b12]'
-                                : 'bg-white text-[#140b12] group-hover:scale-110 group-hover:bg-[#f8c1cf]',
+                                ? 'scale-105 bg-[#f8c1cf] text-[#140b12] shadow-[0_0_22px_rgba(244,114,182,0.55)]'
+                                : 'bg-white/95 text-[#140b12] group-hover:scale-110 group-hover:bg-[#f8c1cf]',
                             )}
                           >
                             {active ? (
@@ -752,14 +780,18 @@ export default function HomePage() {
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4 lg:grid-cols-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {feed.featuredArtists.map((artist) => (
                     <Link
                       key={artist.id}
                       href={`/artists/${artist.slug}`}
-                      className="glass-panel group flex flex-col items-center rounded-3xl p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-rose-300/35"
+                      className="glass-panel group relative flex items-center gap-4 overflow-hidden rounded-[26px] p-4 transition duration-300 hover:-translate-y-1 hover:border-rose-300/40 hover:shadow-[0_18px_40px_-14px_rgba(244,114,182,0.28)]"
                     >
-                      <div className="h-20 w-20 overflow-hidden rounded-full bg-[#19121e] ring-1 ring-rose-300/30 transition group-hover:scale-105">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-rose-200/25 to-transparent"
+                      />
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[#19121e] shadow-md ring-2 ring-rose-300/35 transition duration-300 group-hover:scale-105 group-hover:ring-rose-300/65">
                         {artist.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -773,12 +805,26 @@ export default function HomePage() {
                           </div>
                         )}
                       </div>
-                      <p className="mt-3 w-full truncate text-sm font-semibold text-white group-hover:text-rose-200">
-                        {artist.name}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-rose-100/50">
-                        {artist.songCount ?? 0} tracks
-                      </p>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[15px] font-semibold text-white transition group-hover:text-rose-200">
+                          {artist.name}
+                        </p>
+                        {artist.bio ? (
+                          <p className="mt-0.5 line-clamp-1 text-xs text-rose-100/55">
+                            <AutoText text={artist.bio} />
+                          </p>
+                        ) : null}
+                        <div className="mt-2 inline-flex items-center gap-2">
+                          <span className="rounded-full bg-rose-400/15 px-2.5 py-0.5 text-[10px] font-medium text-rose-200">
+                            {artist.songCount ?? 0} {t('tracks')}
+                          </span>
+                          {artist.albumCount ? (
+                            <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-rose-100/65">
+                              {artist.albumCount} {t('albumsCount')}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
                     </Link>
                   ))}
                 </div>
