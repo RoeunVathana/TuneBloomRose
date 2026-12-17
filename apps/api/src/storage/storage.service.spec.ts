@@ -55,4 +55,28 @@ describe('StorageService (local signed URLs)', () => {
     );
     expect(() => service.sanitizeKey('../secret.txt')).toThrow(ForbiddenException);
   });
+
+  it('initializes Cloudflare R2 driver and generates signed R2 URLs for MP3/MP4', async () => {
+    const r2Config = {
+      get: (key: string) => {
+        const map: Record<string, string> = {
+          STORAGE_DRIVER: 'r2',
+          R2_ACCOUNT_ID: 'acc123456789',
+          R2_BUCKET: 'tunebloomrose-media',
+          R2_ACCESS_KEY_ID: 'r2-access-key',
+          R2_SECRET_ACCESS_KEY: 'r2-secret-key',
+          SIGNED_URL_TTL_SECONDS: '300',
+        };
+        return map[key];
+      },
+    } as unknown as ConfigService;
+
+    const r2Service = new StorageService(r2Config);
+    expect(r2Service.getDriver()).toBe('r2');
+
+    const signed = await r2Service.getSignedUrl('videos/demo-track.mp4', 180);
+    expect(signed.url).toContain('acc123456789.r2.cloudflarestorage.com');
+    expect(signed.url).toContain('videos/demo-track.mp4');
+    expect(signed.url).toContain('X-Amz-Signature=');
+  });
 });

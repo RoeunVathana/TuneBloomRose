@@ -15,6 +15,7 @@ vi.mock('@/context/AuthContext', () => ({
 
 const basePlayerState = {
   activeEmbed: null,
+  activeVideoStream: null,
   isEmbedDockOpen: false,
   queue: [],
   currentIndex: -1,

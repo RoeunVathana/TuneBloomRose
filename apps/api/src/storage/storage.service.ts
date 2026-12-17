@@ -1,11 +1,18 @@
-import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
+
+export type StorageDriver = 'local' | 's3' | 'r2';
 
 export interface SignedUrlResult {
   url: string;
@@ -14,17 +21,19 @@ export interface SignedUrlResult {
 
 @Injectable()
 export class StorageService {
-  private readonly driver: 'local' | 's3';
+  private readonly logger = new Logger(StorageService.name);
+  private readonly driver: StorageDriver;
   private readonly localDir: string;
   private readonly signingSecret: string;
   private readonly apiPublicUrl: string;
   private readonly defaultTtlSeconds: number;
   private readonly bucket: string;
+  private readonly r2PublicUrl?: string;
   private readonly s3Client?: S3Client;
 
   constructor(private readonly config: ConfigService) {
-    const rawDriver = (this.config.get<string>('STORAGE_DRIVER') || 'local').toLowerCase();
-    this.driver = rawDriver === 's3' ? 's3' : 'local';
+    const rawDriver = (this.config.get<string>('STORAGE_DRIVER') || 'local').trim().toLowerCase();
+    this.driver = rawDriver === 'r2' ? 'r2' : rawDriver === 's3' ? 's3' : 'local';
     this.localDir = path.resolve(this.config.get<string>('LOCAL_STORAGE_DIR') || './uploads');
     this.signingSecret =
       this.config.get<string>('STORAGE_SIGNING_SECRET') || 'dev-insecure-storage-signing-secret';
@@ -33,22 +42,57 @@ export class StorageService {
       '',
     );
     this.defaultTtlSeconds = Number(this.config.get<string>('SIGNED_URL_TTL_SECONDS') || 300);
-    this.bucket = this.config.get<string>('S3_BUCKET') || 'tunebloomrose-media';
 
-    if (this.driver === 's3') {
-      const endpoint = this.config.get<string>('S3_ENDPOINT') || undefined;
+    this.bucket =
+      this.config.get<string>('R2_BUCKET')?.trim() ||
+      this.config.get<string>('S3_BUCKET')?.trim() ||
+      'tunebloomrose-media';
+
+    this.r2PublicUrl = this.config.get<string>('R2_PUBLIC_URL')?.trim().replace(/\/+$/, '') || undefined;
+
+    if (this.driver === 'r2' || this.driver === 's3') {
+      const accountId = this.config.get<string>('R2_ACCOUNT_ID')?.trim();
+      const explicitEndpoint =
+        this.config.get<string>('R2_ENDPOINT')?.trim() ||
+        this.config.get<string>('S3_ENDPOINT')?.trim();
+      const endpoint =
+        explicitEndpoint ||
+        (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : undefined);
+
+      const accessKeyId =
+        this.config.get<string>('R2_ACCESS_KEY_ID')?.trim() ||
+        this.config.get<string>('S3_ACCESS_KEY_ID')?.trim() ||
+        '';
+      const secretAccessKey =
+        this.config.get<string>('R2_SECRET_ACCESS_KEY')?.trim() ||
+        this.config.get<string>('S3_SECRET_ACCESS_KEY')?.trim() ||
+        '';
+
+      const region =
+        this.driver === 'r2'
+          ? 'auto'
+          : this.config.get<string>('S3_REGION')?.trim() || 'auto';
+
       this.s3Client = new S3Client({
-        region: this.config.get<string>('S3_REGION') || 'auto',
-        endpoint: endpoint || undefined,
+        region,
+        endpoint,
+        forcePathStyle: true,
+        // Required for AWS SDK v3.750+ compatibility with Cloudflare R2
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         credentials: {
-          accessKeyId: this.config.get<string>('S3_ACCESS_KEY_ID') || '',
-          secretAccessKey: this.config.get<string>('S3_SECRET_ACCESS_KEY') || '',
+          accessKeyId,
+          secretAccessKey,
         },
       });
+
+      this.logger.log(
+        `Storage initialized with driver=${this.driver.toUpperCase()} bucket=${this.bucket} endpoint=${endpoint || 'aws-default'}`,
+      );
     }
   }
 
-  getDriver(): 'local' | 's3' {
+  getDriver(): StorageDriver {
     return this.driver;
   }
 
@@ -63,13 +107,14 @@ export class StorageService {
   async uploadBuffer(key: string, buffer: Buffer, contentType: string): Promise<string> {
     const safeKey = this.sanitizeKey(key);
 
-    if (this.driver === 's3' && this.s3Client) {
+    if ((this.driver === 'r2' || this.driver === 's3') && this.s3Client) {
       await this.s3Client.send(
         new PutObjectCommand({
           Bucket: this.bucket,
           Key: safeKey,
           Body: buffer,
           ContentType: contentType,
+          CacheControl: 'public, max-age=31536000, immutable',
         }),
       );
       return safeKey;
@@ -83,7 +128,7 @@ export class StorageService {
 
   async deleteObject(key: string): Promise<void> {
     const safeKey = this.sanitizeKey(key);
-    if (this.driver === 's3' && this.s3Client) {
+    if ((this.driver === 'r2' || this.driver === 's3') && this.s3Client) {
       await this.s3Client.send(
         new DeleteObjectCommand({
           Bucket: this.bucket,
@@ -106,7 +151,8 @@ export class StorageService {
     const expiresEpoch = Math.floor(Date.now() / 1000) + ttlSeconds;
     const expiresAt = new Date(expiresEpoch * 1000).toISOString();
 
-    if (this.driver === 's3' && this.s3Client) {
+    if ((this.driver === 'r2' || this.driver === 's3') && this.s3Client) {
+      // Always use short-lived presigned GET URLs for private audio/video security
       const command = new GetObjectCommand({
         Bucket: this.bucket,
         Key: safeKey,
@@ -126,6 +172,13 @@ export class StorageService {
       url: `${this.apiPublicUrl}/api/storage/signed?${params.toString()}`,
       expiresAt,
     };
+  }
+
+  getPublicCoverUrlIfConfigured(key: string): string | null {
+    if (this.driver === 'r2' && this.r2PublicUrl) {
+      return `${this.r2PublicUrl}/${this.sanitizeKey(key)}`;
+    }
+    return null;
   }
 
   verifyLocalSignature(key: string, expires: number, sig: string): string {

@@ -9,7 +9,7 @@ import { StorageService } from '../storage/storage.service';
 import { CreateAlbumDto, CreateArtistDto, CreateGenreDto } from './dto/admin-metadata.dto';
 import { CreateSongDto, UpdateSongDto } from './dto/admin-song.dto';
 
-const ALLOWED_AUDIO_MIMES = new Set([
+const ALLOWED_TRACK_MIMES = new Set([
   'audio/mpeg',
   'audio/mp3',
   'audio/wav',
@@ -18,8 +18,14 @@ const ALLOWED_AUDIO_MIMES = new Set([
   'audio/flac',
   'audio/ogg',
   'audio/mp4',
+  'audio/x-m4a',
   'audio/aac',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
 ]);
+
+const VIDEO_TRACK_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
 
 const ALLOWED_COVER_MIMES = new Set([
   'image/jpeg',
@@ -30,7 +36,7 @@ const ALLOWED_COVER_MIMES = new Set([
   'video/webm',
   'video/quicktime',
 ]);
-const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_TRACK_BYTES = 100 * 1024 * 1024;
 const MAX_COVER_BYTES = 100 * 1024 * 1024;
 
 function slugify(input: string): string {
@@ -97,15 +103,19 @@ export class AdminService {
     const trimmedExternalUrl = dto.externalUrl?.trim();
 
     if (!audioFile && !trimmedExternalUrl) {
-      throw new BadRequestException('Provide either an audio file or a YouTube/TikTok link.');
+      throw new BadRequestException(
+        'Provide either an MP3/MP4/audio/video file or a YouTube/TikTok link.',
+      );
     }
 
     if (audioFile) {
-      if (!ALLOWED_AUDIO_MIMES.has(audioFile.mimetype)) {
-        throw new BadRequestException(`Unsupported audio MIME type: ${audioFile.mimetype}`);
+      if (!ALLOWED_TRACK_MIMES.has(audioFile.mimetype)) {
+        throw new BadRequestException(
+          `Unsupported track MIME type: ${audioFile.mimetype}. Allowed: MP3, WAV, FLAC, OGG, M4A, MP4, WebM, MOV.`,
+        );
       }
-      if (audioFile.size > MAX_AUDIO_BYTES) {
-        throw new BadRequestException('Audio file exceeds 50 MB limit.');
+      if (audioFile.size > MAX_TRACK_BYTES) {
+        throw new BadRequestException('Track file exceeds 100 MB limit.');
       }
     }
 
@@ -147,8 +157,12 @@ export class AdminService {
       : SongSourceType.UPLOAD;
 
     if (audioFile && !parsedExternal) {
-      const audioExt = path.extname(audioFile.originalname).toLowerCase() || '.mp3';
-      audioKey = `audio/${baseSlug}${audioExt}`;
+      const isVideoTrack =
+        VIDEO_TRACK_MIMES.has(audioFile.mimetype) ||
+        /\.(mp4|webm|mov)$/i.test(audioFile.originalname);
+      const trackExt =
+        path.extname(audioFile.originalname).toLowerCase() || (isVideoTrack ? '.mp4' : '.mp3');
+      audioKey = `${isVideoTrack ? 'videos' : 'audio'}/${baseSlug}${trackExt}`;
       const audioInfo = await this.audioProcessing.extractAudioMetadata(
         audioFile.buffer,
         audioFile.originalname,

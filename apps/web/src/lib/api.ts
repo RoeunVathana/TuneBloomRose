@@ -135,6 +135,7 @@ export const api = {
     request<{
       songId: string;
       sourceType: 'UPLOAD' | 'YOUTUBE' | 'TIKTOK';
+      mediaType?: 'audio' | 'video';
       streamUrl: string | null;
       externalUrl: string | null;
       embedUrl: string | null;

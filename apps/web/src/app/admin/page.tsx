@@ -293,7 +293,7 @@ export default function AdminDashboardPage() {
                       : 'text-rose-100/65 hover:text-white'
                   }`}
                 >
-                  Upload Audio File
+                  Upload MP3 / MP4
                 </button>
                 <button
                   type="button"
@@ -414,15 +414,32 @@ export default function AdminDashboardPage() {
               ) : (
                 <div>
                   <label className="mb-1 block text-xs text-rose-100/75">
-                    Audio File (MP3/WAV/FLAC/OGG)
+                    Audio / Video Track (MP3, MP4, WAV, FLAC, OGG, WebM, MOV — up to 100 MB)
                   </label>
                   <input
                     type="file"
                     required
-                    accept="audio/*"
-                    onChange={(e) => setAudioFile(e.target.files?.[0] || null)}
+                    accept="audio/*,video/mp4,video/webm,video/quicktime,.mp3,.mp4,.wav,.flac,.ogg,.m4a,.webm,.mov"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      if (file && file.size > MAX_COVER_BYTES) {
+                        setError('Track file must be under 100 MB.');
+                        setAudioFile(null);
+                        return;
+                      }
+                      setError(null);
+                      setAudioFile(file);
+                    }}
                     className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-xs text-rose-100 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-500/20 file:px-3 file:py-1 file:text-xs file:text-rose-200"
                   />
+                  {audioFile ? (
+                    <p className="mt-1.5 text-[11px] text-rose-200/70">
+                      {audioFile.name} ({(audioFile.size / (1024 * 1024)).toFixed(2)} MB) •{' '}
+                      {audioFile.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(audioFile.name)
+                        ? 'MP4 / Video Track'
+                        : 'Audio Track'}
+                    </p>
+                  ) : null}
                 </div>
               )}
 
@@ -616,6 +633,10 @@ export default function AdminDashboardPage() {
                             <span>TikTok</span>
                             <ExternalLink className="h-3 w-3" />
                           </a>
+                        ) : song.mediaType === 'video' ? (
+                          <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-medium text-rose-200">
+                            MP4 Video
+                          </span>
                         ) : (
                           <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-rose-100/70">
                             Audio

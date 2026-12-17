@@ -10,6 +10,7 @@ export interface SerializedSong {
   slug: string;
   durationSeconds: number;
   sourceType: SongSourceType;
+  mediaType: 'audio' | 'video';
   externalUrl: string | null;
   externalId: string | null;
   embedUrl: string | null;
@@ -61,6 +62,8 @@ export class CatalogService {
       : song.externalCoverUrl || null;
     const coverMediaType: 'image' | 'video' =
       coverKey && /\.(mp4|webm|mov)$/i.test(coverKey) ? 'video' : 'image';
+    const mediaType: 'audio' | 'video' =
+      song.audioKey && /\.(mp4|webm|mov)$/i.test(song.audioKey) ? 'video' : 'audio';
     const albumCoverUrl = song.album?.coverKey
       ? (await this.storage.getSignedUrl(song.album.coverKey, 900)).url
       : null;
@@ -71,6 +74,7 @@ export class CatalogService {
       slug: song.slug,
       durationSeconds: song.durationSeconds,
       sourceType: song.sourceType,
+      mediaType,
       externalUrl: song.externalUrl,
       externalId: song.externalId,
       embedUrl: buildEmbedUrl(song.sourceType, song.externalId),
@@ -227,6 +231,7 @@ export class CatalogService {
       return {
         songId: song.id,
         sourceType: song.sourceType,
+        mediaType: 'video' as const,
         streamUrl: null,
         externalUrl: song.externalUrl,
         embedUrl: buildEmbedUrl(song.sourceType, song.externalId),
@@ -235,10 +240,14 @@ export class CatalogService {
     }
 
     const signed = await this.storage.getSignedUrl(song.audioKey);
+    const mediaType: 'audio' | 'video' = /\.(mp4|webm|mov)$/i.test(song.audioKey)
+      ? 'video'
+      : 'audio';
 
     return {
       songId: song.id,
       sourceType: SongSourceType.UPLOAD,
+      mediaType,
       streamUrl: signed.url,
       externalUrl: null,
       embedUrl: null,

@@ -15,6 +15,7 @@ export interface ActiveEmbed {
 interface PlayerContextValue {
   currentSong: Song | null;
   activeEmbed: ActiveEmbed | null;
+  activeVideoStream: string | null;
   isEmbedDockOpen: boolean;
   queue: Song[];
   currentIndex: number;
@@ -66,6 +67,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [isStageOpen, setIsStageOpen] = useState(false);
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [activeEmbed, setActiveEmbed] = useState<ActiveEmbed | null>(null);
+  const [activeVideoStream, setActiveVideoStream] = useState<string | null>(null);
   const [isEmbedDockOpen, setIsEmbedDockOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,6 +93,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           audio.pause();
           audio.removeAttribute('src');
           audio.load();
+          setActiveVideoStream(null);
           setActiveEmbed({
             sourceType: res.sourceType,
             embedUrl: res.embedUrl,
@@ -102,9 +105,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         }
 
         setActiveEmbed(null);
-        setIsEmbedDockOpen(false);
         if (!res.streamUrl) {
           throw new Error('No playable stream URL available for this track.');
+        }
+
+        if (res.mediaType === 'video') {
+          setActiveVideoStream(res.streamUrl);
+          setIsEmbedDockOpen(true);
+        } else {
+          setActiveVideoStream(null);
+          setIsEmbedDockOpen(false);
         }
 
         audio.src = res.streamUrl;
@@ -308,6 +318,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       value={{
         currentSong,
         activeEmbed,
+        activeVideoStream,
         isEmbedDockOpen,
         queue,
         currentIndex,

@@ -49,6 +49,7 @@ export interface Song {
   slug: string;
   durationSeconds: number;
   sourceType?: SongSourceType;
+  mediaType?: 'audio' | 'video';
   externalUrl?: string | null;
   externalId?: string | null;
   embedUrl?: string | null;
@@ -120,5 +121,5 @@ export interface AdminStats {
   totalAlbums: number;
   totalUsers: number;
   totalPlays: number;
-  storageDriver: 'local' | 's3';
+  storageDriver: 'local' | 's3' | 'r2';
 }

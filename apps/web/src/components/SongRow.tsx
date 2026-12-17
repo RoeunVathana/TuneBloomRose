@@ -145,6 +145,10 @@ export function SongRow({
             <span className="rounded-full border border-fuchsia-400/30 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-medium text-fuchsia-200">
               TikTok
             </span>
+          ) : song.mediaType === 'video' ? (
+            <span className="rounded-full border border-rose-300/30 bg-rose-500/15 px-2 py-0.5 text-[10px] font-medium text-rose-200">
+              MP4
+            </span>
           ) : null}
           {song.genre ? (
             <span className="hidden rounded-full border border-rose-300/20 bg-rose-400/10 px-2 py-0.5 text-[10px] font-medium text-rose-200/85 sm:inline-block">

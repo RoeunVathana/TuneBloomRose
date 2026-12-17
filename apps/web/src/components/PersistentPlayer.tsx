@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -39,6 +39,7 @@ export function PersistentPlayer() {
   const {
     currentSong,
     activeEmbed,
+    activeVideoStream,
     isEmbedDockOpen,
     queue,
     isPlaying,
@@ -68,6 +69,21 @@ export function PersistentPlayer() {
   } = usePlayer();
 
   const [favOverride, setFavOverride] = useState<Record<string, boolean>>({});
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  // Keep muted visual MP4 video dock synced with the master audio playback & seek position
+  useEffect(() => {
+    const vid = previewVideoRef.current;
+    if (!vid || !activeVideoStream) return;
+    if (Math.abs(vid.currentTime - currentTime) > 0.6) {
+      vid.currentTime = currentTime;
+    }
+    if (isPlaying && vid.paused) {
+      void vid.play().catch(() => undefined);
+    } else if (!isPlaying && !vid.paused) {
+      vid.pause();
+    }
+  }, [activeVideoStream, currentTime, isPlaying, isEmbedDockOpen]);
 
   if (!currentSong) {
     return (
@@ -103,9 +119,9 @@ export function PersistentPlayer() {
 
   return (
     <>
-      {/* Floating YouTube / TikTok Embed Dock */}
+      {/* Floating YouTube / TikTok / MP4 Video Dock */}
       <AnimatePresence>
-        {activeEmbed && isEmbedDockOpen ? (
+        {(activeEmbed || activeVideoStream) && isEmbedDockOpen ? (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -117,11 +133,15 @@ export function PersistentPlayer() {
               <div className="flex items-center gap-2 text-xs font-medium text-rose-100">
                 <Video className="h-3.5 w-3.5 text-rose-400" />
                 <span>
-                  {activeEmbed.sourceType === 'YOUTUBE' ? 'YouTube Player' : 'TikTok Player'}
+                  {activeVideoStream
+                    ? 'MP4 Video Player'
+                    : activeEmbed?.sourceType === 'YOUTUBE'
+                      ? 'YouTube Player'
+                      : 'TikTok Player'}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                {activeEmbed.externalUrl ? (
+                {activeEmbed?.externalUrl ? (
                   <a
                     href={activeEmbed.externalUrl}
                     target="_blank"
@@ -143,7 +163,17 @@ export function PersistentPlayer() {
               </div>
             </div>
 
-            {activeEmbed.embedUrl ? (
+            {activeVideoStream ? (
+              <div className="aspect-video w-full bg-black">
+                <video
+                  ref={previewVideoRef}
+                  src={activeVideoStream}
+                  muted
+                  playsInline
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : activeEmbed?.embedUrl ? (
               <div
                 className={
                   activeEmbed.sourceType === 'TIKTOK'
@@ -163,9 +193,9 @@ export function PersistentPlayer() {
               <div className="space-y-3 p-4 text-center">
                 <p className="text-xs text-rose-100/75">
                   This short link cannot be embedded directly. Open it on{' '}
-                  {activeEmbed.sourceType === 'YOUTUBE' ? 'YouTube' : 'TikTok'} to play:
+                  {activeEmbed?.sourceType === 'YOUTUBE' ? 'YouTube' : 'TikTok'} to play:
                 </p>
-                {activeEmbed.externalUrl ? (
+                {activeEmbed?.externalUrl ? (
                   <a
                     href={activeEmbed.externalUrl}
                     target="_blank"
@@ -467,12 +497,12 @@ export function PersistentPlayer() {
                 className="rose-slider relative z-10 w-full"
               />
             </div>
-            {activeEmbed ? (
+            {activeEmbed || activeVideoStream ? (
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 type="button"
                 onClick={toggleEmbedDock}
-                aria-label="Toggle YouTube/TikTok player"
+                aria-label="Toggle video player"
                 className={cn(
                   'rounded-lg p-1.5 transition',
                   isEmbedDockOpen

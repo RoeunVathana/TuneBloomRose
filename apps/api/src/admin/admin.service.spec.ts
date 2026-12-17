@@ -153,4 +153,29 @@ describe('AdminService', () => {
       ),
     ).rejects.toThrow(BadRequestException);
   });
+
+  it('uploads an MP4 video track under videos/ prefix', async () => {
+    prisma.artist.findUnique.mockResolvedValue({ id: 'artist-1', name: 'Clara Velvet' });
+    prisma.song.create.mockResolvedValue({ id: 'song-mp4', title: 'Midnight Clip', isPublished: true });
+    catalogService.serializeSong.mockResolvedValue({
+      id: 'song-mp4',
+      title: 'Midnight Clip',
+      mediaType: 'video',
+    });
+
+    const mp4Track = {
+      mimetype: 'video/mp4',
+      size: 12 * 1024 * 1024,
+      originalname: 'midnight-clip.mp4',
+      buffer: Buffer.from('ftypmp42'),
+    } as Express.Multer.File;
+
+    await service.uploadSong({ title: 'Midnight Clip', artistId: 'artist-1' }, mp4Track);
+
+    expect(storage.uploadBuffer).toHaveBeenCalledWith(
+      expect.stringMatching(/^videos\/midnight-clip-.*\.mp4$/),
+      mp4Track.buffer,
+      'video/mp4',
+    );
+  });
 });
