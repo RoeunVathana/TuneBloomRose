@@ -277,15 +277,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
       </div>
 
-      {/* Desktop Full Sidebar (xl: 1280px+) */}
-      <aside className="sticky top-0 z-20 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.06] bg-[#0b080e]/92 px-4 py-5 backdrop-blur-2xl xl:flex">
+      {/* Desktop Fixed Full Sidebar (xl: 1280px+) — never moves on scroll */}
+      <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0b080e]/94 px-4 py-5 backdrop-blur-2xl xl:flex">
         {renderSidebarContent(false)}
       </aside>
 
-      {/* iPad / Tablet Floating Glass Pill Icon Rail (md–xl: 768px–1279px) */}
+      {/* iPad / Tablet Fixed Floating Glass Pill Icon Rail (md–xl: 768px–1279px) — never moves on scroll */}
       <aside
         aria-label="Tablet navigation rail"
-        className="sticky top-0 z-20 hidden h-screen w-[86px] shrink-0 flex-col items-center justify-between py-6 pb-28 md:flex xl:hidden"
+        className="fixed bottom-0 left-0 top-0 z-30 hidden w-[86px] flex-col items-center justify-between py-6 pb-28 md:flex xl:hidden"
       >
         <Link
           href="/"
@@ -391,10 +391,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
       </AnimatePresence>
 
-      {/* Main Content */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-44 md:pb-32 xl:pb-28">
-        {/* Glass Top Bar aligned pixel-for-pixel with main content container */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-[#070508]/80 backdrop-blur-2xl">
+      {/* Main Content (offset cleanly for fixed sidebar/rail and fixed navbar) */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pt-[62px] pb-44 md:pl-[86px] md:pt-[68px] md:pb-32 xl:pl-64 xl:pb-28">
+        {/* Fixed Glass Top Navbar — never moves on scroll */}
+        <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#070508]/85 backdrop-blur-2xl md:left-[86px] xl:left-64">
           <div className="mx-auto flex w-full max-w-[1520px] items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 md:py-3.5 xl:px-10">
             {/* Left: Mobile Brand Header OR Tablet/Desktop Back/Forward */}
             <div className="flex items-center gap-2.5">
