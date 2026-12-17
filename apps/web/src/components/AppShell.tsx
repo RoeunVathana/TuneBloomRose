@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { PageTransition } from '@/components/PageTransition';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -631,15 +632,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <motion.main
-          key={pathname}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full flex-1 px-4 py-4 sm:px-6 md:py-5 lg:px-8"
-        >
-          {children}
-        </motion.main>
+        <PageTransition pathname={pathname}>{children}</PageTransition>
       </div>
 
       {/* Mume-style Sleek 5-Tab Mobile Bottom Bar with Menu (<768px) */}
