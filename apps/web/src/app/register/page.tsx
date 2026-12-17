@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Flower2 } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { ErrorBanner } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 
@@ -47,6 +48,14 @@ export default function RegisterPage() {
             <ErrorBanner message={error} />
           </div>
         ) : null}
+
+        <GoogleSignInButton label="Sign up with Google" />
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-white/10" />
+          <span className="text-[11px] uppercase tracking-wider text-rose-100/40">or</span>
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

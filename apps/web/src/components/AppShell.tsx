@@ -227,8 +227,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {user ? (
           <div className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-2.5 py-2 ring-1 ring-white/[0.07]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#140d13] shadow-sm">
-                {user.displayName.slice(0, 1).toUpperCase()}
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#140d13] shadow-sm">
+                {user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.displayName}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user.displayName.slice(0, 1).toUpperCase()
+                )}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-rose-50">{user.displayName}</p>
@@ -490,8 +500,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-label="Account menu"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/12 transition hover:bg-white/10 sm:w-auto sm:gap-2 sm:pl-1 sm:pr-3 xl:hidden"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#150c13]">
-                    {user.displayName.slice(0, 1).toUpperCase()}
+                  <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#150c13]">
+                    {user.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.displayName}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      user.displayName.slice(0, 1).toUpperCase()
+                    )}
                   </span>
                   <span className="hidden text-xs font-medium text-rose-50 sm:inline">
                     {user.displayName.split(' ')[0]}

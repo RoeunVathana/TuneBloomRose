@@ -33,6 +33,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         email: true,
         username: true,
         displayName: true,
+        avatarUrl: true,
         role: true,
       },
     });

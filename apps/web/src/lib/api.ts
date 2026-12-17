@@ -32,6 +32,12 @@ function getApiBase(): string {
 }
 const TOKEN_KEY = 'tbr_access_token';
 
+export function getGoogleAuthStartUrl(): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const qs = origin ? `?origin=${encodeURIComponent(origin)}` : '';
+  return `${getApiBase()}/auth/google${qs}`;
+}
+
 export function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
   return window.localStorage.getItem(TOKEN_KEY);
@@ -111,6 +117,7 @@ export const api = {
     }),
 
   me: () => request<User>('/auth/me'),
+  getAuthProviders: () => request<{ google: boolean }>('/auth/providers'),
 
   // Catalog
   getHome: () => request<HomeFeed>('/home'),

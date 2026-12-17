@@ -1,19 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Flower2 } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { ErrorBanner } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 
-export default function LoginPage() {
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  google_not_configured:
+    'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env (redirect URI: http://localhost:4000/api/auth/google/callback).',
+  google_cancelled: 'Google sign-in was cancelled.',
+  google_auth_failed: 'Could not verify your Google account. Please try again.',
+};
+
+function LoginFormInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const oauthErr = searchParams.get('error');
+    if (oauthErr) {
+      setError(OAUTH_ERROR_MESSAGES[oauthErr] || 'Sign-in failed. Please try again.');
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +61,14 @@ export default function LoginPage() {
             <ErrorBanner message={error} />
           </div>
         ) : null}
+
+        <GoogleSignInButton label="Continue with Google" />
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-white/10" />
+          <span className="text-[11px] uppercase tracking-wider text-rose-100/40">or</span>
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
@@ -95,5 +119,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-md py-10" />}>
+      <LoginFormInner />
+    </Suspense>
   );
 }
