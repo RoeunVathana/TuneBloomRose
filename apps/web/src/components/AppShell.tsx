@@ -111,17 +111,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex h-full flex-col">
-      {/* Brand Emblem */}
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Brand Emblem (pinned top) */}
       <Link
         href="/"
         onClick={() => setMobileOpen(false)}
-        className="group mb-5 flex flex-col items-center gap-1.5 px-2 pt-1 text-center"
+        className="group mb-4 flex shrink-0 flex-col items-center gap-1.5 px-2 pt-1 text-center"
       >
         <motion.div
           whileHover={{ scale: 1.07 }}
           transition={springPill}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/20 via-rose-500/12 to-transparent p-1.5 shadow-[0_0_26px_rgba(244,114,182,0.24)] ring-1 ring-rose-300/35"
+          className="flex h-13 w-13 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/20 via-rose-500/12 to-transparent p-1.5 shadow-[0_0_26px_rgba(244,114,182,0.24)] ring-1 ring-rose-300/35"
         >
           <BrandLogo className="h-full w-full" />
         </motion.div>
@@ -133,141 +133,175 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </span>
       </Link>
 
-      {/* Main Nav */}
-      <nav className="space-y-1">
-        {primaryNav.map((item) => {
-          const Icon = item.icon;
-          const active = isRouteActive(item.href);
-          return (
+      {/* Scrollable Middle: Main Nav + Playlists (never clips bottom account card!) */}
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pr-0.5">
+        {/* Main Nav */}
+        <nav className="space-y-0.5">
+          {primaryNav.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  'relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors duration-200',
+                  active ? 'text-rose-50' : 'text-rose-100/65 hover:text-rose-50',
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
+                    transition={springPill}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-300/20 via-rose-400/10 to-transparent ring-1 ring-rose-300/25"
+                  />
+                ) : null}
+                <Icon
+                  className={cn(
+                    'relative z-10 h-[19px] w-[19px] shrink-0 transition-colors duration-200',
+                    active ? 'text-rose-300' : 'text-rose-100/55',
+                  )}
+                />
+                <span className="relative z-10">{t(item.labelKey)}</span>
+              </Link>
+            );
+          })}
+
+          {user ? (
             <Link
-              key={item.href}
-              href={item.href}
+              href="/profile"
               onClick={() => setMobileOpen(false)}
               className={cn(
-                'relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors duration-200',
-                active ? 'text-rose-50' : 'text-rose-100/65 hover:text-rose-50',
+                'relative mt-1 flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
+                pathname.startsWith('/profile')
+                  ? 'text-rose-50'
+                  : 'text-rose-100/70 hover:text-white',
               )}
             >
-              {active ? (
+              {pathname.startsWith('/profile') ? (
                 <motion.span
                   layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
                   transition={springPill}
                   className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-300/20 via-rose-400/10 to-transparent ring-1 ring-rose-300/25"
                 />
               ) : null}
-              <Icon
+              <UserIcon
                 className={cn(
                   'relative z-10 h-[19px] w-[19px] shrink-0 transition-colors duration-200',
-                  active ? 'text-rose-300' : 'text-rose-100/55',
+                  pathname.startsWith('/profile') ? 'text-rose-300' : 'text-rose-100/55',
                 )}
               />
-              <span className="relative z-10">{t(item.labelKey)}</span>
+              <span className="relative z-10">{t('navProfile')}</span>
             </Link>
-          );
-        })}
+          ) : null}
 
-        {user ? (
-          <Link
-            href="/profile"
-            onClick={() => setMobileOpen(false)}
-            className={cn(
-              'relative mt-1 flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
-              pathname.startsWith('/profile')
-                ? 'text-rose-50'
-                : 'text-rose-100/70 hover:text-white',
-            )}
-          >
-            {pathname.startsWith('/profile') ? (
-              <motion.span
-                layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
-                transition={springPill}
-                className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-300/20 via-rose-400/10 to-transparent ring-1 ring-rose-300/25"
-              />
-            ) : null}
-            <UserIcon
+          {user?.role === 'ADMIN' ? (
+            <Link
+              href="/admin"
+              onClick={() => setMobileOpen(false)}
               className={cn(
-                'relative z-10 h-[19px] w-[19px] shrink-0 transition-colors duration-200',
-                pathname.startsWith('/profile') ? 'text-rose-300' : 'text-rose-100/55',
+                'relative mt-1 flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
+                pathname.startsWith('/admin')
+                  ? 'text-rose-50'
+                  : 'text-rose-200/75 hover:text-white',
               )}
-            />
-            <span className="relative z-10">{t('navProfile')}</span>
-          </Link>
-        ) : null}
+            >
+              {pathname.startsWith('/admin') ? (
+                <motion.span
+                  layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
+                  transition={springPill}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-400/25 to-pink-500/10 ring-1 ring-rose-400/30"
+                />
+              ) : null}
+              <ShieldCheck className="relative z-10 h-[19px] w-[19px] shrink-0 text-rose-400" />
+              <span className="relative z-10">{t('navAdmin')}</span>
+            </Link>
+          ) : null}
+        </nav>
 
-        {user?.role === 'ADMIN' ? (
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className={cn(
-              'relative mt-1.5 flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
-              pathname.startsWith('/admin')
-                ? 'text-rose-50'
-                : 'text-rose-200/75 hover:text-white',
-            )}
-          >
-            {pathname.startsWith('/admin') ? (
-              <motion.span
-                layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
-                transition={springPill}
-                className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-400/25 to-pink-500/10 ring-1 ring-rose-400/30"
-              />
-            ) : null}
-            <ShieldCheck className="relative z-10 h-[19px] w-[19px] shrink-0 text-rose-400" />
-            <span className="relative z-10">{t('navAdmin')}</span>
-          </Link>
-        ) : null}
-      </nav>
+        {/* YOUR PLAYLISTS + */}
+        <div className="mt-4 border-t border-white/[0.06] pt-4">
+          <div className="mb-2.5 flex items-center justify-between px-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-rose-100/50">
+              {t('yourPlaylists')}
+            </span>
+            <Link
+              href="/playlists"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Create playlist"
+              className="rounded-md p-1 text-rose-200/60 transition hover:bg-white/5 hover:text-rose-200"
+            >
+              <Plus className="h-4 w-4" />
+            </Link>
+          </div>
 
-      {/* YOUR PLAYLISTS + */}
-      <div className="mt-5 flex-1 overflow-y-auto border-t border-white/[0.06] pt-4">
-        <div className="mb-3 flex items-center justify-between px-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-rose-100/50">
-            {t('yourPlaylists')}
-          </span>
-          <Link
-            href="/playlists"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Create playlist"
-            className="rounded-md p-1 text-rose-200/60 transition hover:bg-white/5 hover:text-rose-200"
-          >
-            <Plus className="h-4 w-4" />
-          </Link>
+          {user && playlists.length > 0 ? (
+            <div className="space-y-1.5 px-1">
+              {playlists.slice(0, 6).map((pl) => (
+                <Link
+                  key={pl.id}
+                  href={`/playlists/${pl.id}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-white/[0.05]"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-rose-400/30 via-pink-500/20 to-[#1a131d] text-rose-200 ring-1 ring-white/10 transition group-hover:scale-105">
+                    <ListMusic className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-rose-50/90 transition group-hover:text-rose-200">
+                      {pl.name}
+                    </p>
+                    <p className="text-xs text-rose-100/50">
+                      {pl.songCount} {t('tracks')}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="px-3">
+              <p className="text-[13px] leading-relaxed text-rose-100/45">
+                {user ? t('createFirstPlaylist') : t('signInToPlaylists')}
+              </p>
+            </div>
+          )}
         </div>
-
-        {user && playlists.length > 0 ? (
-          <div className="space-y-1.5 px-1">
-            {playlists.slice(0, 6).map((pl) => (
-              <Link
-                key={pl.id}
-                href={`/playlists/${pl.id}`}
-                onClick={() => setMobileOpen(false)}
-                className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-white/[0.05]"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-rose-400/30 via-pink-500/20 to-[#1a131d] text-rose-200 ring-1 ring-white/10 transition group-hover:scale-105">
-                  <ListMusic className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-rose-50/90 transition group-hover:text-rose-200">
-                    {pl.name}
-                  </p>
-                  <p className="text-xs text-rose-100/50">
-                    {pl.songCount} {t('tracks')}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="px-3">
-            <p className="text-[13px] leading-relaxed text-rose-100/45">
-              {user ? t('createFirstPlaylist') : t('signInToPlaylists')}
-            </p>
-          </div>
-        )}
       </div>
 
-      {/* Bottom User Profile Chip */}
-      <div className="mt-4 border-t border-white/[0.06] pt-3">
+      {/* Bottom Pinned Footer: Mobile Quick Preferences (Language + Theme) & Account Chip */}
+      <div className="pb-safe mt-3 shrink-0 space-y-2.5 border-t border-white/[0.06] pt-3">
+        {isMobile ? (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={toggleLocale}
+              className="glass-pill flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold text-rose-100 transition hover:border-rose-300/40"
+            >
+              <Globe className="h-4 w-4 text-rose-400" />
+              <span>{locale === 'en' ? 'ខ្មែរ' : 'English'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="glass-pill flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold text-rose-100 transition hover:border-rose-300/40"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="h-4 w-4 text-amber-300" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-rose-600" />
+                  <span>Dark</span>
+                </>
+              )}
+            </button>
+          </div>
+        ) : null}
+
         {user ? (
           <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/[0.07] transition hover:bg-white/[0.07]">
             <Link
@@ -457,7 +491,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="tbr-sidebar relative z-10 flex w-72 flex-col border-r border-white/10 bg-[#0f0b12]/96 px-4 py-5 backdrop-blur-2xl"
+              className="tbr-sidebar relative z-10 flex h-[100dvh] w-72 flex-col border-r border-white/10 bg-[#0f0b12]/96 px-4 py-4 backdrop-blur-2xl"
             >
               <button
                 type="button"
@@ -549,27 +583,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
               </form>
 
-              {/* Language Switcher (EN / ខ្មែរ) */}
+              {/* Language Switcher (Tablet & Desktop top bar; moved into Menu Drawer on Phone) */}
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 type="button"
                 onClick={toggleLocale}
                 title={t('switchLang')}
                 aria-label={t('switchLang')}
-                className="glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold text-rose-100 transition hover:border-rose-300/40 sm:px-3"
+                className="glass-pill hidden h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold text-rose-100 transition hover:border-rose-300/40 md:inline-flex"
               >
                 <Globe className="h-3.5 w-3.5 text-rose-400" />
                 <span>{locale === 'en' ? 'ខ្មែរ' : 'EN'}</span>
               </motion.button>
 
-              {/* Theme Switcher (Dark / Light Mode) */}
+              {/* Theme Switcher (Tablet & Desktop top bar; moved into Menu Drawer on Phone) */}
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 type="button"
                 onClick={toggleTheme}
                 title={theme === 'dark' ? t('lightMode') : t('darkMode')}
                 aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
-                className="glass-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-rose-200 transition hover:border-rose-300/40"
+                className="glass-pill hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-rose-200 transition hover:border-rose-300/40 md:flex"
               >
                 {theme === 'dark' ? (
                   <Sun className="h-4 w-4 text-amber-300" />
