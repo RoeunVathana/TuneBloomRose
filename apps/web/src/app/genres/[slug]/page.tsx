@@ -35,13 +35,15 @@ export default function GenreDetailPage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Genres
       </Link>
 
-      <div className="rounded-3xl border border-rose-500/20 bg-[#17111a] p-6">
+      <div className="glass-panel rounded-3xl p-6 sm:p-8">
         <span
-          className="inline-block h-2.5 w-12 rounded-full"
+          className="inline-block h-2.5 w-14 rounded-full"
           style={{ backgroundColor: genre.accentHex }}
         />
-        <h1 className="mt-3 text-2xl font-bold text-white">{genre.name}</h1>
-        <p className="mt-1 text-xs text-rose-100/60">{genre.songs.length} tracks</p>
+        <h1 className="font-editorial mt-4 text-3xl font-medium text-white sm:text-4xl">
+          {genre.name}
+        </h1>
+        <p className="mt-1.5 text-xs text-rose-100/60">{genre.songs.length} tracks</p>
       </div>
 
       {genre.songs.length === 0 ? (

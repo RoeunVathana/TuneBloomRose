@@ -51,8 +51,8 @@ function SearchInner() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Search</h1>
-        <p className="text-sm text-rose-100/60">Find songs, artists, albums, and genres.</p>
+        <h1 className="font-editorial text-3xl font-medium text-white">Search</h1>
+        <p className="mt-1 text-sm text-rose-100/60">Find songs, artists, albums, and genres.</p>
       </div>
 
       <div className="relative max-w-xl">
@@ -62,7 +62,7 @@ function SearchInner() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Type a song title, artist, album, or genre..."
-          className="w-full rounded-2xl border border-rose-500/25 bg-[#17111a] py-3 pl-11 pr-4 text-sm text-white placeholder:text-rose-100/40 focus:border-rose-400 focus:outline-none"
+          className="glass-panel w-full rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-rose-100/40 focus:border-rose-300/50 focus:outline-none"
         />
       </div>
 
@@ -101,10 +101,10 @@ function SearchInner() {
                   <Link
                     key={artist.id}
                     href={`/artists/${artist.slug}`}
-                    className="rounded-2xl border border-white/10 bg-[#17111a] p-4 hover:border-rose-400/40"
+                    className="glass-panel rounded-3xl p-5 transition hover:-translate-y-0.5 hover:border-rose-300/35"
                   >
                     <p className="font-semibold text-white">{artist.name}</p>
-                    <p className="text-xs text-rose-100/55">{artist.songCount ?? 0} songs</p>
+                    <p className="mt-1 text-xs text-rose-100/55">{artist.songCount ?? 0} songs</p>
                   </Link>
                 ))}
               </div>
@@ -119,10 +119,10 @@ function SearchInner() {
                   <Link
                     key={album.id}
                     href={`/albums/${album.slug}`}
-                    className="rounded-2xl border border-white/10 bg-[#17111a] p-4 hover:border-rose-400/40"
+                    className="glass-panel rounded-3xl p-5 transition hover:-translate-y-0.5 hover:border-rose-300/35"
                   >
                     <p className="font-semibold text-white">{album.title}</p>
-                    <p className="text-xs text-rose-100/55">{album.artist?.name}</p>
+                    <p className="mt-1 text-xs text-rose-100/55">{album.artist?.name}</p>
                   </Link>
                 ))}
               </div>

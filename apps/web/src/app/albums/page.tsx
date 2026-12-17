@@ -29,10 +29,10 @@ export default function AlbumsPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold text-white">Albums</h1>
-        <p className="text-sm text-rose-100/60">Curated collections and full releases.</p>
+        <h1 className="font-editorial text-3xl font-medium text-white">Albums</h1>
+        <p className="mt-1 text-sm text-rose-100/60">Curated collections and full releases.</p>
       </div>
 
       {error ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
@@ -42,25 +42,29 @@ export default function AlbumsPage() {
       ) : albums.length === 0 ? (
         <EmptyState title="No albums yet" description="Albums will appear here once published." />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {albums.map((album) => (
             <Link
               key={album.id}
               href={`/albums/${album.slug}`}
-              className="group rounded-2xl border border-white/10 bg-[#17111a] p-4 transition hover:border-rose-400/40 hover:bg-[#1e1522]"
+              className="glass-panel group rounded-3xl p-5 transition duration-300 hover:-translate-y-1 hover:border-rose-300/35"
             >
-              <div className="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-rose-500/25 to-pink-600/20">
+              <div className="flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500/25 to-pink-600/20 ring-1 ring-white/10">
                 {album.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={album.coverUrl} alt={album.title} className="h-full w-full object-cover" />
+                  <img
+                    src={album.coverUrl}
+                    alt={album.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
                 ) : (
                   <Disc3 className="h-12 w-12 text-rose-300/70" />
                 )}
               </div>
-              <h2 className="mt-3 truncate font-semibold text-white group-hover:text-rose-300">
+              <h2 className="mt-4 truncate text-base font-semibold text-white transition group-hover:text-rose-200">
                 {album.title}
               </h2>
-              <p className="mt-0.5 text-xs text-rose-100/60">
+              <p className="mt-1 text-xs text-rose-100/60">
                 {album.artist?.name} {album.releaseYear ? `• ${album.releaseYear}` : ''} •{' '}
                 {album.songCount ?? 0} tracks
               </p>

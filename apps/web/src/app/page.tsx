@@ -535,7 +535,7 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="glass-panel space-y-1.5 rounded-3xl p-3 sm:p-4">
                 {feed.trendingSongs.slice(0, 5).map((song, idx) => {
                   const isCurrent = currentSong?.id === song.id;
                   const isThisPlaying = isCurrent && isPlaying;
@@ -548,10 +548,10 @@ export default function HomePage() {
                       transition={{ duration: 0.35, delay: 0.06 + idx * 0.04, ease: easeLuxury }}
                       whileHover={{ x: 4 }}
                       className={cn(
-                        'group flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors',
+                        'group flex items-center gap-3.5 rounded-2xl px-3 py-2.5 transition-colors',
                         isCurrent
-                          ? 'bg-rose-400/14 ring-1 ring-rose-300/25'
-                          : 'bg-white/[0.02] hover:bg-white/[0.05] lg:bg-transparent',
+                          ? 'bg-rose-400/15 ring-1 ring-rose-300/25'
+                          : 'hover:bg-white/[0.05]',
                       )}
                     >
                       <div className="flex w-5 items-center justify-center">

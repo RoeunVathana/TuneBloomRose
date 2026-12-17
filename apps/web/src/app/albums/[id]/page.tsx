@@ -37,9 +37,9 @@ export default function AlbumDetailPage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Albums
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-rose-500/20 bg-[#17111a] p-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500/35 to-pink-600/25">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-6 rounded-3xl p-6 sm:p-8">
+        <div className="flex items-center gap-5">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500/35 to-pink-600/25 ring-1 ring-white/15 sm:h-24 sm:w-24">
             {album.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={album.coverUrl} alt={album.title} className="h-full w-full object-cover" />
@@ -48,8 +48,8 @@ export default function AlbumDetailPage() {
             )}
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white">{album.title}</h1>
-            <p className="mt-1 text-sm text-rose-100/70">
+            <h1 className="font-editorial text-3xl font-medium text-white sm:text-4xl">{album.title}</h1>
+            <p className="mt-1.5 text-sm text-rose-100/70">
               {album.artist?.name} {album.releaseYear ? `• ${album.releaseYear}` : ''}
             </p>
           </div>
@@ -59,9 +59,9 @@ export default function AlbumDetailPage() {
           <button
             type="button"
             onClick={() => void playSong(album.songs[0], album.songs)}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-6 py-2.5 text-sm font-semibold text-[#170c14] shadow-lg shadow-rose-500/25 transition hover:brightness-105"
           >
-            <Play className="h-4 w-4 fill-white" /> Play Album
+            <Play className="h-4 w-4 fill-current" /> Play Album
           </button>
         ) : null}
       </div>

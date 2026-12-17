@@ -47,10 +47,10 @@ export default function FavoritesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold text-white">Favorites</h1>
-        <p className="text-sm text-rose-100/60">Tracks you have hearted.</p>
+        <h1 className="font-editorial text-3xl font-medium text-white">Liked Songs</h1>
+        <p className="mt-1 text-sm text-rose-100/60">Tracks you have hearted.</p>
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}

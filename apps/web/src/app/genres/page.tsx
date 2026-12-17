@@ -20,10 +20,10 @@ export default function GenresPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold text-white">Genres</h1>
-        <p className="text-sm text-rose-100/60">Explore moods and sonic palettes.</p>
+        <h1 className="font-editorial text-3xl font-medium text-white">Genres</h1>
+        <p className="mt-1 text-sm text-rose-100/60">Explore moods and sonic palettes.</p>
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}
@@ -33,19 +33,21 @@ export default function GenresPage() {
       ) : genres.length === 0 ? (
         <EmptyState title="No genres yet" description="Genres will appear here once created." />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {genres.map((genre) => (
             <Link
               key={genre.id}
               href={`/genres/${genre.slug}`}
-              className="rounded-2xl border border-white/10 bg-[#17111a] p-5 transition hover:border-rose-400/40"
+              className="glass-panel group rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:border-rose-300/35"
             >
               <span
-                className="inline-block h-2.5 w-10 rounded-full"
+                className="inline-block h-2.5 w-12 rounded-full shadow-sm"
                 style={{ backgroundColor: genre.accentHex }}
               />
-              <h2 className="mt-3 text-lg font-semibold text-white">{genre.name}</h2>
-              <p className="mt-0.5 text-xs text-rose-100/55">{genre.songCount ?? 0} songs</p>
+              <h2 className="mt-4 text-lg font-semibold text-white transition group-hover:text-rose-200">
+                {genre.name}
+              </h2>
+              <p className="mt-1 text-xs text-rose-100/55">{genre.songCount ?? 0} songs</p>
             </Link>
           ))}
         </div>

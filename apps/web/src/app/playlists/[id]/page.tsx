@@ -49,22 +49,24 @@ export default function PlaylistDetailPage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Playlists
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-rose-500/20 bg-[#17111a] p-6">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-5 rounded-3xl p-6 sm:p-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">{playlist.name}</h1>
+          <h1 className="font-editorial text-3xl font-medium text-white sm:text-4xl">
+            {playlist.name}
+          </h1>
           {playlist.description ? (
-            <p className="mt-1 text-sm text-rose-100/70">{playlist.description}</p>
+            <p className="mt-1.5 text-sm text-rose-100/70">{playlist.description}</p>
           ) : null}
-          <p className="mt-1 text-xs text-rose-100/50">{playlist.songs.length} tracks</p>
+          <p className="mt-2 text-xs text-rose-100/50">{playlist.songs.length} tracks</p>
         </div>
 
         {playlist.songs.length > 0 ? (
           <button
             type="button"
             onClick={() => void playSong(playlist.songs[0], playlist.songs)}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-6 py-2.5 text-sm font-semibold text-[#170c14] shadow-lg shadow-rose-500/25 transition hover:brightness-105"
           >
-            <Play className="h-4 w-4 fill-white" /> Play All
+            <Play className="h-4 w-4 fill-current" /> Play All
           </button>
         ) : null}
       </div>

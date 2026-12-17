@@ -85,18 +85,18 @@ export default function PlaylistsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold text-white">Your Playlists</h1>
-        <p className="text-sm text-rose-100/60">Create and curate personal collections.</p>
+        <h1 className="font-editorial text-3xl font-medium text-white">Your Playlists</h1>
+        <p className="mt-1 text-sm text-rose-100/60">Create and curate personal collections.</p>
       </div>
 
       <form
         onSubmit={handleCreate}
-        className="flex flex-col gap-3 rounded-2xl border border-rose-500/20 bg-[#17111a] p-4 sm:flex-row sm:items-end"
+        className="glass-panel flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-end sm:p-6"
       >
         <div className="flex-1">
-          <label htmlFor="pl-name" className="mb-1 block text-xs text-rose-100/70">
+          <label htmlFor="pl-name" className="mb-2 block text-xs font-medium text-rose-100/75">
             Playlist Name
           </label>
           <input
@@ -106,11 +106,11 @@ export default function PlaylistsPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Morning Bloom"
-            className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-sm text-white focus:border-rose-400 focus:outline-none"
+            className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-3 text-sm text-white placeholder:text-rose-100/35 focus:border-rose-300/50 focus:outline-none"
           />
         </div>
         <div className="flex-1">
-          <label htmlFor="pl-desc" className="mb-1 block text-xs text-rose-100/70">
+          <label htmlFor="pl-desc" className="mb-2 block text-xs font-medium text-rose-100/75">
             Description (optional)
           </label>
           <input
@@ -119,13 +119,13 @@ export default function PlaylistsPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Gentle tracks for focus"
-            className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-sm text-white focus:border-rose-400 focus:outline-none"
+            className="w-full rounded-2xl border border-white/10 bg-[#100b14] px-4 py-3 text-sm text-white placeholder:text-rose-100/35 focus:border-rose-300/50 focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={creating}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-2 text-sm font-semibold text-white"
+          className="inline-flex h-[46px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-6 text-sm font-semibold text-[#170c14] shadow-md shadow-rose-500/20 transition hover:brightness-105"
         >
           <Plus className="h-4 w-4" />
           <span>{creating ? 'Creating...' : 'Create'}</span>
@@ -142,27 +142,31 @@ export default function PlaylistsPage() {
           description="Use the form above to create your first playlist."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {playlists.map((pl) => (
             <div
               key={pl.id}
-              className="flex items-start justify-between gap-3 rounded-2xl border border-white/10 bg-[#17111a] p-5 transition hover:border-rose-400/35"
+              className="glass-panel flex items-start justify-between gap-4 rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:border-rose-300/35"
             >
               <Link href={`/playlists/${pl.id}`} className="min-w-0 flex-1">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-400/15 text-rose-300 ring-1 ring-rose-300/25">
                   <ListMusic className="h-5 w-5" />
                 </div>
-                <h2 className="truncate font-semibold text-white hover:text-rose-300">{pl.name}</h2>
+                <h2 className="truncate text-base font-semibold text-white transition hover:text-rose-200">
+                  {pl.name}
+                </h2>
                 {pl.description ? (
-                  <p className="mt-1 line-clamp-2 text-xs text-rose-100/60">{pl.description}</p>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-rose-100/60">
+                    {pl.description}
+                  </p>
                 ) : null}
-                <p className="mt-2 text-xs text-rose-200/50">{pl.songCount} songs</p>
+                <p className="mt-3 text-xs text-rose-200/50">{pl.songCount} songs</p>
               </Link>
               <button
                 type="button"
                 onClick={() => void handleDelete(pl.id)}
                 aria-label={`Delete ${pl.name}`}
-                className="rounded-lg p-1.5 text-rose-100/40 transition hover:bg-rose-500/15 hover:text-rose-400"
+                className="rounded-xl p-2 text-rose-100/40 transition hover:bg-rose-500/15 hover:text-rose-400"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

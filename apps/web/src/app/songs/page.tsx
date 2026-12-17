@@ -149,7 +149,7 @@ export default function SongsPage() {
           description="Try clearing the genre filter or check back later for new releases."
         />
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {sortedSongs.map((song) => (
             <SongRow key={song.id} song={song} queue={sortedSongs} playlists={playlists} />
           ))}
