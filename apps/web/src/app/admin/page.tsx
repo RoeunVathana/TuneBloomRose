@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Check,
+  Crop,
   ExternalLink,
   Eye,
   EyeOff,
@@ -17,6 +18,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { ImageCropModal, isCroppableImage } from '@/components/ImageCropModal';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -49,27 +51,45 @@ export default function AdminDashboardPage() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+  const [pendingCoverCrop, setPendingCoverCrop] = useState<File | null>(null);
+  const [rawCoverSource, setRawCoverSource] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const MAX_COVER_BYTES = 100 * 1024 * 1024;
 
-  const handleCoverChange = (file: File | null) => {
+  const applyCoverFile = (file: File | null) => {
     if (coverPreviewUrl) {
       URL.revokeObjectURL(coverPreviewUrl);
       setCoverPreviewUrl(null);
     }
     if (!file) {
       setCoverFile(null);
-      return;
-    }
-    if (file.size > MAX_COVER_BYTES) {
-      setError('Cover file must be under 100 MB.');
-      setCoverFile(null);
+      setRawCoverSource(null);
       return;
     }
     setError(null);
     setCoverFile(file);
     setCoverPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleCoverChange = (file: File | null) => {
+    if (!file) {
+      applyCoverFile(null);
+      return;
+    }
+    if (file.size > MAX_COVER_BYTES) {
+      setError('Cover file must be under 100 MB.');
+      applyCoverFile(null);
+      return;
+    }
+    setError(null);
+    if (isCroppableImage(file)) {
+      setRawCoverSource(file);
+      setPendingCoverCrop(file);
+    } else {
+      setRawCoverSource(null);
+      applyCoverFile(file);
+    }
   };
 
   const detectedPlatform = /youtu\.be|youtube\.com/i.test(externalUrl)
@@ -564,7 +584,10 @@ export default function AdminDashboardPage() {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-                  onChange={(e) => handleCoverChange(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    handleCoverChange(e.target.files?.[0] || null);
+                    e.target.value = '';
+                  }}
                   className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-xs text-rose-100 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-500/20 file:px-3 file:py-1 file:text-xs file:text-rose-200"
                 />
                 {coverPreviewUrl && coverFile ? (
@@ -596,9 +619,19 @@ export default function AdminDashboardPage() {
                           ? 'Looping Video Cover'
                           : coverFile.type === 'image/gif'
                             ? 'Animated GIF Cover'
-                            : 'Image Cover'}
+                            : 'Cropped Image Cover'}
                       </p>
                     </div>
+                    {rawCoverSource ? (
+                      <button
+                        type="button"
+                        onClick={() => setPendingCoverCrop(rawCoverSource)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-400/20 px-3 py-1.5 text-[11px] font-medium text-rose-200 transition hover:bg-rose-400/30"
+                      >
+                        <Crop className="h-3.5 w-3.5" />
+                        <span>{t('recropLabel')}</span>
+                      </button>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -977,6 +1010,19 @@ export default function AdminDashboardPage() {
           </section>
         </>
       )}
+
+      {/* Interactive 1:1 Cover Art Cropper before Upload */}
+      <ImageCropModal
+        file={pendingCoverCrop}
+        shape="square"
+        outputSize={1024}
+        title={t('cropCover')}
+        onCancel={() => setPendingCoverCrop(null)}
+        onConfirm={(croppedFile) => {
+          setPendingCoverCrop(null);
+          applyCoverFile(croppedFile);
+        }}
+      />
     </div>
   );
 }

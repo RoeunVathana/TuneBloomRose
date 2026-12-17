@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import {
   Camera,
   Check,
+  Crop,
   ExternalLink,
   Eye,
   EyeOff,
@@ -22,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { CoverMedia } from '@/components/CoverMedia';
+import { ImageCropModal, isCroppableImage } from '@/components/ImageCropModal';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { usePlayer } from '@/context/PlayerContext';
@@ -70,6 +72,9 @@ export default function ProfilePage() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+  const [pendingAvatarCrop, setPendingAvatarCrop] = useState<File | null>(null);
+  const [pendingCoverCrop, setPendingCoverCrop] = useState<File | null>(null);
+  const [rawCoverSource, setRawCoverSource] = useState<File | null>(null);
   const [uploadingSong, setUploadingSong] = useState(false);
 
   // Inline edit song state
@@ -119,12 +124,7 @@ export default function ProfilePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, user]);
 
-  const handleAvatarFileChange = async (file: File | null) => {
-    if (!file) return;
-    if (file.size > MAX_AVATAR_BYTES) {
-      setError('Profile photo must be under 10 MB.');
-      return;
-    }
+  const uploadAvatarFile = async (file: File) => {
     setUploadingAvatar(true);
     setError(null);
     setSuccessMsg(null);
@@ -139,6 +139,20 @@ export default function ProfilePage() {
       setError(err instanceof Error ? err.message : 'Failed to upload profile photo.');
     } finally {
       setUploadingAvatar(false);
+    }
+  };
+
+  const handleAvatarFileChange = (file: File | null) => {
+    if (!file) return;
+    if (file.size > MAX_AVATAR_BYTES) {
+      setError('Profile photo must be under 10 MB.');
+      return;
+    }
+    setError(null);
+    if (isCroppableImage(file)) {
+      setPendingAvatarCrop(file);
+    } else {
+      void uploadAvatarFile(file);
     }
   };
 
@@ -185,23 +199,39 @@ export default function ProfilePage() {
     }
   };
 
-  const handleCoverChange = (file: File | null) => {
+  const applyCoverFile = (file: File | null) => {
     if (coverPreviewUrl) {
       URL.revokeObjectURL(coverPreviewUrl);
       setCoverPreviewUrl(null);
     }
     if (!file) {
       setCoverFile(null);
-      return;
-    }
-    if (file.size > MAX_MEDIA_BYTES) {
-      setError('Cover media must be under 100 MB.');
-      setCoverFile(null);
+      setRawCoverSource(null);
       return;
     }
     setError(null);
     setCoverFile(file);
     setCoverPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleCoverChange = (file: File | null) => {
+    if (!file) {
+      applyCoverFile(null);
+      return;
+    }
+    if (file.size > MAX_MEDIA_BYTES) {
+      setError('Cover media must be under 100 MB.');
+      applyCoverFile(null);
+      return;
+    }
+    setError(null);
+    if (isCroppableImage(file)) {
+      setRawCoverSource(file);
+      setPendingCoverCrop(file);
+    } else {
+      setRawCoverSource(null);
+      applyCoverFile(file);
+    }
   };
 
   const handleUploadMySong = async (e: React.FormEvent) => {
@@ -362,7 +392,10 @@ export default function ProfilePage() {
                     ref={avatarInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
-                    onChange={(e) => void handleAvatarFileChange(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                      handleAvatarFileChange(e.target.files?.[0] || null);
+                      e.target.value = '';
+                    }}
                     className="hidden"
                   />
                   <button
@@ -588,20 +621,35 @@ export default function ProfilePage() {
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-                      onChange={(e) => handleCoverChange(e.target.files?.[0] || null)}
+                      onChange={(e) => {
+                        handleCoverChange(e.target.files?.[0] || null);
+                        e.target.value = '';
+                      }}
                       className="w-full rounded-xl border border-rose-500/20 bg-[#110c14] px-3 py-2 text-xs text-rose-100 file:mr-3 file:rounded-full file:border-0 file:bg-rose-400/20 file:px-3 file:py-1 file:text-xs file:text-rose-200"
                     />
                     {coverPreviewUrl && coverFile ? (
-                      <div className="mt-2.5 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-2">
-                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg">
-                          <CoverMedia
-                            src={coverPreviewUrl}
-                            mediaType={coverFile.type.startsWith('video/') ? 'video' : 'image'}
-                            alt="Cover preview"
-                            className="h-full w-full object-cover"
-                          />
+                      <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-2">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                            <CoverMedia
+                              src={coverPreviewUrl}
+                              mediaType={coverFile.type.startsWith('video/') ? 'video' : 'image'}
+                              alt="Cover preview"
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <p className="truncate text-xs text-rose-100/80">{coverFile.name}</p>
                         </div>
-                        <p className="truncate text-xs text-rose-100/80">{coverFile.name}</p>
+                        {rawCoverSource ? (
+                          <button
+                            type="button"
+                            onClick={() => setPendingCoverCrop(rawCoverSource)}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-400/20 px-3 py-1 text-[11px] font-medium text-rose-200 transition hover:bg-rose-400/30"
+                          >
+                            <Crop className="h-3 w-3" />
+                            <span>{t('recropLabel')}</span>
+                          </button>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
@@ -936,6 +984,31 @@ export default function ProfilePage() {
           )}
         </>
       )}
+
+      {/* Interactive Image Cropper Modals (Avatar 1:1 Circle & Cover 1:1 Square) */}
+      <ImageCropModal
+        file={pendingAvatarCrop}
+        shape="circle"
+        outputSize={512}
+        title={t('cropAvatar')}
+        onCancel={() => setPendingAvatarCrop(null)}
+        onConfirm={(croppedFile) => {
+          setPendingAvatarCrop(null);
+          void uploadAvatarFile(croppedFile);
+        }}
+      />
+
+      <ImageCropModal
+        file={pendingCoverCrop}
+        shape="square"
+        outputSize={1024}
+        title={t('cropCover')}
+        onCancel={() => setPendingCoverCrop(null)}
+        onConfirm={(croppedFile) => {
+          setPendingCoverCrop(null);
+          applyCoverFile(croppedFile);
+        }}
+      />
     </div>
   );
 }
