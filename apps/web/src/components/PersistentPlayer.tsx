@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { AutoText } from '@/components/AutoText';
 import { CoverMedia } from '@/components/CoverMedia';
 import { usePlayer } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -268,7 +269,7 @@ export function PersistentPlayer() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className={cn('truncate text-xs font-medium', active ? 'text-rose-200' : 'text-white')}>
-                        {song.title}
+                        <AutoText text={song.title} />
                       </p>
                       <p className="truncate text-[11px] text-rose-100/50">{song.artist.name}</p>
                     </div>
@@ -342,7 +343,7 @@ export function PersistentPlayer() {
                 onClick={openStage}
                 className="block max-w-full truncate text-left text-[13px] font-semibold text-white transition hover:text-rose-200"
               >
-                {currentSong.title}
+                <AutoText text={currentSong.title} />
               </button>
               <Link
                 href={`/artists/${currentSong.artist.slug}`}

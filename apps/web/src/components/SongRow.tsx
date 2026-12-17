@@ -17,6 +17,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { AutoText } from '@/components/AutoText';
 import { CoverMedia } from '@/components/CoverMedia';
 import { usePlayer } from '@/context/PlayerContext';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -184,7 +185,7 @@ export function SongRow({
             </span>
           ) : null}
           <p className={cn('truncate text-sm font-semibold', isCurrent ? 'text-rose-200' : 'text-white')}>
-            {song.title}
+            <AutoText text={song.title} />
           </p>
           {song.sourceType === 'YOUTUBE' ? (
             <span className="rounded-full border border-red-400/30 bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-200">
@@ -213,7 +214,7 @@ export function SongRow({
             <>
               <span>•</span>
               <Link href={`/albums/${song.album.slug}`} className="truncate hover:text-rose-200 hover:underline">
-                {song.album.title}
+                <AutoText text={song.album.title} />
               </Link>
             </>
           ) : null}

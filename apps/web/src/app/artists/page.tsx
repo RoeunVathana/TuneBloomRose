@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AutoText } from '@/components/AutoText';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { api } from '@/lib/api';
 import type { ArtistSummary } from '@/lib/types';
@@ -72,7 +73,7 @@ export default function ArtistsPage() {
               </div>
               {artist.bio ? (
                 <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-rose-100/65">
-                  {artist.bio}
+                  <AutoText text={artist.bio} />
                 </p>
               ) : null}
             </Link>

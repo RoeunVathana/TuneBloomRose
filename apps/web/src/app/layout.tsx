@@ -11,6 +11,7 @@ import { PersistentPlayer } from '@/components/PersistentPlayer';
 import { AuthProvider } from '@/context/AuthContext';
 import { PlayerProvider } from '@/context/PlayerContext';
 import { PreferencesProvider } from '@/context/PreferencesContext';
+import { TranslationProvider } from '@/context/TranslationContext';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -53,13 +54,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         <PreferencesProvider>
-          <AuthProvider>
-            <PlayerProvider>
-              <AppShell>{children}</AppShell>
-              <PersistentPlayer />
-              <NowPlayingStage />
-            </PlayerProvider>
-          </AuthProvider>
+          <TranslationProvider>
+            <AuthProvider>
+              <PlayerProvider>
+                <AppShell>{children}</AppShell>
+                <PersistentPlayer />
+                <NowPlayingStage />
+              </PlayerProvider>
+            </AuthProvider>
+          </TranslationProvider>
         </PreferencesProvider>
       </body>
     </html>

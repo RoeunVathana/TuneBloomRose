@@ -32,6 +32,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { AutoText } from '@/components/AutoText';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CoverMedia, isVideoCover } from '@/components/CoverMedia';
 import { useAuth } from '@/context/AuthContext';
@@ -425,7 +426,7 @@ export function NowPlayingStage() {
 
                       <div className="mt-3.5 px-1">
                         <p className="font-editorial truncate text-lg font-semibold text-white sm:text-xl">
-                          {song.title}
+                          <AutoText text={song.title} />
                         </p>
                         <p className="mt-0.5 truncate text-xs text-rose-200/75">{song.artist.name}</p>
                         <div className="mt-2.5 flex items-center justify-between text-[10px] text-rose-200/55">
@@ -467,7 +468,9 @@ export function NowPlayingStage() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">{currentSong.title}</p>
+                    <p className="truncate text-xs font-semibold text-white">
+                      <AutoText text={currentSong.title} />
+                    </p>
                     <p className="truncate text-[11px] text-rose-100/60">{currentSong.artist.name}</p>
                   </div>
                 </div>
@@ -842,7 +845,7 @@ export function NowPlayingStage() {
                                   active ? 'text-rose-200' : 'text-white',
                                 )}
                               >
-                                {song.title}
+                                <AutoText text={song.title} />
                               </p>
                               <p className="truncate text-xs text-rose-100/55">{song.artist.name}</p>
                             </div>

@@ -8,6 +8,7 @@ import { LibraryModule } from './library/library.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
 import { StorageModule } from './storage/storage.module';
+import { TranslationModule } from './translation/translation.module';
 
 @Controller('health')
 class HealthController {
@@ -29,6 +30,7 @@ class HealthController {
     }),
     PrismaModule,
     StorageModule,
+    TranslationModule,
     AudioModule,
     AuthModule,
     CatalogModule,

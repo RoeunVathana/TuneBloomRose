@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { SongSourceType } from '@prisma/client';
 import * as path from 'node:path';
 import { AudioProcessingService } from '../audio/audio-processing.service';
@@ -6,6 +6,7 @@ import { CatalogService } from '../catalog/catalog.service';
 import { parseExternalMediaUrl } from '../common/utils/media-links.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
+import { TranslationService } from '../translation/translation.service';
 import {
   CreateAlbumDto,
   CreateArtistDto,
@@ -61,6 +62,7 @@ export class AdminService {
     private readonly storage: StorageService,
     private readonly audioProcessing: AudioProcessingService,
     private readonly catalogService: CatalogService,
+    @Optional() private readonly translationService?: TranslationService,
   ) {}
 
   async getDashboardStats() {
@@ -325,10 +327,18 @@ export class AdminService {
     const existingBySlug = await this.prisma.genre.findUnique({ where: { slug: baseSlug } });
     const slug = existingBySlug ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
 
+    let resolvedNameKm = dto.nameKm?.trim() || null;
+    if (!resolvedNameKm && this.translationService) {
+      const auto = await this.translationService.translateText(cleanName, 'km');
+      if (auto && auto !== cleanName) {
+        resolvedNameKm = auto;
+      }
+    }
+
     return this.prisma.genre.create({
       data: {
         name: cleanName,
-        nameKm: dto.nameKm?.trim() || null,
+        nameKm: resolvedNameKm,
         slug,
         accentHex: dto.accentHex || '#f43f5e',
       },

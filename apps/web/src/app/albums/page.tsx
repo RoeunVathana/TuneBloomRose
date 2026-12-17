@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Disc3 } from 'lucide-react';
+import { AutoText } from '@/components/AutoText';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { api } from '@/lib/api';
 import type { AlbumSummary } from '@/lib/types';
@@ -62,7 +63,7 @@ export default function AlbumsPage() {
                 )}
               </div>
               <h2 className="mt-4 truncate text-base font-semibold text-white transition group-hover:text-rose-200">
-                {album.title}
+                <AutoText text={album.title} />
               </h2>
               <p className="mt-1 text-xs text-rose-100/60">
                 {album.artist?.name} {album.releaseYear ? `• ${album.releaseYear}` : ''} •{' '}

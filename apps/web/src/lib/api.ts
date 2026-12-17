@@ -257,4 +257,11 @@ export const api = {
     request<{ deleted: boolean; id: string }>(`/admin/genres/${id}`, {
       method: 'DELETE',
     }),
+
+  // Real-time Backend Translation (Khmer <-> English, cached in PostgreSQL)
+  translateBatch: (texts: string[], target: 'km' | 'en') =>
+    request<{ target: 'km' | 'en'; translations: Record<string, string> }>('/translate', {
+      method: 'POST',
+      body: JSON.stringify({ texts, target }),
+    }),
 };

@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Languages,
   Link2,
   Pencil,
   Plus,
@@ -87,6 +88,26 @@ export default function AdminDashboardPage() {
   const [editGenreNameKm, setEditGenreNameKm] = useState('');
   const [editGenreColor, setEditGenreColor] = useState('#f43f5e');
   const [savingGenre, setSavingGenre] = useState(false);
+  const [translatingGenre, setTranslatingGenre] = useState(false);
+
+  const handleAutoTranslateGenre = async (sourceText: string, mode: 'new' | 'edit') => {
+    const clean = sourceText.trim();
+    if (!clean) return;
+    setTranslatingGenre(true);
+    setError(null);
+    try {
+      const res = await api.translateBatch([clean], 'km');
+      const translated = res.translations?.[clean];
+      if (translated) {
+        if (mode === 'new') setNewGenreNameKm(translated);
+        else setEditGenreNameKm(translated);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Auto-translate failed.');
+    } finally {
+      setTranslatingGenre(false);
+    }
+  };
   const [newAlbumTitle, setNewAlbumTitle] = useState('');
   const [newAlbumArtistId, setNewAlbumArtistId] = useState('');
 
@@ -700,7 +721,18 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-rose-100/75">{t('songTypeKm')}</label>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label className="block text-xs text-rose-100/75">{t('songTypeKm')}</label>
+                  <button
+                    type="button"
+                    disabled={translatingGenre || !newGenreName.trim()}
+                    onClick={() => void handleAutoTranslateGenre(newGenreName, 'new')}
+                    className="inline-flex items-center gap-1 rounded-full bg-rose-400/20 px-2.5 py-0.5 text-[10px] font-semibold text-rose-200 transition hover:bg-rose-400/30 disabled:opacity-40"
+                  >
+                    <Languages className="h-3 w-3" />
+                    <span>{translatingGenre ? '...' : 'Auto ខ្មែរ'}</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={newGenreNameKm}

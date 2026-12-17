@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Heart, Music2, Pause, Play, Sparkles } from 'lucide-react';
+import { AutoText } from '@/components/AutoText';
 import { CoverMedia } from '@/components/CoverMedia';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { useAuth } from '@/context/AuthContext';
@@ -182,7 +183,7 @@ export default function HomePage() {
                         ) : null}
                       </div>
                       <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-snug text-white">
-                        {song.title}
+                        <AutoText text={song.title} />
                       </p>
                       <p className="mt-0.5 truncate text-[11px] text-rose-100/50">
                         {song.artist.name}
@@ -272,7 +273,7 @@ export default function HomePage() {
                         </span>
                       </div>
                       <p className="mt-2 truncate text-[12px] font-semibold text-white">
-                        {song.title}
+                        <AutoText text={song.title} />
                       </p>
                       <p className="truncate text-[11px] text-rose-100/50">
                         {song.artist.name}
@@ -333,7 +334,7 @@ export default function HomePage() {
                             isCurrent ? 'text-[#f6a6bc]' : 'text-white',
                           )}
                         >
-                          {song.title}
+                          <AutoText text={song.title} />
                         </p>
                         <p className="mt-0.5 truncate text-[11px] text-rose-100/50">
                           {song.artist.name} &nbsp;|&nbsp; {formatDuration(song.durationSeconds)}
@@ -400,7 +401,7 @@ export default function HomePage() {
                           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
                           <div className="absolute bottom-3 left-3.5 right-14">
                             <p className="line-clamp-1 text-sm font-semibold text-white">
-                              {song.title}
+                              <AutoText text={song.title} />
                             </p>
                             <p className="truncate text-[11px] text-rose-100/70">
                               {song.artist.name}
@@ -469,7 +470,7 @@ export default function HomePage() {
                                 isCurrent ? 'text-rose-200' : 'text-white',
                               )}
                             >
-                              {song.title}
+                              <AutoText text={song.title} />
                             </p>
                             <p className="mt-0.5 truncate text-[11px] text-rose-100/50">
                               {song.artist.name} • {formatDuration(song.durationSeconds)}
@@ -553,11 +554,11 @@ export default function HomePage() {
                           transition={{ duration: 0.4, ease: easeLuxury }}
                           className="font-editorial text-4xl font-semibold tracking-tight text-white drop-shadow-md lg:text-5xl"
                         >
-                          {heroSong.title}
+                          <AutoText text={heroSong.title} />
                         </motion.h1>
 
                         <p className="mt-2.5 line-clamp-2 max-w-lg text-xs leading-relaxed text-rose-50/75 sm:text-[13px]">
-                          {HERO_DESCRIPTIONS[heroIndex % HERO_DESCRIPTIONS.length]}
+                          <AutoText text={HERO_DESCRIPTIONS[heroIndex % HERO_DESCRIPTIONS.length]} />
                         </p>
 
                         {/* Action Pills Row */}
@@ -706,7 +707,7 @@ export default function HomePage() {
                               </span>
                             ) : null}
                             <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">
-                              {song.title}
+                              <AutoText text={song.title} />
                             </p>
                             <p className="mt-0.5 truncate text-[11px] text-rose-100/65">
                               {song.artist.name}

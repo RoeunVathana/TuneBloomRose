@@ -171,3 +171,16 @@ model PlayHistory {
   @@index([userId, playedAt(sort: Desc)])
   @@index([songId])
 }
+
+model TranslationCache {
+  id             String   @id @default(cuid())
+  sourceHash     String
+  targetLang     String
+  sourceText     String
+  translatedText String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([sourceHash, targetLang])
+  @@index([targetLang])
+}
