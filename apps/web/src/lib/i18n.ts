@@ -64,6 +64,12 @@ export const translations = {
     lightMode: 'Switch to light mode',
     darkMode: 'Switch to dark mode',
     switchLang: 'Switch language',
+    menu: 'Menu',
+    upNext: 'Up Next',
+    goToArtist: 'Go to Artist',
+    goToAlbum: 'Go to Album',
+    shareSong: 'Share Song',
+    linkCopied: 'Link copied!',
   },
   km: {
     tagline: 'ស្តាប់ · រកឃើញ · រីកចម្រើន',
@@ -128,6 +134,12 @@ export const translations = {
     lightMode: 'ប្តូរទៅពន្លឺ (Light Mode)',
     darkMode: 'ប្តូរទៅងងឹត (Dark Mode)',
     switchLang: 'ប្តូរភាសា',
+    menu: 'ម៉ឺនុយ',
+    upNext: 'បទបន្ទាប់',
+    goToArtist: 'ទៅកាន់សិល្បករ',
+    goToAlbum: 'ទៅកាន់អាល់ប៊ុម',
+    shareSong: 'ចែករំលែកបទ',
+    linkCopied: 'បានចម្លងតំណភ្ជាប់!',
   },
 } as const;
 

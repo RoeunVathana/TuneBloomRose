@@ -642,10 +642,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.main>
       </div>
 
-      {/* Mume-style Sleek 4-Tab Mobile Bottom Bar (<768px) */}
+      {/* Mume-style Sleek 5-Tab Mobile Bottom Bar with Menu (<768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="tbr-mobile-nav pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0c0910]/96 px-2 pt-2 backdrop-blur-2xl md:hidden"
+        className="tbr-mobile-nav pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0c0910]/96 px-1.5 pt-2 backdrop-blur-2xl md:hidden"
       >
         <div className="flex items-center justify-around">
           {mobileTabs.map((item) => {
@@ -656,15 +656,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'relative flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium transition-colors',
-                  active ? 'text-rose-500' : 'text-rose-100/45',
+                  'relative flex min-w-[56px] flex-col items-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-transform active:scale-90',
+                  active ? 'text-rose-500' : 'text-rose-100/50',
                 )}
               >
+                {active ? (
+                  <motion.span
+                    layoutId="mobile-bottom-indicator"
+                    transition={springPill}
+                    className="absolute -top-2 h-[2.5px] w-7 rounded-full bg-gradient-to-r from-[#f43f5e] to-[#fb7185] shadow-[0_0_10px_rgba(244,114,182,0.75)]"
+                  />
+                ) : null}
                 <Icon className={cn('h-5 w-5', active && 'drop-shadow-[0_0_8px_rgba(244,114,182,0.55)]')} />
                 <span className="leading-none">{t(item.labelKey)}</span>
               </Link>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label={t('menu')}
+            className={cn(
+              'relative flex min-w-[56px] flex-col items-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-transform active:scale-90',
+              mobileOpen ? 'text-rose-500' : 'text-rose-100/55 hover:text-white',
+            )}
+          >
+            <Menu className="h-5 w-5" />
+            <span className="leading-none">{t('menu')}</span>
+          </button>
         </div>
       </nav>
     </div>
