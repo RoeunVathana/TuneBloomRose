@@ -71,16 +71,16 @@ export default function HomePage() {
   const isHeroPlaying = Boolean(heroSong && currentSong?.id === heroSong.id && isPlaying);
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-8 sm:space-y-9">
       {error ? <ErrorBanner message={error} onRetry={() => void loadFeed()} /> : null}
 
-      {/* Top Glass Category Pills */}
+      {/* Top Glass Category Pills (silky horizontal swipe on phone/iPad) */}
       {feed && feed.genres.length > 0 ? (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: easeLuxury }}
-          className="flex items-center gap-2 overflow-x-auto pb-1"
+          className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:px-0"
         >
           <Link
             href="/songs"
@@ -109,13 +109,13 @@ export default function HomePage() {
         />
       ) : (
         <>
-          {/* HERO: Editorial Showcase with Gliding Spinning Vinyl & Living Waveform */}
+          {/* HERO: Centered Editorial Card on Phone, Lush Side-by-Side + Vinyl on iPad & Desktop */}
           {heroSong ? (
             <motion.section
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: easeLuxury }}
-              className="glass-panel relative overflow-hidden rounded-[30px] p-5 sm:p-8"
+              className="glass-panel relative overflow-hidden rounded-[28px] p-5 sm:p-7 md:rounded-[30px] md:p-8"
             >
               {/* Atmospheric blurred backdrop tint */}
               {heroSong.coverUrl ? (
@@ -124,12 +124,12 @@ export default function HomePage() {
                   src={heroSong.coverUrl}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-[0.17] blur-3xl transition-opacity duration-700"
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-[0.22] blur-3xl transition-opacity duration-700"
                 />
               ) : null}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e0a10]/92 via-[#130d17]/75 to-[#0b080e]/95" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#140e18]/65 via-[#0f0a12]/80 to-[#0a070d]/95 md:bg-gradient-to-r md:from-[#0e0a10]/90 md:via-[#130d17]/75 md:to-[#0b080e]/95" />
 
-              {/* Decorative Gliding Vinyl Record on the right */}
+              {/* Decorative Gliding Vinyl Record on Desktop */}
               <motion.div
                 aria-hidden="true"
                 animate={{
@@ -159,25 +159,25 @@ export default function HomePage() {
                 </div>
               </motion.div>
 
-              <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:gap-9">
+              <div className="relative z-10 flex flex-col items-center gap-5 text-center md:flex-row md:items-center md:gap-8 md:text-left">
                 {/* Square Cover Art with living rose halo */}
                 <div className="relative shrink-0">
                   <motion.div
                     aria-hidden="true"
                     animate={{
                       scale: isHeroPlaying ? [1, 1.07, 1] : 1,
-                      opacity: isHeroPlaying ? [0.4, 0.7, 0.4] : 0.2,
+                      opacity: isHeroPlaying ? [0.42, 0.72, 0.42] : 0.25,
                     }}
                     transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
                     className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-rose-500/45 via-pink-400/30 to-rose-200/20 blur-2xl"
                   />
                   <motion.button
                     whileHover={{ scale: 1.025, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={{ scale: 0.97 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                     type="button"
                     onClick={() => void playSong(heroSong, heroQueue)}
-                    className="group relative aspect-square w-full max-w-[240px] overflow-hidden rounded-2xl bg-[#1a131e] shadow-[0_24px_65px_rgba(0,0,0,0.72)] ring-1 ring-white/15"
+                    className="group relative aspect-square w-52 overflow-hidden rounded-3xl bg-[#1a131e] shadow-[0_24px_65px_rgba(0,0,0,0.72)] ring-1 ring-white/15 sm:w-56 md:w-52 md:rounded-2xl lg:w-60"
                   >
                     {heroSong.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -191,13 +191,12 @@ export default function HomePage() {
                         <Music2 className="h-14 w-14 text-rose-300" />
                       </div>
                     )}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   </motion.button>
                 </div>
 
                 {/* Editorial Copy & Tactile Controls */}
-                <div className="min-w-0 flex-1 pr-0 lg:pr-48">
-                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-rose-200/75">
+                <div className="min-w-0 flex-1 lg:pr-48">
+                  <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-rose-200/75 sm:text-[11px]">
                     <span
                       className={cn(
                         'inline-block h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]',
@@ -212,7 +211,7 @@ export default function HomePage() {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, ease: easeLuxury }}
-                    className="font-editorial mt-2 text-3xl font-medium tracking-tight text-white sm:text-5xl"
+                    className="font-editorial mt-2 text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-5xl"
                   >
                     {heroSong.title}
                   </motion.h1>
@@ -224,7 +223,7 @@ export default function HomePage() {
                     {heroSong.artist.name}
                   </Link>
 
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-rose-100/55">
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-rose-100/55 md:justify-start">
                     <span>♥ {heroSong.playCount.toLocaleString()} plays</span>
                     {heroSong.genre ? (
                       <>
@@ -236,18 +235,18 @@ export default function HomePage() {
                     <span>{formatDuration(heroSong.durationSeconds)}</span>
                   </div>
 
-                  <p className="mt-2.5 max-w-md text-xs leading-relaxed text-rose-100/55 sm:text-[13px]">
+                  <p className="mx-auto mt-2.5 hidden max-w-md text-xs leading-relaxed text-rose-100/55 sm:block sm:text-[13px] md:mx-0">
                     Listen. Discover. Bloom. — Every melody crafted to linger through midnight.
                   </p>
 
                   {/* Action Row */}
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 md:mt-6 md:justify-start">
                     <motion.button
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.94 }}
                       type="button"
                       onClick={() => void playSong(heroSong, heroQueue)}
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-6 py-2.5 text-sm font-semibold text-[#170c14] shadow-[0_10px_32px_rgba(244,114,182,0.34)] transition hover:brightness-105"
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-7 py-2.5 text-sm font-semibold text-[#170c14] shadow-[0_10px_32px_rgba(244,114,182,0.34)] transition hover:brightness-105"
                     >
                       {isHeroPlaying ? (
                         <>
@@ -324,26 +323,28 @@ export default function HomePage() {
             </motion.section>
           ) : null}
 
-          {/* MIDDLE ROW: "Made for you" Visual Editorial Cards */}
-          <section className="space-y-4">
+          {/* MIDDLE ROW: "Made for you" — Horizontal Snap Carousel on Phone/iPad, 5-Col Grid on Desktop */}
+          <section className="space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold tracking-tight text-white">Made for you</h2>
-              <Link href="/songs" className="text-xs font-medium text-rose-200/60 transition hover:text-rose-200">
+              <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">
+                Made for you
+              </h2>
+              <Link href="/songs" className="text-xs font-medium text-rose-200/65 transition hover:text-rose-200">
                 See all
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
               {feed.trendingSongs.slice(0, 5).map((song, idx) => {
                 const active = currentSong?.id === song.id && isPlaying;
                 return (
                   <motion.div
                     key={song.id}
-                    initial={{ opacity: 0, y: 18 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, delay: idx * 0.06, ease: easeLuxury }}
+                    transition={{ duration: 0.45, delay: idx * 0.05, ease: easeLuxury }}
                     whileHover={{ y: -6 }}
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => void playSong(song, feed.trendingSongs)}
                     role="button"
                     tabIndex={0}
@@ -353,7 +354,7 @@ export default function HomePage() {
                         void playSong(song, feed.trendingSongs);
                       }
                     }}
-                    className="group relative h-48 cursor-pointer overflow-hidden rounded-2xl border border-white/[0.09] bg-[#161019] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-rose-300/35 hover:shadow-[0_20px_48px_rgba(244,114,182,0.18)]"
+                    className="group relative h-44 w-[215px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-white/[0.09] bg-[#161019] p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-rose-300/35 hover:shadow-[0_20px_48px_rgba(244,114,182,0.18)] sm:h-48 sm:w-[235px] lg:w-auto"
                   >
                     {song.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -393,23 +394,71 @@ export default function HomePage() {
             </div>
           </section>
 
+          {/* CIRCULAR ARTISTS STRIP (Image 1 mobile/iPad signature look!) */}
+          {feed.featuredArtists.length > 0 ? (
+            <section className="space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">
+                  Artists
+                </h2>
+                <Link
+                  href="/artists"
+                  className="text-xs font-medium text-rose-200/65 transition hover:text-rose-200"
+                >
+                  See all
+                </Link>
+              </div>
+
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+                {feed.featuredArtists.map((artist) => (
+                  <Link
+                    key={artist.id}
+                    href={`/artists/${artist.slug}`}
+                    className="group flex w-24 shrink-0 snap-start flex-col items-center text-center sm:w-28"
+                  >
+                    <div className="relative h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-rose-400/35 to-pink-600/20 p-[2px] ring-1 ring-rose-300/30 transition duration-300 group-hover:scale-105 group-hover:ring-rose-300/70 sm:h-24 sm:w-24">
+                      <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#161019]">
+                        {artist.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={artist.imageUrl}
+                            alt={artist.name}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                          />
+                        ) : (
+                          <span className="text-lg font-bold text-rose-200">
+                            {artist.name.slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <p className="mt-2 w-full truncate text-xs font-medium text-white group-hover:text-rose-200">
+                      {artist.name}
+                    </p>
+                    <p className="text-[10px] text-rose-100/45">{artist.songCount ?? 0} songs</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           {/* BOTTOM 2-COLUMN SPLIT */}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Left: Square Artwork Grid */}
-            <section className="space-y-4 lg:col-span-7">
+            {/* Left: Recently Released — Horizontal Snap Carousel on Phone/iPad, 5-Col Grid on Desktop */}
+            <section className="space-y-3.5 lg:col-span-7">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold tracking-tight text-white">
+                <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">
                   Recently released
                 </h2>
                 <Link
                   href="/albums"
-                  className="text-xs font-medium text-rose-200/60 transition hover:text-rose-200"
+                  className="text-xs font-medium text-rose-200/65 transition hover:text-rose-200"
                 >
                   Browse albums
                 </Link>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-5">
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
                 {feed.newReleases.slice(0, 5).map((song, idx) => {
                   const active = currentSong?.id === song.id && isPlaying;
                   return (
@@ -417,12 +466,12 @@ export default function HomePage() {
                       key={song.id}
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.1 + idx * 0.05, ease: easeLuxury }}
+                      transition={{ duration: 0.4, delay: 0.08 + idx * 0.04, ease: easeLuxury }}
                       whileHover={{ y: -4 }}
-                      whileTap={{ scale: 0.97 }}
+                      whileTap={{ scale: 0.96 }}
                       type="button"
                       onClick={() => void playSong(song, feed.newReleases)}
-                      className="group text-left"
+                      className="group w-[142px] shrink-0 snap-start text-left sm:w-[162px] lg:w-auto"
                     >
                       <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#17111a] shadow-md transition-colors group-hover:border-rose-300/35">
                         {song.coverUrl ? (
@@ -442,7 +491,7 @@ export default function HomePage() {
                             'absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#f6b8c7] text-[#170c14] shadow-lg transition-all duration-300',
                             active
                               ? 'translate-y-0 opacity-100 shadow-[0_0_16px_rgba(244,114,182,0.6)]'
-                              : 'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100',
+                              : 'translate-y-1 opacity-90 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100',
                           )}
                         >
                           {active ? (
@@ -462,13 +511,15 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Right: Popular Tracks Numbered List with Living Equalizer */}
-            <section className="space-y-4 lg:col-span-5">
+            {/* Right: Popular Tracks Numbered List */}
+            <section className="space-y-3.5 lg:col-span-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold tracking-tight text-white">Popular tracks</h2>
+                <h2 className="text-base font-semibold tracking-tight text-white sm:text-lg">
+                  Popular tracks
+                </h2>
                 <Link
                   href="/songs"
-                  className="text-xs font-medium text-rose-200/60 transition hover:text-rose-200"
+                  className="text-xs font-medium text-rose-200/65 transition hover:text-rose-200"
                 >
                   See all
                 </Link>
@@ -482,15 +533,15 @@ export default function HomePage() {
                   return (
                     <motion.div
                       key={song.id}
-                      initial={{ opacity: 0, x: 12 }}
+                      initial={{ opacity: 0, x: 10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.35, delay: 0.08 + idx * 0.05, ease: easeLuxury }}
+                      transition={{ duration: 0.35, delay: 0.06 + idx * 0.04, ease: easeLuxury }}
                       whileHover={{ x: 4 }}
                       className={cn(
-                        'group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors',
+                        'group flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors',
                         isCurrent
                           ? 'bg-rose-400/14 ring-1 ring-rose-300/25'
-                          : 'hover:bg-white/[0.045]',
+                          : 'bg-white/[0.02] hover:bg-white/[0.05] lg:bg-transparent',
                       )}
                     >
                       <div className="flex w-5 items-center justify-center">
@@ -516,7 +567,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => void playSong(song, feed.trendingSongs)}
-                        className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-[#1a131e] ring-1 ring-white/10"
+                        className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#1a131e] ring-1 ring-white/10"
                       >
                         {song.coverUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -539,7 +590,7 @@ export default function HomePage() {
                       >
                         <p
                           className={cn(
-                            'truncate text-xs font-medium transition-colors',
+                            'truncate text-xs font-semibold transition-colors sm:text-[13px]',
                             isCurrent ? 'text-rose-200' : 'text-white group-hover:text-rose-100',
                           )}
                         >
@@ -559,7 +610,7 @@ export default function HomePage() {
                           onClick={() => void handleToggleFav(song.id)}
                           aria-label={isFav ? 'Remove favorite' : 'Add favorite'}
                           className={cn(
-                            'rounded-full p-1 transition',
+                            'rounded-full p-1.5 transition',
                             isFav ? 'text-rose-400' : 'text-rose-100/35 hover:text-rose-200',
                           )}
                         >

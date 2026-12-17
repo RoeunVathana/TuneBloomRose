@@ -111,15 +111,15 @@ export function NowPlayingStage() {
             <div className="w-10" />
           </div>
 
-          {/* Center: Spring-Physics 3D Perspective Coverflow Carousel */}
+          {/* Center: Spring-Physics 3D Perspective Coverflow Carousel (touch-tuned for Phone & iPad) */}
           <div
-            className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center py-6"
+            className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center py-4 sm:py-6"
             style={{ perspective: '1300px' }}
           >
-            <div className="relative flex h-[350px] w-full items-center justify-center sm:h-[420px]">
+            <div className="relative flex h-[320px] w-full items-center justify-center sm:h-[420px]">
               {visibleCards.map(({ offset, idx, song }) => {
                 const isCenter = offset === 0;
-                const translateX = offset * 180;
+                const translateX = offset * 170;
                 const scale = isCenter ? 1 : Math.abs(offset) === 1 ? 0.8 : 0.64;
                 const rotateY = offset === 0 ? 0 : offset < 0 ? 24 : -24;
                 const zIndex = 30 - Math.abs(offset) * 10;
@@ -146,10 +146,10 @@ export function NowPlayingStage() {
                       }
                     }}
                     className={cn(
-                      'absolute flex w-[250px] flex-col overflow-hidden rounded-[28px] border bg-[#110d15]/95 p-3.5 text-left sm:w-[298px] sm:p-4',
+                      'absolute flex w-[268px] flex-col overflow-hidden rounded-[28px] border bg-[#110d15]/95 p-3.5 text-left sm:w-[298px] sm:p-4',
                       isCenter
-                        ? 'border-rose-300/40 shadow-[0_30px_100px_rgba(244,114,182,0.3)]'
-                        : 'hidden border-white/10 sm:flex',
+                        ? 'border-rose-300/40 shadow-[0_30px_100px_rgba(244,114,182,0.34)]'
+                        : 'hidden border-white/10 md:flex',
                     )}
                   >
                     <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#1b1420] ring-1 ring-white/10">

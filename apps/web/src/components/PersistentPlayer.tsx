@@ -70,8 +70,8 @@ export function PersistentPlayer() {
 
   if (!currentSong) {
     return (
-      <footer className="fixed bottom-14 left-0 right-0 z-30 border-t border-white/[0.07] bg-[#0e0a10]/90 px-4 py-3 backdrop-blur-2xl md:bottom-0">
-        <div className="mx-auto flex max-w-[1340px] items-center justify-between text-xs text-rose-100/50">
+      <footer className="fixed bottom-[76px] left-3 right-3 z-30 rounded-2xl border border-white/[0.08] bg-[#120d16]/85 px-4 py-2.5 shadow-xl backdrop-blur-2xl md:bottom-0 md:left-0 md:right-0 md:rounded-none md:border-x-0 md:border-b-0 md:py-3">
+        <div className="mx-auto flex max-w-[1340px] items-center justify-between text-xs text-rose-100/55">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]" />
             <span className="tracking-wide">TuneBloomRose — Listen. Discover. Bloom.</span>
@@ -249,18 +249,18 @@ export function PersistentPlayer() {
         ) : null}
       </AnimatePresence>
 
-      {/* Persistent Glass Player Bar */}
+      {/* Persistent Glass Player Bar: Floating Frosted Capsule on Phone, Sleek Floating/Dock Bar on iPad & Desktop */}
       <motion.footer
         initial={{ y: 24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Music player"
-        className="fixed bottom-14 left-0 right-0 z-30 border-t border-white/[0.09] bg-[#0f0b12]/90 px-3 py-2.5 shadow-[0_-12px_40px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:px-6 md:bottom-0 md:py-3"
+        className="glass-panel fixed bottom-[76px] left-3 right-3 z-30 overflow-hidden rounded-2xl px-3 py-2 shadow-[0_16px_48px_rgba(0,0,0,0.78)] md:bottom-3 md:left-4 md:right-4 md:rounded-3xl md:px-5 md:py-2.5 xl:bottom-0 xl:left-0 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-6 xl:py-3"
       >
-        {/* Top razor-thin glowing rose progress hairline on mobile */}
-        <div className="absolute left-0 right-0 top-0 h-[2px] bg-white/[0.05] md:hidden">
+        {/* Glowing rose progress hairline along the bottom edge on phone */}
+        <div className="absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden">
           <div
-            className="h-full bg-gradient-to-r from-rose-400 to-pink-300 transition-[width] duration-200"
+            className="h-full rounded-full bg-gradient-to-r from-rose-400 via-pink-300 to-rose-200 transition-[width] duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>

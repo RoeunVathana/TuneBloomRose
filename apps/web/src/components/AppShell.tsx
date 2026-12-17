@@ -42,6 +42,16 @@ const primaryNav = [
   { href: '/history', label: 'History', icon: History },
 ];
 
+const tabletRailNav = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/songs', label: 'Songs', icon: Music },
+  { href: '/artists', label: 'Artists', icon: Mic2 },
+  { href: '/albums', label: 'Albums', icon: Disc3 },
+  { href: '/favorites', label: 'Liked', icon: Heart },
+  { href: '/playlists', label: 'Playlists', icon: ListMusic },
+  { href: '/history', label: 'History', icon: History },
+];
+
 const mobileTabs = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/songs', label: 'Songs', icon: Music },
@@ -64,6 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { currentSong, isPlaying, toggleStage } = usePlayer();
   const [searchInput, setSearchInput] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [playlists, setPlaylists] = useState<PlaylistSummary[]>([]);
 
   useEffect(() => {
@@ -79,7 +90,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const q = searchInput.trim();
     router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
     setMobileOpen(false);
+    setMobileSearchOpen(false);
   };
+
+  const isRouteActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col">
@@ -104,14 +119,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </span>
       </Link>
 
-      {/* Main Nav with sliding spring highlight */}
+      {/* Main Nav */}
       <nav className="space-y-1">
         {primaryNav.map((item) => {
           const Icon = item.icon;
-          const active =
-            item.href === '/'
-              ? pathname === '/'
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = isRouteActive(item.href);
           return (
             <Link
               key={item.href}
@@ -253,27 +265,103 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         <div
           className={cn(
-            'animate-aurora-a absolute -top-44 left-1/4 h-[560px] w-[560px] rounded-full blur-[150px] transition-opacity duration-1000',
-            isPlaying ? 'bg-rose-500/[0.14] opacity-100' : 'bg-rose-600/[0.08] opacity-80',
+            'animate-aurora-a absolute -top-44 left-1/4 h-[520px] w-[520px] rounded-full blur-[145px] transition-opacity duration-1000',
+            isPlaying ? 'bg-rose-500/[0.15] opacity-100' : 'bg-rose-600/[0.09] opacity-80',
           )}
         />
         <div
           className={cn(
-            'animate-aurora-b absolute bottom-0 right-1/5 h-[500px] w-[500px] rounded-full blur-[150px] transition-opacity duration-1000',
-            isPlaying ? 'bg-pink-400/[0.12] opacity-100' : 'bg-pink-500/[0.06] opacity-75',
+            'animate-aurora-b absolute bottom-0 right-1/5 h-[480px] w-[480px] rounded-full blur-[145px] transition-opacity duration-1000',
+            isPlaying ? 'bg-pink-400/[0.13] opacity-100' : 'bg-pink-500/[0.06] opacity-75',
           )}
         />
       </div>
 
-      {/* Desktop Sidebar */}
-      <aside className="sticky top-0 z-20 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[0.06] bg-[#0b080e]/90 px-3.5 py-5 pb-24 backdrop-blur-2xl md:flex">
+      {/* Desktop Full Sidebar (xl: 1280px+) */}
+      <aside className="sticky top-0 z-20 hidden h-screen w-60 shrink-0 flex-col border-r border-white/[0.06] bg-[#0b080e]/90 px-3.5 py-5 pb-24 backdrop-blur-2xl xl:flex">
         {renderSidebarContent(false)}
       </aside>
 
-      {/* Mobile Drawer with AnimatePresence */}
+      {/* iPad / Tablet Floating Glass Pill Icon Rail (md–xl: 768px–1279px) */}
+      <aside
+        aria-label="Tablet navigation rail"
+        className="sticky top-0 z-20 hidden h-screen w-[86px] shrink-0 flex-col items-center justify-between py-6 pb-28 md:flex xl:hidden"
+      >
+        <Link
+          href="/"
+          aria-label="TuneBloomRose Home"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-300/30 via-rose-500/20 to-transparent shadow-[0_0_24px_rgba(244,114,182,0.28)] ring-1 ring-rose-300/35"
+        >
+          <Flower2 className="h-5 w-5 text-rose-300" />
+        </Link>
+
+        {/* Floating vertical glass pill dock (Image 3 inspired!) */}
+        <nav className="glass-panel flex flex-col items-center gap-1.5 rounded-full px-2 py-3">
+          {tabletRailNav.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                aria-label={item.label}
+                className={cn(
+                  'relative flex h-11 w-11 items-center justify-center rounded-full transition-colors',
+                  active ? 'text-[#170c14]' : 'text-rose-100/55 hover:bg-white/[0.06] hover:text-white',
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="tablet-rail-pill"
+                    transition={springPill}
+                    className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#f49db4] to-[#fbd0dc] shadow-[0_0_18px_rgba(244,114,182,0.5)]"
+                  />
+                ) : null}
+                <Icon className="relative z-10 h-4.5 w-4.5" />
+              </Link>
+            );
+          })}
+
+          {user?.role === 'ADMIN' ? (
+            <Link
+              href="/admin"
+              title="Admin Studio"
+              aria-label="Admin Studio"
+              className={cn(
+                'relative flex h-11 w-11 items-center justify-center rounded-full transition-colors',
+                pathname.startsWith('/admin')
+                  ? 'text-[#170c14]'
+                  : 'text-rose-300/75 hover:bg-white/[0.06] hover:text-rose-200',
+              )}
+            >
+              {pathname.startsWith('/admin') ? (
+                <motion.span
+                  layoutId="tablet-rail-pill"
+                  transition={springPill}
+                  className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#f49db4] to-[#fbd0dc]"
+                />
+              ) : null}
+              <ShieldCheck className="relative z-10 h-4.5 w-4.5" />
+            </Link>
+          ) : null}
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          title="Open full menu & playlists"
+          aria-label="Open full menu"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.05] text-rose-100/75 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white"
+        >
+          <Menu className="h-4.5 w-4.5" />
+        </button>
+      </aside>
+
+      {/* Slide-out Drawer (Mobile + iPad full playlists drawer) */}
       <AnimatePresence>
         {mobileOpen ? (
-          <div className="fixed inset-0 z-50 flex md:hidden">
+          <div className="fixed inset-0 z-50 flex xl:hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -283,11 +371,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
-              initial={{ x: -290 }}
+              initial={{ x: -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -290 }}
+              exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="relative z-10 flex w-72 flex-col border-r border-white/10 bg-[#0f0b12]/95 px-4 py-5 backdrop-blur-2xl"
+              className="relative z-10 flex w-72 flex-col border-r border-white/10 bg-[#0f0b12]/96 px-4 py-5 backdrop-blur-2xl"
             >
               <button
                 type="button"
@@ -304,85 +392,152 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-36 md:pb-28">
-        {/* Glass Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-white/[0.05] bg-[#070508]/75 px-4 py-3.5 backdrop-blur-2xl sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open navigation menu"
-              className="rounded-full bg-white/[0.05] p-2 text-rose-200 ring-1 ring-white/10 transition active:scale-95 md:hidden"
-            >
-              <Menu className="h-4.5 w-4.5" />
-            </button>
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pb-44 md:pb-32">
+        {/* Glass Top Bar (Clean Native Mobile Header + Spacious Tablet/Desktop Header) */}
+        <header className="sticky top-0 z-30 border-b border-white/[0.05] bg-[#070508]/80 px-4 py-3 backdrop-blur-2xl sm:px-6 md:px-8 md:py-3.5">
+          <div className="flex items-center justify-between gap-3">
+            {/* Left: Mobile Brand Header OR Tablet/Desktop Back/Forward */}
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-rose-200 ring-1 ring-white/10 transition active:scale-95 md:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
 
-            <div className="hidden items-center gap-1.5 md:flex">
-              <motion.button
-                whileTap={{ scale: 0.9 }}
+              {/* Mobile Brand Emblem (visible on phone!) */}
+              <Link href="/" className="flex items-center gap-2 md:hidden">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-rose-300/30 to-pink-500/20 ring-1 ring-rose-300/35">
+                  <Flower2 className="h-4 w-4 text-rose-300" />
+                </span>
+                <div className="leading-tight">
+                  <span className="block text-[11px] font-bold tracking-[0.2em] text-white">
+                    TUNEBLOOMROSE
+                  </span>
+                  <span className="block text-[9px] text-rose-200/50">Listen · Bloom</span>
+                </div>
+              </Link>
+
+              {/* Tablet/Desktop Back/Forward */}
+              <div className="hidden items-center gap-1.5 md:flex">
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  type="button"
+                  onClick={() => router.back()}
+                  aria-label="Go back"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] text-rose-100/70 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  type="button"
+                  onClick={() => router.forward()}
+                  aria-label="Go forward"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] text-rose-100/70 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </motion.button>
+              </div>
+            </div>
+
+            {/* Right: Mobile Search Toggle + Avatar OR Tablet/Desktop Search Bar + Stage + Auth */}
+            <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
+              {/* Mobile search button */}
+              <button
                 type="button"
-                onClick={() => router.back()}
-                aria-label="Go back"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-rose-100/70 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
+                onClick={() => setMobileSearchOpen((v) => !v)}
+                aria-label="Toggle search bar"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-rose-100/80 ring-1 ring-white/10 transition active:scale-95 md:hidden"
               >
-                <ChevronLeft className="h-4 w-4" />
-              </motion.button>
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                type="button"
-                onClick={() => router.forward()}
-                aria-label="Go forward"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.04] text-rose-100/70 ring-1 ring-white/[0.08] transition hover:bg-white/10 hover:text-white"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </motion.button>
+                <Search className="h-4 w-4" />
+              </button>
+
+              {/* Tablet & Desktop Search Pill */}
+              <form onSubmit={handleSearchSubmit} className="relative hidden w-full max-w-xs md:block lg:max-w-sm">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-rose-200/45" />
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search songs, artists, playlists..."
+                  className="w-full rounded-full border border-white/[0.09] bg-white/[0.04] py-2 pl-9 pr-4 text-[13px] text-white placeholder:text-rose-100/40 backdrop-blur-md transition-all duration-200 focus:border-rose-300/45 focus:bg-white/[0.07] focus:shadow-[0_0_24px_rgba(244,114,182,0.12)] focus:outline-none"
+                />
+              </form>
+
+              {currentSong ? (
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  type="button"
+                  onClick={toggleStage}
+                  title="Open 3D Now Playing Stage"
+                  aria-label="Open 3D Now Playing Stage"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/14 px-3 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.18)] transition hover:bg-rose-400/22"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-rose-300" />
+                  <span className="hidden sm:inline">3D Stage</span>
+                </motion.button>
+              ) : null}
+
+              {/* Mobile & Tablet Auth / User Pill */}
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(true)}
+                  aria-label="Account menu"
+                  className="flex h-9 items-center gap-2 rounded-full bg-white/[0.05] pl-1 pr-2.5 ring-1 ring-white/10 transition hover:bg-white/10 xl:hidden"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#150c13]">
+                    {user.displayName.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="hidden text-xs font-medium text-rose-50 sm:inline">
+                    {user.displayName.split(' ')[0]}
+                  </span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <Link
+                    href="/login"
+                    className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-rose-100/75 transition hover:text-white sm:inline-block"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-3.5 py-1.5 text-xs font-semibold text-[#180d14] shadow-md shadow-rose-500/20 transition hover:brightness-105"
+                  >
+                    Join
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-2.5 sm:gap-3">
-            <form onSubmit={handleSearchSubmit} className="relative w-full max-w-xs sm:max-w-sm">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-rose-200/45" />
-              <input
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search songs, artists, playlists..."
-                className="w-full rounded-full border border-white/[0.09] bg-white/[0.04] py-2 pl-9 pr-4 text-xs text-white placeholder:text-rose-100/40 backdrop-blur-md transition-all duration-200 focus:border-rose-300/45 focus:bg-white/[0.07] focus:shadow-[0_0_24px_rgba(244,114,182,0.12)] focus:outline-none sm:text-[13px]"
-              />
-            </form>
-
-            {currentSong ? (
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.95 }}
-                type="button"
-                onClick={toggleStage}
-                title="Open 3D Now Playing Stage"
-                aria-label="Open 3D Now Playing Stage"
-                className="hidden h-9 items-center gap-1.5 rounded-full border border-rose-300/30 bg-rose-400/12 px-3.5 text-xs font-medium text-rose-100 shadow-[0_0_20px_rgba(244,114,182,0.16)] transition hover:bg-rose-400/20 sm:inline-flex"
+          {/* Expandable Mobile Search Bar */}
+          <AnimatePresence>
+            {mobileSearchOpen ? (
+              <motion.form
+                initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
+                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                onSubmit={handleSearchSubmit}
+                className="relative overflow-hidden md:hidden"
               >
-                <Sparkles className="h-3.5 w-3.5 text-rose-300" />
-                <span>3D Stage</span>
-              </motion.button>
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-rose-300/60" />
+                <input
+                  type="search"
+                  autoFocus
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search songs, artists, albums..."
+                  className="w-full rounded-full border border-rose-300/25 bg-[#150f19] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-rose-100/40 focus:border-rose-300/55 focus:outline-none"
+                />
+              </motion.form>
             ) : null}
-
-            {!user ? (
-              <div className="hidden items-center gap-2 sm:flex">
-                <Link
-                  href="/login"
-                  className="rounded-full px-3 py-1.5 text-xs font-medium text-rose-100/75 transition hover:text-white"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/register"
-                  className="rounded-full bg-[#f6b8c7] px-4 py-1.5 text-xs font-semibold text-[#180d14] shadow-md shadow-rose-500/20 transition hover:bg-[#fccbd7]"
-                >
-                  Join Free
-                </Link>
-              </div>
-            ) : null}
-          </div>
+          </AnimatePresence>
         </header>
 
         <motion.main
@@ -390,44 +545,43 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-6 sm:px-8"
+          className="mx-auto w-full max-w-[1340px] flex-1 px-4 py-5 sm:px-6 md:px-8 md:py-6"
         >
           {children}
         </motion.main>
       </div>
 
-      {/* Mobile Bottom Tab Bar with spring indicator */}
+      {/* Floating Frosted-Glass Pill Bottom Dock on Phone (<768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-white/[0.08] bg-[#0e0a10]/92 px-2 py-2 backdrop-blur-2xl md:hidden"
+        className="pb-safe fixed bottom-2.5 left-3 right-3 z-40 md:hidden"
       >
-        {mobileTabs.map((item) => {
-          const Icon = item.icon;
-          const active =
-            item.href === '/'
-              ? pathname === '/'
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors',
-                active ? 'text-rose-200' : 'text-rose-100/45',
-              )}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="mobile-tab-indicator"
-                  transition={springPill}
-                  className="absolute -top-2 h-0.5 w-6 rounded-full bg-rose-300 shadow-[0_0_10px_#fda4af]"
-                />
-              ) : null}
-              <Icon className="h-4.5 w-4.5" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+        <div className="glass-panel flex items-center justify-around rounded-full px-2 py-1.5 shadow-[0_16px_45px_rgba(0,0,0,0.8)]">
+          {mobileTabs.map((item) => {
+            const Icon = item.icon;
+            const active = isRouteActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'relative flex flex-col items-center gap-0.5 rounded-full px-3.5 py-1.5 text-[10px] font-medium transition-colors',
+                  active ? 'text-[#170c14]' : 'text-rose-100/55',
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="mobile-pill-tab"
+                    transition={springPill}
+                    className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#f49db4] to-[#fbd0dc] shadow-[0_0_16px_rgba(244,114,182,0.45)]"
+                  />
+                ) : null}
+                <Icon className="relative z-10 h-4 w-4" />
+                <span className="relative z-10 leading-none">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

@@ -177,6 +177,19 @@ input[type="range"].rose-slider:hover::-webkit-slider-thumb {
   background: #ffffff;
 }
 
+/* Hide scrollbar for smooth native touch carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
 /* Custom subtle rose scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
