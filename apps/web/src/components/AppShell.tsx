@@ -52,12 +52,19 @@ const tabletRailNav = [
   { href: '/history', label: 'History', icon: History },
 ];
 
+const mobileTopTabs = [
+  { href: '/', label: 'Suggested' },
+  { href: '/songs', label: 'Songs' },
+  { href: '/artists', label: 'Artists' },
+  { href: '/albums', label: 'Albums' },
+  { href: '/genres', label: 'Genres' },
+];
+
 const mobileTabs = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/songs', label: 'Songs', icon: Music },
-  { href: '/search', label: 'Search', icon: Search },
-  { href: '/favorites', label: 'Liked', icon: Heart },
-  { href: '/playlists', label: 'Lists', icon: ListMusic },
+  { href: '/favorites', label: 'Favorites', icon: Heart },
+  { href: '/playlists', label: 'Playlists', icon: ListMusic },
+  { href: '/history', label: 'History', icon: History },
 ];
 
 const springPill = {
@@ -401,10 +408,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
       </AnimatePresence>
 
-      {/* Main Content (offset cleanly for fixed sidebar/rail and fixed navbar) */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col pt-[60px] pb-40 md:pl-[86px] md:pt-[64px] md:pb-28 xl:pl-64 xl:pb-24">
+      {/* Main Content (offset cleanly for fixed sidebar/rail and fixed navbar + mobile top tabs) */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col pt-[104px] pb-36 md:pl-[86px] md:pt-[64px] md:pb-28 xl:pl-64 xl:pb-24">
         {/* Fixed Glass Top Navbar — aligned cleanly flush with sidebar */}
-        <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#070508]/88 backdrop-blur-2xl md:left-[86px] xl:left-64">
+        <header className="fixed left-0 right-0 top-0 z-30 border-b border-white/[0.06] bg-[#09070b]/92 backdrop-blur-2xl md:left-[86px] xl:left-64">
           <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             {/* Left: Mobile Brand Header OR Tablet/Desktop Back/Forward */}
             <div className="flex items-center gap-2.5">
@@ -540,13 +547,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <AnimatePresence>
             {mobileSearchOpen ? (
               <motion.form
-                initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
-                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
                 onSubmit={handleSearchSubmit}
-                className="relative overflow-hidden md:hidden"
+                className="relative overflow-hidden px-4 pb-3 md:hidden"
               >
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-rose-300/60" />
+                <Search className="pointer-events-none absolute left-7 top-1/2 h-4 w-4 -translate-y-1/2 text-rose-300/60" />
                 <input
                   type="search"
                   autoFocus
@@ -558,6 +565,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </motion.form>
             ) : null}
           </AnimatePresence>
+
+          {/* Mume-style Mobile Horizontal Underline Tabs (Suggested · Songs · Artists · Albums · Genres) */}
+          <div className="no-scrollbar flex items-center gap-6 overflow-x-auto px-5 md:hidden">
+            {mobileTopTabs.map((tab) => {
+              const active = isRouteActive(tab.href);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={cn(
+                    'relative shrink-0 pb-2.5 pt-1 text-[13px] font-semibold transition-colors',
+                    active ? 'text-[#f6a6bc]' : 'text-rose-100/45 hover:text-rose-100/80',
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  {active ? (
+                    <motion.span
+                      layoutId="mobile-top-tab-underline"
+                      transition={springPill}
+                      className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-gradient-to-r from-[#f48ca8] to-[#fbc5d4] shadow-[0_0_10px_rgba(244,114,182,0.65)]"
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
         </header>
 
         <motion.main
@@ -571,18 +604,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.main>
       </div>
 
-      {/* Subtle obsidian bottom vignette behind mobile dock so scrolled content fades cleanly */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-0 right-0 z-30 h-24 bg-gradient-to-t from-[#070508] via-[#070508]/80 to-transparent md:hidden"
-      />
-
-      {/* Floating Frosted-Glass Pill Bottom Dock on Phone (<768px) */}
+      {/* Mume-style Sleek 4-Tab Mobile Bottom Bar (<768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="pb-safe fixed bottom-2 left-3 right-3 z-40 md:hidden"
+        className="pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0c0910]/96 px-2 pt-2 backdrop-blur-2xl md:hidden"
       >
-        <div className="glass-panel flex items-center justify-around rounded-full px-1.5 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.85)]">
+        <div className="flex items-center justify-around">
           {mobileTabs.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.href);
@@ -591,19 +618,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'relative flex flex-col items-center gap-0.5 rounded-full px-3.5 py-1.5 text-[10px] font-medium transition-colors',
-                  active ? 'text-[#170c14]' : 'text-rose-100/60',
+                  'relative flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium transition-colors',
+                  active ? 'text-[#f6a6bc]' : 'text-rose-100/45',
                 )}
               >
-                {active ? (
-                  <motion.span
-                    layoutId="mobile-pill-tab"
-                    transition={springPill}
-                    className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#f49db4] to-[#fbd0dc] shadow-[0_0_16px_rgba(244,114,182,0.45)]"
-                  />
-                ) : null}
-                <Icon className="relative z-10 h-4 w-4" />
-                <span className="relative z-10 leading-none">{item.label}</span>
+                <Icon className={cn('h-5 w-5', active && 'drop-shadow-[0_0_8px_rgba(244,114,182,0.55)]')} />
+                <span className="leading-none">{item.label}</span>
               </Link>
             );
           })}

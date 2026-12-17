@@ -197,11 +197,26 @@ export function SongRow({
           </motion.button>
         ) : null}
 
-        <span className="w-10 text-right text-xs tabular-nums text-rose-100/50">
+        <span className="hidden w-10 text-right text-xs tabular-nums text-rose-100/50 md:inline">
           {formatDuration(song.durationSeconds)}
         </span>
 
-        {/* 3-Dot Action Sheet Menu with spring AnimatePresence */}
+        {/* Signature Mume circular rose Play/Pause button on mobile */}
+        <motion.button
+          whileTap={{ scale: 0.9 }}
+          type="button"
+          onClick={() => void playSong(song, queue)}
+          aria-label={isThisPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#f48ca8] to-[#fbc2d2] text-[#170c14] shadow-[0_0_16px_rgba(244,114,182,0.35)] md:hidden"
+        >
+          {isThisPlaying ? (
+            <Pause className="h-3.5 w-3.5 fill-current" />
+          ) : (
+            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+          )}
+        </motion.button>
+
+        {/* 3-Dot Action Sheet Menu (Desktop dropdown + Mobile slide-up Bottom Sheet) */}
         <div className="relative">
           <button
             type="button"
@@ -212,6 +227,7 @@ export function SongRow({
             <MoreVertical className="h-4 w-4" />
           </button>
 
+          {/* Desktop Popover */}
           <AnimatePresence>
             {showActionMenu ? (
               <motion.div
@@ -219,7 +235,7 @@ export function SongRow({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94, y: -6 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute right-0 top-9 z-30 w-52 origin-top-right rounded-2xl border border-white/12 bg-[#17121c]/95 p-1.5 shadow-2xl backdrop-blur-2xl"
+                className="absolute right-0 top-9 z-30 hidden w-52 origin-top-right rounded-2xl border border-white/12 bg-[#17121c]/95 p-1.5 shadow-2xl backdrop-blur-2xl md:block"
               >
                 <button
                   type="button"
@@ -283,6 +299,123 @@ export function SongRow({
                   </div>
                 ) : null}
               </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          {/* Mobile Mume-style Slide-Up Bottom Action Sheet */}
+          <AnimatePresence>
+            {showActionMenu ? (
+              <div className="fixed inset-0 z-50 flex items-end md:hidden">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setShowActionMenu(false)}
+                  className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+                />
+                <motion.div
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                  className="pb-safe relative z-10 w-full rounded-t-[28px] border-t border-white/12 bg-[#141019] px-5 pt-3 pb-6 shadow-2xl"
+                >
+                  <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
+
+                  <div className="mb-4 flex items-center gap-3.5 border-b border-white/[0.08] pb-4">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#1f1726]">
+                      {song.coverUrl ? (
+                        <CoverMedia
+                          src={song.coverUrl}
+                          mediaType={song.coverMediaType}
+                          alt={song.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-rose-300">
+                          <Music2 className="h-5 w-5" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-white">{song.title}</p>
+                      <p className="truncate text-xs text-rose-100/55">
+                        {song.artist.name} &nbsp;|&nbsp; {formatDuration(song.durationSeconds)}
+                      </p>
+                    </div>
+                    {user ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleFav()}
+                        className="rounded-full p-2 text-rose-300"
+                      >
+                        <Heart className={cn('h-5 w-5', isFav && 'fill-rose-400 text-rose-400')} />
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playNext(song);
+                        flashStatus('Up next');
+                      }}
+                      className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                    >
+                      <SkipForward className="h-4.5 w-4.5 text-rose-300" />
+                      <span>Play Next</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addToQueue(song);
+                        flashStatus('Queued');
+                      }}
+                      className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                    >
+                      <ListEnd className="h-4.5 w-4.5 text-rose-300" />
+                      <span>Add to Playing Queue</span>
+                    </button>
+                    <Link
+                      href={`/artists/${song.artist.slug}`}
+                      onClick={() => setShowActionMenu(false)}
+                      className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                    >
+                      <Mic2 className="h-4.5 w-4.5 text-rose-300" />
+                      <span>Go to Artist</span>
+                    </Link>
+                    {song.album ? (
+                      <Link
+                        href={`/albums/${song.album.slug}`}
+                        onClick={() => setShowActionMenu(false)}
+                        className="flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-sm text-white active:bg-white/[0.06]"
+                      >
+                        <Disc3 className="h-4.5 w-4.5 text-rose-300" />
+                        <span>Go to Album</span>
+                      </Link>
+                    ) : null}
+                    {user && playlists && playlists.length > 0 ? (
+                      <div className="mt-2 border-t border-white/[0.08] pt-2">
+                        <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-200/50">
+                          Add to Playlist
+                        </p>
+                        {playlists.map((pl) => (
+                          <button
+                            key={pl.id}
+                            type="button"
+                            onClick={() => void handleAddToPlaylist(pl.id)}
+                            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-rose-100 active:bg-rose-400/15"
+                          >
+                            <ListPlus className="h-4 w-4 text-rose-300" />
+                            <span className="truncate">{pl.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </motion.div>
+              </div>
             ) : null}
           </AnimatePresence>
         </div>

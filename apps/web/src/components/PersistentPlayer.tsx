@@ -257,7 +257,7 @@ export function PersistentPlayer() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         aria-label="Music player"
-        className="glass-panel fixed bottom-[76px] left-3 right-3 z-30 overflow-hidden rounded-2xl px-3.5 py-2.5 shadow-[0_16px_48px_rgba(0,0,0,0.78)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8 xl:py-3"
+        className="glass-panel fixed bottom-[62px] left-2.5 right-2.5 z-30 overflow-hidden rounded-2xl px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.8)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8 xl:py-3"
       >
         {/* Glowing rose progress hairline along the bottom edge on phone */}
         <div className="absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden">

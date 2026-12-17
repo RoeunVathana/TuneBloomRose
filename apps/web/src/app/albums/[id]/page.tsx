@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Disc3, Play } from 'lucide-react';
+import { ArrowLeft, Disc3, Play, Shuffle } from 'lucide-react';
 import { SongRow } from '@/components/SongRow';
 import { EmptyState, ErrorBanner, LoadingGrid } from '@/components/StateViews';
 import { usePlayer } from '@/context/PlayerContext';
@@ -37,32 +37,45 @@ export default function AlbumDetailPage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to Albums
       </Link>
 
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-6 rounded-3xl p-6 sm:p-8">
-        <div className="flex items-center gap-5">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500/35 to-pink-600/25 ring-1 ring-white/15 sm:h-24 sm:w-24">
+      <div className="glass-panel flex flex-col items-center gap-5 rounded-3xl p-6 text-center md:flex-row md:justify-between md:p-8 md:text-left">
+        <div className="flex flex-col items-center gap-4 md:flex-row md:gap-5">
+          <div className="flex h-40 w-40 shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500/35 to-pink-600/25 ring-1 ring-white/15 md:h-24 md:w-24 md:rounded-2xl">
             {album.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={album.coverUrl} alt={album.title} className="h-full w-full object-cover" />
             ) : (
-              <Disc3 className="h-10 w-10 text-rose-300" />
+              <Disc3 className="h-12 w-12 text-rose-300" />
             )}
           </div>
           <div>
             <h1 className="font-editorial text-3xl font-medium text-white sm:text-4xl">{album.title}</h1>
             <p className="mt-1.5 text-sm text-rose-100/70">
-              {album.artist?.name} {album.releaseYear ? `• ${album.releaseYear}` : ''}
+              {album.artist?.name} {album.releaseYear ? `• ${album.releaseYear}` : ''} &nbsp;|&nbsp;{' '}
+              {album.songs.length} Songs
             </p>
           </div>
         </div>
 
         {album.songs.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => void playSong(album.songs[0], album.songs)}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-6 py-2.5 text-sm font-semibold text-[#170c14] shadow-lg shadow-rose-500/25 transition hover:brightness-105"
-          >
-            <Play className="h-4 w-4 fill-current" /> Play Album
-          </button>
+          <div className="flex w-full items-center gap-3 md:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                const shuffled = [...album.songs].sort(() => Math.random() - 0.5);
+                void playSong(shuffled[0], shuffled);
+              }}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-6 py-2.5 text-sm font-semibold text-[#170c14] shadow-lg shadow-rose-500/25 transition hover:brightness-105 md:flex-none"
+            >
+              <Shuffle className="h-4 w-4" /> Shuffle
+            </button>
+            <button
+              type="button"
+              onClick={() => void playSong(album.songs[0], album.songs)}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-6 py-2.5 text-sm font-semibold text-rose-100 transition hover:bg-white/12 md:flex-none"
+            >
+              <Play className="h-4 w-4 fill-current" /> Play
+            </button>
+          </div>
         ) : null}
       </div>
 

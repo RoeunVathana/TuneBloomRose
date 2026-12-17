@@ -75,13 +75,13 @@ export default function HomePage() {
     <div className="space-y-6 sm:space-y-7">
       {error ? <ErrorBanner message={error} onRetry={() => void loadFeed()} /> : null}
 
-      {/* Top Glass Category Pills (silky horizontal swipe on phone/iPad) */}
+      {/* Top Glass Category Pills (Desktop & iPad — Phone uses Mume underline tabs in header) */}
       {feed && feed.genres.length > 0 ? (
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: easeLuxury }}
-          className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 md:mx-0 md:px-0"
+          className="no-scrollbar hidden items-center gap-2 overflow-x-auto pb-1 md:flex"
         >
           <Link
             href="/songs"
@@ -110,7 +110,220 @@ export default function HomePage() {
         />
       ) : (
         <>
-          {/* HERO: Sleek Compact Editorial Card on Phone (so Made for you shows immediately), Lush Showcase + Vinyl on iPad/Desktop */}
+          {/* ==================== PHONE VIEW (<768px): Mume-inspired Suggested Home ==================== */}
+          <div className="space-y-6 md:hidden">
+            {/* Section 1: Recently Played / New Releases (3-up square cards) */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[16px] font-bold tracking-tight text-white">Recently Played</h2>
+                <Link href="/songs" className="text-xs font-semibold text-[#f6a6bc]">
+                  See All
+                </Link>
+              </div>
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4">
+                {feed.newReleases.slice(0, 6).map((song) => {
+                  const active = currentSong?.id === song.id && isPlaying;
+                  return (
+                    <button
+                      key={song.id}
+                      type="button"
+                      onClick={() => void playSong(song, feed.newReleases)}
+                      className="w-[122px] shrink-0 snap-start text-left"
+                    >
+                      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-[#18121c] ring-1 ring-white/10">
+                        {song.coverUrl ? (
+                          <CoverMedia
+                            src={song.coverUrl}
+                            mediaType={song.coverMediaType}
+                            alt={song.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-500/30 to-pink-600/15">
+                            <Music2 className="h-8 w-8 text-rose-300" />
+                          </div>
+                        )}
+                        {active ? (
+                          <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#f6a6bc] text-[#170c14] shadow-lg">
+                            <Pause className="h-3.5 w-3.5 fill-current" />
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-snug text-white">
+                        {song.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] text-rose-100/50">
+                        {song.artist.name}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Section 2: Circular Artists Row */}
+            {feed.featuredArtists.length > 0 ? (
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[16px] font-bold tracking-tight text-white">Artists</h2>
+                  <Link href="/artists" className="text-xs font-semibold text-[#f6a6bc]">
+                    See All
+                  </Link>
+                </div>
+                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4">
+                  {feed.featuredArtists.map((artist) => (
+                    <Link
+                      key={artist.id}
+                      href={`/artists/${artist.slug}`}
+                      className="flex w-[88px] shrink-0 snap-start flex-col items-center text-center"
+                    >
+                      <div className="h-[86px] w-[86px] overflow-hidden rounded-full bg-[#1a131f] ring-1 ring-white/12">
+                        {artist.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={artist.imageUrl}
+                            alt={artist.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-lg font-bold text-rose-200">
+                            {artist.name.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
+                      </div>
+                      <p className="mt-2 w-full truncate text-[12px] font-medium text-white">
+                        {artist.name}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Section 3: Most Played (Square Cards) */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[16px] font-bold tracking-tight text-white">Most Played</h2>
+                <Link href="/songs" className="text-xs font-semibold text-[#f6a6bc]">
+                  See All
+                </Link>
+              </div>
+              <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4">
+                {feed.trendingSongs.slice(0, 6).map((song) => {
+                  const active = currentSong?.id === song.id && isPlaying;
+                  return (
+                    <button
+                      key={song.id}
+                      type="button"
+                      onClick={() => void playSong(song, feed.trendingSongs)}
+                      className="w-[126px] shrink-0 snap-start text-left"
+                    >
+                      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-[#18121c] ring-1 ring-white/10">
+                        {song.coverUrl ? (
+                          <CoverMedia
+                            src={song.coverUrl}
+                            mediaType={song.coverMediaType}
+                            alt={song.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-500/30 to-pink-600/15">
+                            <Music2 className="h-8 w-8 text-rose-300" />
+                          </div>
+                        )}
+                        <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#f6a6bc] text-[#170c14] shadow-lg">
+                          {active ? (
+                            <Pause className="h-3.5 w-3.5 fill-current" />
+                          ) : (
+                            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                          )}
+                        </span>
+                      </div>
+                      <p className="mt-2 truncate text-[12px] font-semibold text-white">
+                        {song.title}
+                      </p>
+                      <p className="truncate text-[11px] text-rose-100/50">
+                        {song.artist.name}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Section 4: Top Songs Compact Mume List */}
+            <section className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[16px] font-bold tracking-tight text-white">Top Songs</h2>
+                <Link href="/songs" className="text-xs font-semibold text-[#f6a6bc]">
+                  See All
+                </Link>
+              </div>
+              <div className="space-y-2">
+                {feed.trendingSongs.slice(0, 5).map((song) => {
+                  const isCurrent = currentSong?.id === song.id;
+                  const active = isCurrent && isPlaying;
+                  return (
+                    <div
+                      key={song.id}
+                      onClick={() => void playSong(song, feed.trendingSongs)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          void playSong(song, feed.trendingSongs);
+                        }
+                      }}
+                      className={cn(
+                        'flex items-center gap-3.5 rounded-2xl px-2 py-2 transition',
+                        isCurrent ? 'bg-rose-400/12' : 'active:bg-white/[0.04]',
+                      )}
+                    >
+                      <div className="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-2xl bg-[#1a131f] ring-1 ring-white/10">
+                        {song.coverUrl ? (
+                          <CoverMedia
+                            src={song.coverUrl}
+                            mediaType={song.coverMediaType}
+                            alt={song.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-rose-300">
+                            <Music2 className="h-5 w-5" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={cn(
+                            'truncate text-[14px] font-semibold',
+                            isCurrent ? 'text-[#f6a6bc]' : 'text-white',
+                          )}
+                        >
+                          {song.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-rose-100/50">
+                          {song.artist.name} &nbsp;|&nbsp; {formatDuration(song.durationSeconds)}
+                        </p>
+                      </div>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#f48ca8] to-[#fbc2d2] text-[#170c14] shadow-[0_0_16px_rgba(244,114,182,0.35)]">
+                        {active ? (
+                          <Pause className="h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+
+          {/* ==================== DESKTOP & IPAD VIEW (md+): Midnight Editorial Showcase ==================== */}
+          <div className="hidden space-y-7 md:block">
+          {/* HERO: Lush Showcase + Vinyl on iPad/Desktop */}
           {heroSong ? (
             <motion.section
               initial={{ opacity: 0, y: 16 }}
@@ -634,6 +847,7 @@ export default function HomePage() {
                 })}
               </div>
             </section>
+          </div>
           </div>
         </>
       )}

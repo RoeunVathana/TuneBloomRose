@@ -11,6 +11,8 @@ import {
   Play,
   Repeat,
   Repeat1,
+  RotateCcw,
+  RotateCw,
   Shuffle,
   SkipBack,
   SkipForward,
@@ -127,9 +129,40 @@ export function NowPlayingStage() {
             <div className="w-10" />
           </div>
 
-          {/* Center: Spring-Physics 3D Perspective Coverflow Carousel (touch-tuned for Phone & iPad) */}
+          {/* Mobile Mume-style Full-Screen Player (<768px) */}
+          <div className="relative z-10 mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-6 md:hidden">
+            <div className="relative w-[78vw] max-w-[320px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-rose-500/35 via-pink-400/20 to-transparent blur-2xl"
+              />
+              <div className="relative aspect-square w-full overflow-hidden rounded-[28px] bg-[#1a1320] shadow-[0_24px_70px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
+                {currentSong.coverUrl ? (
+                  <CoverMedia
+                    src={currentSong.coverUrl}
+                    mediaType={currentSong.coverMediaType}
+                    alt={currentSong.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-500/35 to-pink-600/20">
+                    <Music2 className="h-16 w-16 text-rose-300" />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="w-full text-center">
+              <h2 className="font-editorial truncate text-2xl font-medium text-white">
+                {currentSong.title}
+              </h2>
+              <p className="mt-1 truncate text-sm text-rose-200/75">{currentSong.artist.name}</p>
+            </div>
+          </div>
+
+          {/* Center: Spring-Physics 3D Perspective Coverflow Carousel (iPad & Desktop md+) */}
           <div
-            className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center justify-center py-4 sm:py-6"
+            className="relative z-10 mx-auto hidden w-full max-w-5xl flex-1 items-center justify-center py-6 md:flex"
             style={{ perspective: '1300px' }}
           >
             <div className="relative flex h-[320px] w-full items-center justify-center sm:h-[420px]">
@@ -266,15 +299,15 @@ export function NowPlayingStage() {
               </div>
             </div>
 
-            {/* Tactile Circular Controls */}
-            <div className="flex items-center justify-center gap-6 sm:gap-8">
+            {/* Tactile Circular Controls (+10s / -10s on Phone like Mume!) */}
+            <div className="flex items-center justify-center gap-4 sm:gap-7">
               <motion.button
                 whileTap={{ scale: 0.85 }}
                 type="button"
                 onClick={toggleShuffle}
                 aria-label="Shuffle"
                 className={cn(
-                  'rounded-full p-2 transition',
+                  'hidden rounded-full p-2 transition md:inline-flex',
                   shuffle ? 'text-rose-300' : 'text-rose-100/50 hover:text-white',
                 )}
               >
@@ -292,20 +325,40 @@ export function NowPlayingStage() {
               </motion.button>
 
               <motion.button
+                whileTap={{ scale: 0.85 }}
+                type="button"
+                onClick={() => seekTo(Math.max(0, currentTime - 10))}
+                aria-label="Rewind 10 seconds"
+                className="rounded-full p-2 text-rose-100/80 transition hover:bg-white/10 hover:text-white md:hidden"
+              >
+                <RotateCcw className="h-5 w-5" />
+              </motion.button>
+
+              <motion.button
                 whileHover={{ scale: 1.07 }}
                 whileTap={{ scale: 0.92 }}
                 type="button"
                 onClick={() => void togglePlayPause()}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="flex h-16 w-16 items-center justify-center rounded-full border border-rose-300/45 bg-white/[0.09] text-white shadow-[0_0_48px_rgba(244,114,182,0.4)] backdrop-blur-xl transition hover:bg-rose-400/20"
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-[#f48ca8] to-[#fbd0dc] text-[#170c14] shadow-[0_0_48px_rgba(244,114,182,0.45)] transition md:border md:border-rose-300/45 md:bg-white/[0.09] md:bg-none md:text-white md:backdrop-blur-xl md:hover:bg-rose-400/20"
               >
                 {isLoadingAudio ? (
                   <Loader2 className="h-6 w-6 animate-spin" />
                 ) : isPlaying ? (
-                  <Pause className="h-6 w-6 fill-white" />
+                  <Pause className="h-6 w-6 fill-current" />
                 ) : (
-                  <Play className="ml-0.5 h-6 w-6 fill-white" />
+                  <Play className="ml-0.5 h-6 w-6 fill-current" />
                 )}
+              </motion.button>
+
+              <motion.button
+                whileTap={{ scale: 0.85 }}
+                type="button"
+                onClick={() => seekTo(Math.min(maxDuration, currentTime + 10))}
+                aria-label="Forward 10 seconds"
+                className="rounded-full p-2 text-rose-100/80 transition hover:bg-white/10 hover:text-white md:hidden"
+              >
+                <RotateCw className="h-5 w-5" />
               </motion.button>
 
               <motion.button
@@ -324,7 +377,7 @@ export function NowPlayingStage() {
                 onClick={cycleRepeatMode}
                 aria-label="Repeat"
                 className={cn(
-                  'rounded-full p-2 transition',
+                  'hidden rounded-full p-2 transition md:inline-flex',
                   repeatMode !== 'off' ? 'text-rose-300' : 'text-rose-100/50 hover:text-white',
                 )}
               >
@@ -334,6 +387,36 @@ export function NowPlayingStage() {
                   <Repeat className="h-5 w-5" />
                 )}
               </motion.button>
+            </div>
+
+            {/* Secondary Mobile Row: Shuffle & Repeat */}
+            <div className="flex items-center justify-center gap-10 md:hidden">
+              <button
+                type="button"
+                onClick={toggleShuffle}
+                aria-label="Shuffle mobile"
+                className={cn(
+                  'rounded-full p-2 transition',
+                  shuffle ? 'text-[#f6a6bc]' : 'text-rose-100/50',
+                )}
+              >
+                <Shuffle className="h-4.5 w-4.5" />
+              </button>
+              <button
+                type="button"
+                onClick={cycleRepeatMode}
+                aria-label="Repeat mobile"
+                className={cn(
+                  'rounded-full p-2 transition',
+                  repeatMode !== 'off' ? 'text-[#f6a6bc]' : 'text-rose-100/50',
+                )}
+              >
+                {repeatMode === 'one' ? (
+                  <Repeat1 className="h-4.5 w-4.5" />
+                ) : (
+                  <Repeat className="h-4.5 w-4.5" />
+                )}
+              </button>
             </div>
           </div>
         </motion.div>
