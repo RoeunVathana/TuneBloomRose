@@ -482,13 +482,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </motion.button>
               ) : null}
 
-              {/* Mobile & Tablet Auth / User Pill */}
+              {/* Mobile & Tablet Auth / User Pill — perfect circle on phone */}
               {user ? (
                 <button
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   aria-label="Account menu"
-                  className="flex h-9 items-center gap-2 rounded-full bg-white/[0.05] pl-1 pr-2.5 ring-1 ring-white/10 transition hover:bg-white/10 xl:hidden"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/12 transition hover:bg-white/10 sm:w-auto sm:gap-2 sm:pl-1 sm:pr-3 xl:hidden"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#150c13]">
                     {user.displayName.slice(0, 1).toUpperCase()}
@@ -545,18 +545,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-7 xl:px-10"
+          className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-4 sm:px-6 md:px-8 md:py-7 xl:px-10"
         >
           {children}
         </motion.main>
       </div>
 
+      {/* Subtle obsidian bottom vignette behind mobile dock so scrolled content fades cleanly */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-0 right-0 z-30 h-24 bg-gradient-to-t from-[#070508] via-[#070508]/80 to-transparent md:hidden"
+      />
+
       {/* Floating Frosted-Glass Pill Bottom Dock on Phone (<768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="pb-safe fixed bottom-2.5 left-3 right-3 z-40 md:hidden"
+        className="pb-safe fixed bottom-2 left-3 right-3 z-40 md:hidden"
       >
-        <div className="glass-panel flex items-center justify-around rounded-full px-2 py-1.5 shadow-[0_16px_45px_rgba(0,0,0,0.8)]">
+        <div className="glass-panel flex items-center justify-around rounded-full px-1.5 py-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.85)]">
           {mobileTabs.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.href);
@@ -566,7 +572,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={cn(
                   'relative flex flex-col items-center gap-0.5 rounded-full px-3.5 py-1.5 text-[10px] font-medium transition-colors',
-                  active ? 'text-[#170c14]' : 'text-rose-100/55',
+                  active ? 'text-[#170c14]' : 'text-rose-100/60',
                 )}
               >
                 {active ? (

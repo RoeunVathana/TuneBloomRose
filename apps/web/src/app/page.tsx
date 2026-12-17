@@ -71,7 +71,7 @@ export default function HomePage() {
   const isHeroPlaying = Boolean(heroSong && currentSong?.id === heroSong.id && isPlaying);
 
   return (
-    <div className="space-y-9 sm:space-y-10">
+    <div className="space-y-6 sm:space-y-9 md:space-y-10">
       {error ? <ErrorBanner message={error} onRetry={() => void loadFeed()} /> : null}
 
       {/* Top Glass Category Pills (silky horizontal swipe on phone/iPad) */}
@@ -109,13 +109,13 @@ export default function HomePage() {
         />
       ) : (
         <>
-          {/* HERO: Centered Editorial Card on Phone, Lush Side-by-Side + Vinyl on iPad & Desktop */}
+          {/* HERO: Sleek Compact Editorial Card on Phone (so Made for you shows immediately), Lush Showcase + Vinyl on iPad/Desktop */}
           {heroSong ? (
             <motion.section
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: easeLuxury }}
-              className="glass-panel relative overflow-hidden rounded-[28px] p-6 sm:p-8 md:rounded-[32px] lg:p-10"
+              className="glass-panel relative overflow-hidden rounded-[24px] p-4 sm:p-7 md:rounded-[32px] lg:p-10"
             >
               {/* Atmospheric blurred backdrop tint */}
               {heroSong.coverUrl ? (
@@ -124,10 +124,10 @@ export default function HomePage() {
                   src={heroSong.coverUrl}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-[0.22] blur-3xl transition-opacity duration-700"
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-[0.26] blur-3xl transition-opacity duration-700"
                 />
               ) : null}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#140e18]/65 via-[#0f0a12]/80 to-[#0a070d]/95 md:bg-gradient-to-r md:from-[#0e0a10]/88 md:via-[#140d18]/72 md:to-[#09060c]/96" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0e0a11]/88 via-[#140d18]/72 to-[#09060c]/95" />
 
               {/* Warm radial rose-gold ambient highlight behind Vinyl */}
               <div
@@ -165,7 +165,7 @@ export default function HomePage() {
                 </div>
               </motion.div>
 
-              <div className="relative z-10 flex flex-col items-center gap-6 text-center md:flex-row md:items-center md:gap-9 md:text-left lg:gap-11">
+              <div className="relative z-10 flex flex-row items-center gap-4 text-left sm:gap-7 md:gap-9 lg:gap-11">
                 {/* Square Cover Art with living rose halo */}
                 <div className="relative shrink-0">
                   <motion.div
@@ -175,15 +175,15 @@ export default function HomePage() {
                       opacity: isHeroPlaying ? [0.42, 0.72, 0.42] : 0.25,
                     }}
                     transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-                    className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-rose-500/45 via-pink-400/30 to-rose-200/20 blur-2xl"
+                    className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-tr from-rose-500/45 via-pink-400/30 to-rose-200/20 blur-xl sm:-inset-3 sm:blur-2xl"
                   />
                   <motion.button
                     whileHover={{ scale: 1.025, y: -2 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileTap={{ scale: 0.96 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                     type="button"
                     onClick={() => void playSong(heroSong, heroQueue)}
-                    className="group relative aspect-square w-52 overflow-hidden rounded-3xl bg-[#1a131e] shadow-[0_24px_65px_rgba(0,0,0,0.72)] ring-1 ring-white/15 sm:w-56 md:w-56 md:rounded-2xl lg:w-64"
+                    className="group relative aspect-square w-[112px] overflow-hidden rounded-2xl bg-[#1a131e] shadow-[0_16px_45px_rgba(0,0,0,0.72)] ring-1 ring-white/15 sm:w-44 md:w-56 lg:w-64"
                   >
                     {heroSong.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -194,7 +194,7 @@ export default function HomePage() {
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-500/35 to-pink-600/20">
-                        <Music2 className="h-14 w-14 text-rose-300" />
+                        <Music2 className="h-10 w-10 text-rose-300 sm:h-14 sm:w-14" />
                       </div>
                     )}
                   </motion.button>
@@ -202,7 +202,7 @@ export default function HomePage() {
 
                 {/* Editorial Copy & Tactile Controls */}
                 <div className="min-w-0 flex-1 lg:pr-48">
-                  <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-rose-200/75 sm:text-[11px]">
+                  <div className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-rose-200/80 sm:gap-2 sm:text-[11px]">
                     <span
                       className={cn(
                         'inline-block h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]',
@@ -214,54 +214,54 @@ export default function HomePage() {
 
                   <motion.h1
                     key={heroSong.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, ease: easeLuxury }}
-                    className="font-editorial mt-2 text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-5xl"
+                    className="font-editorial mt-1 truncate text-xl font-medium tracking-tight text-white sm:mt-2 sm:text-4xl lg:text-5xl"
                   >
                     {heroSong.title}
                   </motion.h1>
 
                   <Link
                     href={`/artists/${heroSong.artist.slug}`}
-                    className="font-script mt-1 inline-block text-2xl text-rose-200/90 transition hover:text-rose-300 sm:text-3xl"
+                    className="font-script block truncate text-lg text-rose-200/90 transition hover:text-rose-300 sm:mt-1 sm:text-3xl"
                   >
                     {heroSong.artist.name}
                   </Link>
 
-                  <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-rose-100/55 md:justify-start">
-                    <span>♥ {heroSong.playCount.toLocaleString()} plays</span>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-rose-100/55 sm:mt-2 sm:gap-2 sm:text-xs">
+                    <span>♥ {heroSong.playCount.toLocaleString()}</span>
                     {heroSong.genre ? (
                       <>
                         <span>•</span>
                         <span className="text-rose-200/85">{heroSong.genre.name}</span>
                       </>
                     ) : null}
-                    <span>•</span>
-                    <span>{formatDuration(heroSong.durationSeconds)}</span>
+                    <span className="hidden sm:inline">•</span>
+                    <span className="hidden sm:inline">{formatDuration(heroSong.durationSeconds)}</span>
                   </div>
 
-                  <p className="mx-auto mt-2.5 hidden max-w-md text-xs leading-relaxed text-rose-100/55 sm:block sm:text-[13px] md:mx-0">
+                  <p className="mt-2.5 hidden max-w-md text-[13px] leading-relaxed text-rose-100/55 md:block">
                     Listen. Discover. Bloom. — Every melody crafted to linger through midnight.
                   </p>
 
                   {/* Action Row */}
-                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 md:mt-6 md:justify-start">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3 md:mt-6">
                     <motion.button
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.94 }}
                       type="button"
                       onClick={() => void playSong(heroSong, heroQueue)}
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-7 py-2.5 text-sm font-semibold text-[#170c14] shadow-[0_10px_32px_rgba(244,114,182,0.34)] transition hover:brightness-105"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#f8c1cf] to-[#f49db4] px-4 py-1.5 text-xs font-semibold text-[#170c14] shadow-[0_8px_24px_rgba(244,114,182,0.34)] transition hover:brightness-105 sm:gap-2 sm:px-7 sm:py-2.5 sm:text-sm"
                     >
                       {isHeroPlaying ? (
                         <>
-                          <Pause className="h-4 w-4 fill-current" />
+                          <Pause className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
                           <span>Pause</span>
                         </>
                       ) : (
                         <>
-                          <Play className="h-4 w-4 fill-current" />
+                          <Play className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
                           <span>Play</span>
                         </>
                       )}
@@ -275,14 +275,17 @@ export default function HomePage() {
                         onClick={() => void handleToggleFav(heroSong.id)}
                         aria-label="Favorite featured song"
                         className={cn(
-                          'flex h-10 w-10 items-center justify-center rounded-full border transition-colors',
+                          'flex h-8 w-8 items-center justify-center rounded-full border transition-colors sm:h-10 sm:w-10',
                           favMap[heroSong.id]
                             ? 'border-rose-400/55 bg-rose-500/20 text-rose-300 shadow-[0_0_20px_rgba(244,63,94,0.25)]'
                             : 'border-white/15 bg-white/[0.04] text-rose-100/75 hover:bg-white/10',
                         )}
                       >
                         <Heart
-                          className={cn('h-4 w-4', favMap[heroSong.id] && 'fill-rose-400 text-rose-400')}
+                          className={cn(
+                            'h-3.5 w-3.5 sm:h-4 sm:w-4',
+                            favMap[heroSong.id] && 'fill-rose-400 text-rose-400',
+                          )}
                         />
                       </motion.button>
                     ) : null}
@@ -298,10 +301,11 @@ export default function HomePage() {
                           openStage();
                         }
                       }}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-medium text-rose-100/90 backdrop-blur-md transition hover:border-rose-300/40 hover:bg-rose-400/15"
+                      aria-label="Open 3D Stage"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 text-[11px] font-medium text-rose-100/90 backdrop-blur-md transition hover:border-rose-300/40 hover:bg-rose-400/15 sm:h-10 sm:px-4 sm:text-xs"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-rose-300" />
-                      <span>3D Stage</span>
+                      <span className="hidden sm:inline">3D Stage</span>
                     </motion.button>
                   </div>
                 </div>

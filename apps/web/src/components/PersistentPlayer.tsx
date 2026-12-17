@@ -70,13 +70,13 @@ export function PersistentPlayer() {
 
   if (!currentSong) {
     return (
-      <footer className="fixed bottom-[76px] left-3 right-3 z-30 rounded-2xl border border-white/[0.08] bg-[#120d16]/88 px-4 py-2.5 shadow-xl backdrop-blur-2xl md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-10">
+      <footer className="fixed bottom-3 left-[102px] right-4 z-30 hidden rounded-3xl border border-white/[0.08] bg-[#120d16]/88 px-6 py-3 shadow-xl backdrop-blur-2xl md:block xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-10">
         <div className="mx-auto flex max-w-[1520px] items-center justify-between text-xs text-rose-100/55">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185]" />
             <span className="tracking-wide">TuneBloomRose — Listen. Discover. Bloom.</span>
           </div>
-          <span className="hidden sm:inline">Select any song to start listening</span>
+          <span>Select any song to start listening</span>
         </div>
       </footer>
     );
