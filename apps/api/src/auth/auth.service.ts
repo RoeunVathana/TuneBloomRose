@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -10,6 +11,7 @@ import { Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
@@ -32,7 +34,16 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
+    @Optional() private readonly storage?: StorageService,
   ) {}
+
+  private async resolveAvatarUrl(raw: string | null): Promise<string | null> {
+    if (!raw) return null;
+    if (raw.startsWith('avatars/') && this.storage) {
+      return (await this.storage.getSignedUrl(raw, 3600)).url;
+    }
+    return raw;
+  }
 
   isGoogleConfigured(): boolean {
     const clientId = this.config.get<string>('GOOGLE_CLIENT_ID')?.trim();
@@ -376,7 +387,8 @@ export class AuthService {
         email: user.email,
         username: user.username,
         displayName: user.displayName,
-        avatarUrl: user.avatarUrl,
+        bio: user.bio ?? null,
+        avatarUrl: await this.resolveAvatarUrl(user.avatarUrl),
         role: user.role,
         createdAt: user.createdAt,
       },
@@ -391,6 +403,7 @@ export class AuthService {
         email: true,
         username: true,
         displayName: true,
+        bio: true,
         avatarUrl: true,
         role: true,
         createdAt: true,
@@ -401,7 +414,10 @@ export class AuthService {
       throw new UnauthorizedException('User not found.');
     }
 
-    return user;
+    return {
+      ...user,
+      avatarUrl: await this.resolveAvatarUrl(user.avatarUrl),
+    };
   }
 
   private signToken(userId: string, email: string, role: Role): Promise<string> {

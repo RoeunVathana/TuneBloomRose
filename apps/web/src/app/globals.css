@@ -422,20 +422,23 @@ html[data-theme="light"] [class*="text-fuchsia-200"] {
 
 /* Crisp form controls & file pickers */
 html[data-theme="light"] input:not([type="range"]),
-html[data-theme="light"] select {
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
   background-color: #faf8fc !important;
   border: 1px solid #dfd7e6 !important;
   color: #18101c !important;
 }
 
 html[data-theme="light"] input:not([type="range"]):focus,
-html[data-theme="light"] select:focus {
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus {
   background-color: #ffffff !important;
   border-color: #f43f5e !important;
   box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12) !important;
 }
 
-html[data-theme="light"] input::placeholder {
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
   color: #84748e !important;
 }
 

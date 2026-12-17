@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { LibraryModule } from './library/library.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProfileModule } from './profile/profile.module';
 import { StorageModule } from './storage/storage.module';
 
 @Controller('health')
@@ -32,6 +33,7 @@ class HealthController {
     AuthModule,
     CatalogModule,
     LibraryModule,
+    ProfileModule,
     AdminModule,
   ],
   controllers: [HealthController],

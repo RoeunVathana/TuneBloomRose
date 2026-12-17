@@ -10,6 +10,7 @@ import type {
   SearchResults,
   Song,
   User,
+  UserProfileDetail,
 } from './types';
 
 const CONFIGURED_API_BASE = (
@@ -182,6 +183,40 @@ export const api = {
     }),
 
   getHistory: () => request<PlayHistoryItem[]>('/library/history'),
+
+  // User Profile & Own Songs
+  getProfile: () => request<UserProfileDetail>('/profile'),
+  updateProfile: (body: {
+    displayName?: string;
+    username?: string;
+    bio?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }) =>
+    request<UserProfileDetail>('/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  uploadAvatar: (formData: FormData) =>
+    request<UserProfileDetail>('/profile/avatar', {
+      method: 'POST',
+      body: formData,
+    }),
+  getMySongs: () => request<Song[]>('/profile/songs'),
+  uploadMySong: (formData: FormData) =>
+    request<Song>('/profile/songs', {
+      method: 'POST',
+      body: formData,
+    }),
+  updateMySong: (id: string, body: Record<string, unknown>) =>
+    request<Song>(`/profile/songs/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deleteMySong: (id: string) =>
+    request<{ deleted: boolean; id: string }>(`/profile/songs/${id}`, {
+      method: 'DELETE',
+    }),
 
   // Admin
   getAdminStats: () => request<AdminStats>('/admin/stats'),

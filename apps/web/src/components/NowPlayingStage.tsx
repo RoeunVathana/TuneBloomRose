@@ -29,6 +29,7 @@ import {
   SkipBack,
   SkipForward,
   Sparkles,
+  User as UserIcon,
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -776,6 +777,17 @@ export function NowPlayingStage() {
                               </button>
                             );
                           })}
+
+                          {user ? (
+                            <button
+                              type="button"
+                              onClick={() => handleNavigate('/profile')}
+                              className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/[0.07] bg-white/[0.04] px-2 py-3 text-[11px] font-medium text-rose-100/85 transition hover:border-rose-300/35 hover:bg-rose-400/15 hover:text-white"
+                            >
+                              <UserIcon className="h-4.5 w-4.5 text-rose-300" />
+                              <span className="truncate">{t('navProfile')}</span>
+                            </button>
+                          ) : null}
 
                           {user?.role === 'ADMIN' ? (
                             <button

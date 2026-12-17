@@ -166,6 +166,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           );
         })}
 
+        {user ? (
+          <Link
+            href="/profile"
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              'relative mt-1 flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors',
+              pathname.startsWith('/profile')
+                ? 'text-rose-50'
+                : 'text-rose-100/70 hover:text-white',
+            )}
+          >
+            {pathname.startsWith('/profile') ? (
+              <motion.span
+                layoutId={isMobile ? 'mobile-drawer-pill' : 'desktop-nav-pill'}
+                transition={springPill}
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-rose-300/20 via-rose-400/10 to-transparent ring-1 ring-rose-300/25"
+              />
+            ) : null}
+            <UserIcon
+              className={cn(
+                'relative z-10 h-[19px] w-[19px] shrink-0 transition-colors duration-200',
+                pathname.startsWith('/profile') ? 'text-rose-300' : 'text-rose-100/55',
+              )}
+            />
+            <span className="relative z-10">{t('navProfile')}</span>
+          </Link>
+        ) : null}
+
         {user?.role === 'ADMIN' ? (
           <Link
             href="/admin"
@@ -241,8 +269,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Bottom User Profile Chip */}
       <div className="mt-4 border-t border-white/[0.06] pt-3">
         {user ? (
-          <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/[0.07]">
-            <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex items-center justify-between gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/[0.07] transition hover:bg-white/[0.07]">
+            <Link
+              href="/profile"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-w-0 flex-1 items-center gap-2.5"
+            >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-sm font-bold text-[#140d13] shadow-sm">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -260,7 +292,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="truncate text-sm font-semibold text-rose-50">{user.displayName}</p>
                 <p className="truncate text-xs text-rose-200/55">@{user.username}</p>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -349,6 +381,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+
+          {user ? (
+            <Link
+              href="/profile"
+              title={t('navProfile')}
+              aria-label={t('navProfile')}
+              className={cn(
+                'relative flex h-11 w-11 items-center justify-center rounded-full transition-colors',
+                pathname.startsWith('/profile')
+                  ? 'text-[#170c14]'
+                  : 'text-rose-100/65 hover:bg-white/[0.06] hover:text-white',
+              )}
+            >
+              {pathname.startsWith('/profile') ? (
+                <motion.span
+                  layoutId="tablet-rail-pill"
+                  transition={springPill}
+                  className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#f49db4] to-[#fbd0dc]"
+                />
+              ) : null}
+              <UserIcon className="relative z-10 h-4.5 w-4.5" />
+            </Link>
+          ) : null}
 
           {user?.role === 'ADMIN' ? (
             <Link
@@ -538,12 +593,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </motion.button>
               ) : null}
 
-              {/* Mobile & Tablet Auth / User Pill */}
+              {/* Mobile & Tablet Auth / User Profile Link */}
               {user ? (
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(true)}
-                  aria-label="Account menu"
+                <Link
+                  href="/profile"
+                  aria-label={t('navProfile')}
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/12 transition hover:bg-white/10 sm:w-auto sm:gap-2 sm:pl-1 sm:pr-3 xl:hidden"
                 >
                   <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-300 to-pink-500 text-xs font-bold text-[#150c13]">
@@ -562,7 +616,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="hidden text-xs font-medium text-rose-50 sm:inline">
                     {user.displayName.split(' ')[0]}
                   </span>
-                </button>
+                </Link>
               ) : (
                 <div className="flex items-center gap-1.5">
                   <Link

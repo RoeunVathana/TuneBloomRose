@@ -24,15 +24,17 @@ model User {
   username     String        @unique
   displayName  String
   passwordHash String?
-  googleId     String?       @unique
-  avatarUrl    String?
-  role         Role          @default(USER)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  googleId      String?       @unique
+  avatarUrl     String?
+  bio           String?
+  role          Role          @default(USER)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
-  favorites    Favorite[]
-  playlists    Playlist[]
-  playHistory  PlayHistory[]
+  favorites     Favorite[]
+  playlists     Playlist[]
+  playHistory   PlayHistory[]
+  uploadedSongs Song[]        @relation("UserUploadedSongs")
 
   @@index([email])
 }
@@ -98,12 +100,14 @@ model Song {
   artistId         String
   albumId          String?
   genreId          String?
+  uploadedById     String?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
   artist          Artist         @relation(fields: [artistId], references: [id], onDelete: Cascade)
   album           Album?         @relation(fields: [albumId], references: [id], onDelete: SetNull)
   genre           Genre?         @relation(fields: [genreId], references: [id], onDelete: SetNull)
+  uploadedBy      User?          @relation("UserUploadedSongs", fields: [uploadedById], references: [id], onDelete: SetNull)
   favorites       Favorite[]
   playlistSongs   PlaylistSong[]
   playHistory     PlayHistory[]
@@ -111,6 +115,7 @@ model Song {
   @@index([artistId])
   @@index([albumId])
   @@index([genreId])
+  @@index([uploadedById])
   @@index([title])
 }
 

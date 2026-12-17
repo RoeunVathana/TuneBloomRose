@@ -6,9 +6,20 @@ export interface User {
   email: string;
   username: string;
   displayName: string;
+  bio?: string | null;
   avatarUrl?: string | null;
   role: Role;
   createdAt?: string;
+}
+
+export interface UserProfileDetail extends User {
+  hasPassword: boolean;
+  stats: {
+    uploadedSongsCount: number;
+    favoritesCount: number;
+    playlistsCount: number;
+    totalPlays: number;
+  };
 }
 
 export interface ArtistSummary {
