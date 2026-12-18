@@ -173,15 +173,22 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setHasPlayableSource(true);
         setIsPlaying(true);
       } catch (err) {
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-        setHasPlayableSource(false);
         setIsPlaying(false);
         const errorName = err instanceof DOMException ? err.name : '';
+        const needsUserGesture = errorName === 'NotAllowedError';
+        if (needsUserGesture) {
+          // Mobile Safari can drop the initial tap while the stream URL is being fetched.
+          // Keep the loaded source so the next Play tap can start it directly from a gesture.
+          setHasPlayableSource(Boolean(audio.src));
+        } else {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          setHasPlayableSource(false);
+        }
         setError(
-          errorName === 'NotAllowedError'
-            ? 'Your browser blocked playback. Tap Play again after the song is ready.'
+          needsUserGesture
+            ? 'Tap Play once more to start listening.'
             : err instanceof Error
               ? err.message
               : 'Unable to stream this track. Check your connection or try another song.',
@@ -208,7 +215,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             setIsPlaying(false);
             setError(
               err instanceof DOMException && err.name === 'NotAllowedError'
-                ? 'Your browser blocked playback. Tap Play again after the song is ready.'
+                ? 'Tap Play once more to start listening.'
                 : 'Unable to resume this track. Please tap Play to try again.',
             );
           }
@@ -281,7 +288,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         await audio.play();
         setIsPlaying(true);
       } catch {
-        setError('Playback was blocked by browser autoplay policy.');
+        setError('Tap Play once more to start listening.');
       }
     } else {
       audio.pause();
@@ -404,7 +411,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const artworkUrl = new URL(currentSong.coverUrl || '/logo.png', window.location.origin).href;
+    const artworkUrl = new URL(
+      currentSong.coverUrl && currentSong.coverMediaType !== 'video'
+        ? currentSong.coverUrl
+        : '/logo.png',
+      window.location.origin,
+    ).href;
     mediaSession.metadata = new MediaMetadata({
       title: currentSong.title,
       artist: currentSong.artist.name,
@@ -425,8 +437,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
     const mediaSession = navigator.mediaSession;
     const handlers: Array<[MediaSessionAction, MediaSessionActionHandler]> = [
-      ['play', () => void togglePlayPause()],
-      ['pause', () => void togglePlayPause()],
+      [
+        'play',
+        () => {
+          const audio = audioRef.current;
+          if (audio?.paused) {
+            void audio.play().catch(() => {
+              setError('Tap Play in BloomRose to resume this song.');
+            });
+          }
+        },
+      ],
+      ['pause', () => audioRef.current?.pause()],
       ['previoustrack', () => void previousTrack()],
       ['nexttrack', () => void nextTrack()],
       [
@@ -464,7 +486,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         }
       }
     };
-  }, [hasPlayableSource, nextTrack, previousTrack, seekTo, togglePlayPause]);
+  }, [hasPlayableSource, nextTrack, previousTrack, seekTo]);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
@@ -500,6 +522,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         setDuration(audio.duration);
       }
     };
+    const onPlay = () => {
+      setIsPlaying(true);
+    };
+    const onPause = () => {
+      setIsPlaying(false);
+    };
     const onEnded = () => {
       if (repeatMode === 'one') {
         audio.currentTime = 0;
@@ -516,12 +544,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('loadedmetadata', onLoadedMetadata);
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('error', onError);
 
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate);
       audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
     };
