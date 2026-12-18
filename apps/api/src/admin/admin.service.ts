@@ -55,6 +55,12 @@ const ALLOWED_COVER_MIMES = new Set([
   'video/webm',
   'video/quicktime',
 ]);
+const ALLOWED_ARTIST_IMAGE_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+]);
 const MAX_TRACK_BYTES = 100 * 1024 * 1024;
 const MAX_COVER_BYTES = 100 * 1024 * 1024;
 
@@ -387,15 +393,16 @@ export class AdminService {
   }
 
   async createArtist(dto: CreateArtistDto, imageFile?: Express.Multer.File) {
-    if (imageFile && (!ALLOWED_COVER_MIMES.has(imageFile.mimetype) || imageFile.size > MAX_COVER_BYTES)) {
-      throw new BadRequestException('Artist image must be a supported image/video type under 100 MB.');
+    if (imageFile && (!ALLOWED_ARTIST_IMAGE_MIMES.has(imageFile.mimetype) || imageFile.size > MAX_COVER_BYTES)) {
+      throw new BadRequestException('Artist image must be JPEG, PNG, WebP, or GIF under 100 MB.');
     }
     const slug = `${slugify(dto.name)}-${Date.now().toString(36).slice(-4)}`;
     const imageExt = imageFile ? path.extname(imageFile.originalname).toLowerCase() || '.jpg' : '';
     const imageKey = imageFile ? `artists/${slug}${imageExt}` : null;
     if (imageFile && imageKey) await this.storage.uploadBuffer(imageKey, imageFile.buffer, imageFile.mimetype);
+    let artist;
     try {
-      return await this.prisma.artist.create({
+      artist = await this.prisma.artist.create({
         data: {
           name: dto.name.trim(),
           slug,
@@ -407,13 +414,22 @@ export class AdminService {
       if (imageKey) await this.storage.deleteObject(imageKey).catch(() => undefined);
       throw error;
     }
+    return {
+      id: artist.id,
+      name: artist.name,
+      slug: artist.slug,
+      bio: artist.bio,
+      imageUrl: artist.imageKey ? (await this.storage.getSignedUrl(artist.imageKey, 900)).url : null,
+      songCount: 0,
+      albumCount: 0,
+    };
   }
 
   async updateArtist(id: string, dto: UpdateArtistDto, imageFile?: Express.Multer.File) {
     const existing = await this.prisma.artist.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Artist not found.');
-    if (imageFile && (!ALLOWED_COVER_MIMES.has(imageFile.mimetype) || imageFile.size > MAX_COVER_BYTES)) {
-      throw new BadRequestException('Artist image must be a supported image/video type under 100 MB.');
+    if (imageFile && (!ALLOWED_ARTIST_IMAGE_MIMES.has(imageFile.mimetype) || imageFile.size > MAX_COVER_BYTES)) {
+      throw new BadRequestException('Artist image must be JPEG, PNG, WebP, or GIF under 100 MB.');
     }
 
     const cleanName = dto.name?.trim();
@@ -452,6 +468,7 @@ export class AdminService {
       name: updated.name,
       slug: updated.slug,
       bio: updated.bio,
+      imageUrl: updated.imageKey ? (await this.storage.getSignedUrl(updated.imageKey, 900)).url : null,
       songCount: updated._count.songs,
       albumCount: updated._count.albums,
     };

@@ -320,17 +320,21 @@ export default function AdminEntityManager({
         <form onSubmit={handleCreateArtist} className="grid gap-3 md:grid-cols-[1fr_2fr_1fr_auto]">
           <input required maxLength={100} className={fieldClass} value={newArtistName} onChange={(e) => setNewArtistName(e.target.value)} placeholder="Artist name" />
           <input maxLength={1000} className={fieldClass} value={newArtistBio} onChange={(e) => setNewArtistBio(e.target.value)} placeholder="Short artist bio" />
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={(e) => setNewArtistImage(e.target.files?.[0] || null)} className="w-full self-center text-xs text-rose-100/65 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:text-white" aria-label="Artist image" />
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => setNewArtistImage(e.target.files?.[0] || null)} className="w-full self-center text-xs text-rose-100/65 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:text-white" aria-label="Artist image" />
           <button disabled={saving} className={primaryButtonClass}><Plus className="h-4 w-4" /> Add artist</button>
         </form>
         <div className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08]">
           {artists.map((artist) => (
             <div key={artist.id} className="flex flex-wrap items-center gap-3 p-4">
               {editingArtistId === artist.id ? (
-                <div className="grid w-full gap-3 md:grid-cols-[1fr_2fr_1fr_auto]">
+                <div className="grid w-full gap-3 md:grid-cols-[auto_1fr_2fr_1fr_auto]">
+                  <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-500/40 to-pink-500/20 text-sm font-bold text-rose-200 ring-1 ring-rose-300/25">
+                    <span>{artist.name.slice(0, 1).toUpperCase()}</span>
+                    {artist.imageUrl ? <img src={artist.imageUrl} alt={artist.name} className="absolute inset-0 h-full w-full object-cover" onError={(event) => event.currentTarget.remove()} /> : null}
+                  </div>
                   <input className={fieldClass} value={editArtistName} onChange={(e) => setEditArtistName(e.target.value)} aria-label="Artist name" />
                   <input className={fieldClass} value={editArtistBio} onChange={(e) => setEditArtistBio(e.target.value)} aria-label="Artist bio" />
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={(e) => setEditArtistImage(e.target.files?.[0] || null)} className="w-full self-center text-xs text-rose-100/65 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:text-white" aria-label="Replace artist image" />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => setEditArtistImage(e.target.files?.[0] || null)} className="w-full self-center text-xs text-rose-100/65 file:mr-2 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:text-white" aria-label="Replace artist image" />
                   <div className="flex gap-2">
                     <button disabled={saving} onClick={() => void saveArtist(artist.id)} className={primaryButtonClass}><Check className="h-4 w-4" /> Save</button>
                     <button onClick={() => setEditingArtistId(null)} className={secondaryButtonClass}><X className="h-4 w-4" /> Cancel</button>
@@ -338,6 +342,10 @@ export default function AdminEntityManager({
                 </div>
               ) : (
                 <>
+                  <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-500/40 to-pink-500/20 text-sm font-bold text-rose-200 ring-1 ring-rose-300/25">
+                    <span>{artist.name.slice(0, 1).toUpperCase()}</span>
+                    {artist.imageUrl ? <img src={artist.imageUrl} alt={artist.name} className="absolute inset-0 h-full w-full object-cover" onError={(event) => event.currentTarget.remove()} /> : null}
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-white">{artist.name}</p>
                     <p className="mt-1 truncate text-xs text-rose-100/55">{artist.bio || 'No bio'} · {artist.albumCount ?? 0} albums · {artist.songCount ?? 0} songs</p>

@@ -57,17 +57,17 @@ export default function ArtistsPage({ initialArtists }: { initialArtists: Artist
               className="glass-panel group rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:border-rose-300/35"
             >
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-500/40 to-pink-500/20 text-lg font-bold text-rose-200 ring-1 ring-rose-300/25">
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-rose-500/40 to-pink-500/20 text-lg font-bold text-rose-200 ring-1 ring-rose-300/25">
+                  <span>{artist.name.slice(0, 1).toUpperCase()}</span>
                   {artist.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={artist.imageUrl}
                       alt={artist.name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                      className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                      onError={(event) => event.currentTarget.remove()}
                     />
-                  ) : (
-                    artist.name.slice(0, 1).toUpperCase()
-                  )}
+                  ) : null}
                 </div>
                 <div className="min-w-0">
                   <h2 className="truncate text-base font-semibold text-white transition group-hover:text-rose-200">
