@@ -42,6 +42,7 @@ export function PersistentPlayer() {
   const {
     currentSong,
     activeVideoStream,
+    activeExternalEmbed,
     isEmbedDockOpen,
     queue,
     isPlaying,
@@ -64,6 +65,7 @@ export function PersistentPlayer() {
     openStage,
     toggleQueue,
     toggleEmbedDock,
+    openEmbedDock,
     isQueueOpen,
     jumpToIndex,
     currentIndex,
@@ -105,6 +107,8 @@ export function PersistentPlayer() {
   }
 
   const maxDuration = duration > 0 ? duration : currentSong.durationSeconds || 1;
+  const isExternalTrack =
+    currentSong.sourceType === 'YOUTUBE' || currentSong.sourceType === 'TIKTOK' || Boolean(currentSong.externalUrl);
   const progressPct = Math.min(100, Math.max(0, (currentTime / maxDuration) * 100));
   const volumePct = isMuted ? 0 : Math.min(100, Math.max(0, volume * 100));
   const isFav =
@@ -160,6 +164,59 @@ export function PersistentPlayer() {
                 className="h-full w-full object-contain"
               />
             </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Official YouTube/TikTok player for link-only tracks */}
+      <AnimatePresence>
+        {activeExternalEmbed && isEmbedDockOpen ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.95 }}
+            transition={popoverSpring}
+            className="fixed bottom-32 left-4 z-40 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-rose-300/25 bg-[#120d16]/95 shadow-[0_24px_70px_rgba(0,0,0,0.75)] backdrop-blur-2xl md:bottom-24"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-3.5 py-2">
+              <span className="text-xs font-medium text-rose-100">
+                Official {currentSong.sourceType === 'YOUTUBE' ? 'YouTube' : 'TikTok'} player
+              </span>
+              <div className="flex items-center gap-2">
+                {currentSong.externalUrl ? (
+                  <a
+                    href={currentSong.externalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] text-rose-200/70 underline-offset-2 hover:text-rose-100 hover:underline"
+                  >
+                    Open source
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={toggleEmbedDock}
+                  aria-label="Hide external player"
+                  className="rounded-lg p-1 text-rose-100/50 hover:bg-white/5 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+            <div className="aspect-video min-h-[200px] w-full bg-black">
+              <iframe
+                key={activeExternalEmbed}
+                src={activeExternalEmbed}
+                title={`${currentSong.sourceType === 'YOUTUBE' ? 'YouTube' : 'TikTok'} player for ${currentSong.title}`}
+                allow="autoplay; encrypted-media; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+            <p className="px-3.5 py-2 text-[11px] leading-relaxed text-rose-100/55">
+              Use the video’s controls to play. Upload licensed audio in Admin for lock-screen playback.
+            </p>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -242,7 +299,7 @@ export function PersistentPlayer() {
         className="tbr-player glass-panel fixed bottom-[62px] left-2.5 right-2.5 z-30 overflow-hidden rounded-2xl px-3.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.8)] md:bottom-3 md:left-[102px] md:right-4 md:rounded-3xl md:px-6 md:py-3 xl:bottom-0 xl:left-64 xl:right-0 xl:rounded-none xl:border-x-0 xl:border-b-0 xl:px-8 xl:py-3"
       >
         {/* Glowing rose progress hairline along the bottom edge on phone */}
-        <div className="absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden">
+        <div className={cn('absolute bottom-0 left-3 right-3 h-[2.5px] overflow-hidden rounded-full bg-white/[0.06] md:hidden', isExternalTrack && 'hidden')}>
           <div
             className="h-full rounded-full bg-gradient-to-r from-rose-400 via-pink-300 to-rose-200 transition-[width] duration-200"
             style={{ width: `${progressPct}%` }}
@@ -320,6 +377,34 @@ export function PersistentPlayer() {
 
           {/* Center: Shuffle, Prev, Play/Pause, Next, Repeat + Glowing Scrubber */}
           <div className="flex items-center gap-3 md:flex-1 md:flex-col md:gap-1">
+            {isExternalTrack ? (
+              <div className="flex flex-col items-center gap-1 text-center">
+                {activeExternalEmbed ? (
+                  <button
+                    type="button"
+                    onClick={openEmbedDock}
+                    className="rounded-full border border-rose-200/20 bg-rose-300/10 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-300/20"
+                  >
+                    Show official player
+                  </button>
+                ) : currentSong.externalUrl ? (
+                  <a
+                    href={currentSong.externalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full border border-rose-200/20 bg-rose-300/10 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-300/20"
+                  >
+                    Open original source
+                  </a>
+                ) : (
+                  <span className="text-xs text-rose-100/60">External player unavailable</span>
+                )}
+                <span className="hidden text-[10px] text-rose-100/45 md:block">
+                  Use the video controls; lock-screen playback needs an audio upload.
+                </span>
+              </div>
+            ) : (
+              <>
             <div className="flex items-center gap-2 sm:gap-4">
               <motion.button
                 whileTap={{ scale: 0.88 }}
@@ -415,10 +500,14 @@ export function PersistentPlayer() {
                 {formatDuration(maxDuration)}
               </span>
             </div>
+              </>
+            )}
           </div>
 
           {/* Right: Volume + Embed Dock + Queue + Expand Stage */}
           <div className="hidden items-center justify-end gap-2 md:flex md:w-[28%]">
+            {!isExternalTrack ? (
+              <>
             <button
               type="button"
               onClick={toggleMute}
@@ -452,6 +541,8 @@ export function PersistentPlayer() {
             <span className="w-8 text-right text-[10px] tabular-nums text-rose-100/50" aria-hidden="true">
               {Math.round(volumePct)}%
             </span>
+              </>
+            ) : null}
             {activeVideoStream ? (
               <motion.button
                 whileTap={{ scale: 0.9 }}

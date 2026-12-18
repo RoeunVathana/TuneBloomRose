@@ -20,6 +20,7 @@ const isPlayableInApp = (song: Song) =>
 interface PlayerContextValue {
   currentSong: Song | null;
   activeVideoStream: string | null;
+  activeExternalEmbed: string | null;
   isEmbedDockOpen: boolean;
   queue: Song[];
   currentIndex: number;
@@ -51,6 +52,7 @@ interface PlayerContextValue {
   toggleStage: () => void;
   toggleQueue: () => void;
   toggleEmbedDock: () => void;
+  openEmbedDock: () => void;
   clearError: () => void;
 }
 
@@ -78,6 +80,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [isStageOpen, setIsStageOpen] = useState(false);
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [activeVideoStream, setActiveVideoStream] = useState<string | null>(null);
+  const [activeExternalEmbed, setActiveExternalEmbed] = useState<string | null>(null);
   const [isEmbedDockOpen, setIsEmbedDockOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,27 +122,36 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setIsPlaying(false);
       setHasPlayableSource(false);
       setActiveVideoStream(null);
+      setActiveExternalEmbed(null);
       setIsEmbedDockOpen(false);
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
 
       try {
-        const stopExternalTrack = () => {
-          setError(
-            'This is a YouTube/TikTok link only, not an audio file. Edit the song in Admin and upload its licensed audio to play it here or from your lock screen.',
-          );
+        const openExternalTrack = (embedUrl: string | null | undefined) => {
+          if (embedUrl) {
+            setActiveExternalEmbed(embedUrl);
+            setIsEmbedDockOpen(true);
+            return;
+          }
+          setError('This link cannot be embedded. Open the original YouTube or TikTok link to play it.');
         };
 
         if (!isPlayableInApp(song)) {
-          stopExternalTrack();
+          try {
+            const res = await api.getSongStream(song.id);
+            openExternalTrack(res.embedUrl || song.embedUrl);
+          } catch {
+            openExternalTrack(song.embedUrl);
+          }
           return;
         }
 
         const res = await api.getSongStream(song.id);
 
         if (res.sourceType === 'YOUTUBE' || res.sourceType === 'TIKTOK') {
-          stopExternalTrack();
+          openExternalTrack(res.embedUrl || song.embedUrl);
           return;
         }
 
@@ -243,14 +255,19 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const togglePlayPause = useCallback(async () => {
-    const audio = audioRef.current;
-    if (!audio || !currentSong) return;
+    if (!currentSong) return;
     if (!isPlayableInApp(currentSong)) {
-      setError(
-        'This is a YouTube/TikTok link only, not an audio file. Upload its licensed audio in Admin to play it here or from your lock screen.',
-      );
+      if (activeExternalEmbed) {
+        setError(null);
+        setIsEmbedDockOpen(true);
+      } else {
+        setError('This link cannot be embedded. Open the original YouTube or TikTok link to play it.');
+      }
       return;
     }
+
+    const audio = audioRef.current;
+    if (!audio) return;
 
     if (!hasPlayableSource) {
       if (!isLoadingAudio) {
@@ -270,7 +287,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.pause();
       setIsPlaying(false);
     }
-  }, [currentSong, hasPlayableSource, isLoadingAudio]);
+  }, [activeExternalEmbed, currentSong, hasPlayableSource, isLoadingAudio]);
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -515,6 +532,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const toggleStage = useCallback(() => setIsStageOpen((v) => !v), []);
   const toggleQueue = useCallback(() => setIsQueueOpen((v) => !v), []);
   const toggleEmbedDock = useCallback(() => setIsEmbedDockOpen((v) => !v), []);
+  const openEmbedDock = useCallback(() => setIsEmbedDockOpen(true), []);
   const clearError = useCallback(() => setError(null), []);
 
   // Memoize main player context WITHOUT currentTime/duration so Home, AppShell, and SongRow
@@ -523,6 +541,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     () => ({
       currentSong,
       activeVideoStream,
+      activeExternalEmbed,
       isEmbedDockOpen,
       queue,
       currentIndex,
@@ -554,11 +573,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       toggleStage,
       toggleQueue,
       toggleEmbedDock,
+      openEmbedDock,
       clearError,
     }),
     [
       currentSong,
       activeVideoStream,
+      activeExternalEmbed,
       isEmbedDockOpen,
       queue,
       currentIndex,
@@ -588,6 +609,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       toggleStage,
       toggleQueue,
       toggleEmbedDock,
+      openEmbedDock,
       clearError,
     ],
   );

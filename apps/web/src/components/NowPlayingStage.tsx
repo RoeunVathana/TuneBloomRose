@@ -63,6 +63,7 @@ export function NowPlayingStage() {
   const timeState = usePlayerTime();
   const {
     currentSong,
+    activeExternalEmbed,
     queue,
     currentIndex,
     isPlaying,
@@ -73,6 +74,7 @@ export function NowPlayingStage() {
     repeatMode,
     isStageOpen,
     closeStage,
+    openEmbedDock,
     jumpToIndex,
     togglePlayPause,
     seekTo,
@@ -188,6 +190,8 @@ export function NowPlayingStage() {
   };
 
   const maxDuration = duration > 0 ? duration : currentSong?.durationSeconds || 1;
+  const isExternalTrack =
+    currentSong?.sourceType === 'YOUTUBE' || currentSong?.sourceType === 'TIKTOK' || Boolean(currentSong?.externalUrl);
   const progressPct = Math.min(100, Math.max(0, (currentTime / maxDuration) * 100));
 
   // Build deduplicated visible cards keyed by stable queue index + song id so Framer Motion glides smoothly!
@@ -454,6 +458,41 @@ export function NowPlayingStage() {
 
           {/* Bottom: Floating Glass Track Pill + Live Waveform + Tactile Controls + Action Bar */}
           <div className="relative z-20 mx-auto w-full max-w-xl space-y-4 pb-1">
+            {isExternalTrack ? (
+              <div className="glass-pill rounded-3xl px-5 py-6 text-center shadow-2xl">
+                <p className="text-sm font-semibold text-white">
+                  Use the official {currentSong.sourceType === 'YOUTUBE' ? 'YouTube' : 'TikTok'} player to listen.
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-rose-100/55">
+                  Lock-screen playback needs a licensed audio upload in Admin.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {activeExternalEmbed ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeStage();
+                        openEmbedDock();
+                      }}
+                      className="rounded-full bg-gradient-to-r from-[#f49cb3] to-[#fbd0dc] px-4 py-2 text-xs font-semibold text-[#170c14]"
+                    >
+                      Show official player
+                    </button>
+                  ) : null}
+                  {currentSong.externalUrl ? (
+                    <a
+                      href={currentSong.externalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full border border-white/12 px-4 py-2 text-xs font-medium text-rose-100/75 hover:bg-white/[0.06]"
+                    >
+                      Open original source
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <>
             <div className="glass-pill rounded-3xl px-4 py-3 shadow-2xl">
               <div className="mb-2 flex items-center justify-between gap-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -591,6 +630,8 @@ export function NowPlayingStage() {
                 <SkipForward className="h-6 w-6 fill-current" />
               </motion.button>
             </div>
+              </>
+            )}
 
             {/* Bottom Utility Dock: Shuffle • Favorite • Queue • Menu • Repeat */}
             <div className="flex items-center justify-around rounded-2xl border border-white/[0.08] bg-white/[0.04] px-2 py-2 backdrop-blur-xl">
